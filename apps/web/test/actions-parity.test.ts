@@ -1,9 +1,9 @@
 import type { ActorKind } from "@learning-routes/core/actions/actor";
 import { mcpTools, runAction } from "@learning-routes/core/actions/define";
 import { ACTIONS } from "@learning-routes/core/actions/registry";
+import { ACTION_NAMES } from "@learning-routes/core/browser";
 import { ENROLLMENT, NOW, testCtx } from "@learning-routes/core/testing/actions/test-ctx";
 import { describe, expect, it } from "vitest";
-import { api } from "../app/api";
 
 // STEP 46 §4: a button and an agent reach the same actions the same way. The
 // registry, the MCP tools and the browser client are one list, and the gate treats
@@ -32,7 +32,8 @@ describe("action parity", () => {
         .map((tool) => tool.name)
         .sort(),
     ).toEqual(registered);
-    expect(Object.keys(api).sort()).toEqual(registered);
+    // The browser client takes its names, as types, from this list.
+    expect([...ACTION_NAMES].sort()).toEqual(registered);
   });
 
   it("gives the same result whichever actor calls", async () => {

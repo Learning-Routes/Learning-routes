@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ADMIN_TEXT } from "../src/copy/admin";
 import { AGENT_TEXT } from "../src/copy/agent";
 import { APP_PAGES_TEXT } from "../src/copy/app-pages";
+import { APPLY_TEXT } from "../src/copy/apply";
 import { ASSISTANT_TEXT } from "../src/copy/assistant";
 import { CATALOG_TEXT } from "../src/copy/catalog";
 import { CONNECT_TEXT } from "../src/copy/connect";
@@ -95,6 +96,7 @@ describe("the copy check", () => {
     ["catalog", CATALOG_TEXT],
     ["creator", CREATOR_TEXT],
     ["app pages", APP_PAGES_TEXT],
+    ["apply", APPLY_TEXT],
     ["admin", ADMIN_TEXT],
     ["assistant", ASSISTANT_TEXT],
     ["agent", AGENT_TEXT],
@@ -137,7 +139,7 @@ describe("the copy check", () => {
       expect(catalog.withCreator).toContain("{creator}");
       expect(APP_PAGES_TEXT[locale].joining).toContain("{route}");
       expect(APP_PAGES_TEXT[locale].joiningBody).toContain("{creator}");
-      expect(APP_PAGES_TEXT[locale].doneBody).toContain("{email}");
+      expect(APPLY_TEXT[locale].doneBody).toContain("{email}");
       expect(ADMIN_TEXT[locale].place).toContain("{n}");
       expect(ADMIN_TEXT[locale].created).toContain("{slug}");
       expect(CONNECT_TEXT[locale].consentTitle).toContain("{client}");

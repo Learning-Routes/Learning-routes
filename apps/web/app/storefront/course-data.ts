@@ -1,8 +1,7 @@
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { PublicRoute, PublicSpace } from "@learning-routes/public-read/reads";
+import { priceAsNumber } from "./price";
 import { inLocale } from "./words";
-
-const CENTS = 100;
 
 /** schema.org/Course for a route's page (Platform STEP 4 §5.4). */
 export function courseData({
@@ -28,7 +27,7 @@ export function courseData({
       ? {
           offers: {
             "@type": "Offer",
-            price: (route.priceMinor / CENTS).toFixed(2),
+            price: priceAsNumber(route.priceMinor, route.currency),
             priceCurrency: route.currency,
             category: "Paid",
           },

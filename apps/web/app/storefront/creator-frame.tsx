@@ -10,15 +10,6 @@ import { inLocale } from "./words";
 export const lessonsOf = (route: PublicRoute) =>
   route.modules.map((module) => module.lessons.length);
 
-const MINOR_BASE = 10;
-
-/** A price in words, in the page's language: 29,00 €. */
-export function priceInWords(minor: number, currency: string, locale: LocaleCode): string {
-  const format = new Intl.NumberFormat(locale, { style: "currency", currency });
-  const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
-  return format.format(minor / MINOR_BASE ** digits);
-}
-
 /** The first letter of a name, until photos arrive in STEP 10. */
 export function Avatar({ name }: { name: string }) {
   return (

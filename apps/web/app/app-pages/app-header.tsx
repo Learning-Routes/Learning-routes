@@ -55,6 +55,7 @@ function CarryOnCard({ shell, locale }: { shell: ShellData; locale: LocaleCode }
   }
   const total = next.lessonsPerModule.reduce((sum, count) => sum + count, 0);
   const title = inLocale(next.title, locale, next.sourceLocale);
+  const topic = filled(SHELL_TEXT[locale].topicOf, { n: next.place.number, total });
   return (
     <section className="shell-on" aria-label={SHELL_TEXT[locale].youAreOn}>
       <p className="shell-on-label">{SHELL_TEXT[locale].youAreOn}</p>
@@ -62,10 +63,15 @@ function CarryOnCard({ shell, locale }: { shell: ShellData; locale: LocaleCode }
         <RouteCover seed={next.routeId} title={title} className="shell-on-cover" />
         <p className="shell-on-words">
           <b>{title}</b>
-          <span>{filled(SHELL_TEXT[locale].topicOf, { n: next.place.number, total })}</span>
+          <span>{topic}</span>
         </p>
       </div>
-      <progress className="shell-bar" max={total || 1} value={next.place.number - 1} />
+      <progress
+        className="shell-bar"
+        aria-label={topic}
+        max={total || 1}
+        value={next.place.number - 1}
+      />
       <a
         className="button button-primary button-small shell-on-go"
         href={`/mis-rutas/${next.enrollmentId}/tema/${next.place.number}`}
@@ -102,7 +108,7 @@ export function AppHeader({
         <BrandMark />
         {BRAND}
       </a>
-      <nav className="site-nav" aria-label={words.myRoutes}>
+      <nav className="site-nav" aria-label={UI_COPY[locale].primaryNav}>
         <Item href="/inicio" icon="home" current={place === "home"}>
           {words.home}
         </Item>

@@ -108,6 +108,10 @@ function lightUpTo(
 }
 
 export function drawJourney(list: HTMLElement, reduceMotion: boolean) {
+  // A route with no modules yet has no line to draw.
+  if (list.children.length === 0) {
+    return;
+  }
   const svg = svgElement("svg", { class: "journey-line", "aria-hidden": "true" }) as SVGSVGElement;
   list.parentElement?.insertBefore(svg, list);
   list.parentElement?.classList.add("journey-drawn");

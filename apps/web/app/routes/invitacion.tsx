@@ -2,6 +2,7 @@ import { INVITATION_TEXT } from "@learning-routes/core/copy/invitation";
 import { UI_COPY } from "@learning-routes/core/copy/ui";
 import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { suggestedSlug } from "../slug";
 import "../app-pages/app-pages.css";
 import { pageContext } from "../context";
 import { filled } from "../storefront/words";
@@ -14,18 +15,6 @@ import type { Route } from "./+types/invitacion";
 
 // The page an invitation's link opens. The token is in the fragment, which no request carries:
 // this page reads it, clears it from the address, and asks the API what it holds.
-
-const MARKS = /\p{M}/gu;
-const NOT_SLUG = /[^a-z0-9]+/g;
-const EDGE_HYPHENS = /^-+|-+$/g;
-
-const suggestedSlug = (name: string) =>
-  name
-    .normalize("NFD")
-    .replace(MARKS, "")
-    .toLowerCase()
-    .replace(NOT_SLUG, "-")
-    .replace(EDGE_HYPHENS, "");
 
 export function loader({ request, context }: Route.LoaderArgs) {
   const { platformOrigin, creatorDomain } = context.get(pageContext);

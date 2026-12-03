@@ -60,7 +60,7 @@ export function RouteProgress({
         <b>{count}</b>
         {place.finished || next === "" ? words.finished : filled(words.nextTopic, { topic: next })}
       </p>
-      {place.finished ? null : (
+      {place.finished || place.title === null ? null : (
         <ButtonLink size="small" href={practiceOf(enrollment)}>
           {words.carryOn}
         </ButtonLink>
@@ -74,6 +74,7 @@ export interface ProfileSpace {
   address: string;
 }
 export interface ProfileClient {
+  id: string;
   name: string;
   /** Already written for the reader, or null when it has never been used. */
   lastUsed: string | null;
@@ -123,7 +124,7 @@ export function Teaching({
       {clients.length ? (
         <ul className="pf-clients">
           {clients.map((client) => (
-            <li key={client.name}>
+            <li key={client.id}>
               <b>{client.name}</b>
               <span className="pf-meta">
                 {client.lastUsed

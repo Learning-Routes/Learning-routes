@@ -332,10 +332,6 @@
   background: var(--color-bg);
   transform: none;
 }
-.journey-way:not(.journey-drawn) .journey-stop-exam::before {
-  border-radius: 3px;
-  transform: rotate(45deg);
-}
 .journey-way:not(.journey-drawn)::before {
   content: "";
   position: absolute;
@@ -366,8 +362,7 @@
   stroke-width: 3.5;
   filter: drop-shadow(0 0 6px color-mix(in oklab, var(--line-lit) 65%, transparent));
 }
-.journey-mark circle,
-.journey-mark-exam {
+.journey-mark circle {
   fill: var(--color-bg);
   stroke: var(--color-muted);
   stroke-width: 2.6;
@@ -380,19 +375,14 @@
   fill: var(--color-muted);
   stroke: none;
 }
-.journey-mark.is-lit circle,
-.journey-mark-exam.is-lit {
+.journey-mark.is-lit circle {
   stroke: var(--line-lit);
 }
 .journey-mark.is-lit .journey-core,
 .journey-mark-topic.is-lit {
   fill: var(--line-lit);
 }
-.journey-mark-exam.is-lit {
-  fill: var(--line-lit);
-}
-.journey-mark.is-middle circle,
-.journey-mark-exam.is-middle {
+.journey-mark.is-middle circle {
   stroke: var(--color-highlight);
 }
 .journey-mark.is-middle .journey-core,

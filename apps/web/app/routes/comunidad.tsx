@@ -16,13 +16,16 @@ import type { Route } from "./+types/comunidad";
 // place, and the door to each route's own conversation.
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const list = await ownList(context, request);
+  // Neither waits for the other; the API refuses the feed itself when nobody is signed in.
+  const [list, feed] = await Promise.all([
+    ownList(context, request),
+    runApiAction<{ items: FeedItem[] }>(context, request, "community.feed", {
+      limit: 30,
+    }).catch(() => null),
+  ]);
   if (!list) {
     throw redirect("/sign-in");
   }
-  const feed = await runApiAction<{ items: FeedItem[] }>(context, request, "community.feed", {
-    limit: 30,
-  }).catch(() => null);
   return {
     enrollments: list.enrollments,
     teaches: list.teaches,

@@ -21,8 +21,7 @@
 .rf-topic-done {
   fill: var(--color-positive);
 }
-.rf-ring,
-.rf-exam {
+.rf-ring {
   fill: var(--figure-ground, var(--color-card));
   stroke: var(--figure-mark, var(--color-txt));
   stroke-width: 2.2;

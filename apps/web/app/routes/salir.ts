@@ -1,5 +1,5 @@
 import { data, redirect } from "react-router";
-import { askApi, isFromTheApp } from "../app-api.server";
+import { askApi, cookieHeaders, isFromTheApp } from "../app-api.server";
 import { pageContext } from "../context";
 import type { Route } from "./+types/salir";
 
@@ -10,11 +10,7 @@ export async function action({ request, context }: Route.ActionArgs) {
     throw data(null, { status: 404 });
   }
   const { cookies } = await askApi(context, request, "/api/auth/sign-out", {});
-  const headers = new Headers();
-  for (const cookie of cookies) {
-    headers.append("Set-Cookie", cookie);
-  }
-  return redirect(context.get(pageContext).platformOrigin, { headers });
+  return redirect(context.get(pageContext).platformOrigin, { headers: cookieHeaders(cookies) });
 }
 
 export function loader() {

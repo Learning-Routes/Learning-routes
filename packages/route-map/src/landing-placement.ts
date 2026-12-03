@@ -48,14 +48,18 @@ function bestSlot(model: LandingModel, stage: Stage, { w, h, shape }: TextBox): 
   const designedX = onPhone ? 20 : spot[0] * width;
   const designedY = spot[1] * height;
   const anchor = projectedAnchor(model, stage);
-  const slotAt = (x: number, y: number): Slot => {
-    const covers = coversAnchor(anchor, x - pad, y - pad, x + w + pad, y + h + pad);
-    const hits = shapeHits(obstacles, shape, x, y, pad) + (covers ? 20 : 0);
+  /** How far a slot is from the designed one and from its anchor: its score when nothing is hit. */
+  const farness = (x: number, y: number) => {
     const reach = anchor
       ? Math.max(0, Math.hypot(anchor.x - (x + w / 2), anchor.y - (y + h / 2)) - 300) * 0.3
       : 0;
     const distance = Math.hypot(x - designedX, (y - designedY) * 1.3) * 0.6;
-    return { x, y, hits, score: hits * 1000 + distance + reach };
+    return distance + reach;
+  };
+  const slotAt = (x: number, y: number, far = farness(x, y)): Slot => {
+    const covers = coversAnchor(anchor, x - pad, y - pad, x + w + pad, y + h + pad);
+    const hits = shapeHits(obstacles, shape, x, y, pad) + (covers ? 20 : 0);
+    return { x, y, hits, score: hits * 1000 + far };
   };
   // The hero is already on screen where the page drew it: it stays, and the camera gives way.
   if (panel === 0) {
@@ -65,7 +69,12 @@ function bestSlot(model: LandingModel, stage: Stage, { w, h, shape }: TextBox): 
   let best: Slot = { score: Number.POSITIVE_INFINITY, x: designedX, y: designedY, hits: 0 };
   for (let x = firstX; x <= lastX; x += 12) {
     for (let y = top; y <= lastY; y += 8) {
-      const slot = slotAt(x, y);
+      // Hits only add to a score: a slot already too far cannot win, so its obstacles go unread.
+      const far = farness(x, y);
+      if (far >= best.score) {
+        continue;
+      }
+      const slot = slotAt(x, y, far);
       if (slot.score < best.score) {
         best = slot;
       }
