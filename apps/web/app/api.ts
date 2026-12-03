@@ -3,7 +3,7 @@
 // and server code stay out of the browser bundle.
 
 import type { ActionInput, ActionResponse } from "@learning-routes/core/actions/registry";
-import { ACTION_NAMES, type ActionName } from "@learning-routes/core/browser";
+import type { ActionName } from "@learning-routes/core/browser";
 
 /** Runs an action through the API. A network error rejects; a refusal is a result. */
 export async function callAction<N extends ActionName>(
@@ -17,13 +17,6 @@ export async function callAction<N extends ActionName>(
   });
   return (await response.json()) as ActionResponse<N>;
 }
-
-type Client = { [N in ActionName]: (input: ActionInput<N>) => Promise<ActionResponse<N>> };
-
-/** One method per registered action. */
-export const api = Object.fromEntries(
-  ACTION_NAMES.map((name) => [name, (input: ActionInput<typeof name>) => callAction(name, input)]),
-) as Client;
 
 const REFUSALS: Record<number, "invalid" | "challenge" | "limited"> = {
   400: "invalid",

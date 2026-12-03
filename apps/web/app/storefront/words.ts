@@ -1,10 +1,9 @@
-import { CATALOG_TEXT, LANGUAGE_NAMES } from "@learning-routes/core/copy/catalog";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 
-// How a storefront page says a route's facts, in words (Platform STEP 4 §3.2).
+// The two things every page does with its words: fill a template, and pick a text's language.
+// No copy is imported here, so these cost a page nothing.
 
-const AND: Record<LocaleCode, string> = { es: "y", en: "and", pt: "e", fr: "et", it: "e" };
 const PLACEHOLDER = /\{(\w+)\}/g;
 
 /** The template with each {name} replaced. */
@@ -27,38 +26,4 @@ export function inLocale(
   return (
     byLocale[locale] ?? (source ? byLocale[source] : undefined) ?? Object.values(text)[0] ?? ""
   );
-}
-
-function moduleWords(locale: LocaleCode, count: number): string {
-  const words = CATALOG_TEXT[locale];
-  return filled(count === 1 ? words.moduleOne : words.moduleMany, { n: count });
-}
-
-function topicWords(locale: LocaleCode, count: number): string {
-  const words = CATALOG_TEXT[locale];
-  return filled(count === 1 ? words.topicOne : words.topicMany, { n: count });
-}
-
-/** "3 módulos y 14 temas". */
-export function moduleAndTopicWords(
-  locale: LocaleCode,
-  route: { moduleCount: number; lessonCount: number },
-): string {
-  const [modules, topics] = [
-    moduleWords(locale, route.moduleCount),
-    topicWords(locale, route.lessonCount),
-  ];
-  return `${modules} ${AND[locale]} ${topics}`;
-}
-
-/** "3 módulos y 14 temas, en español". */
-export function routeFacts(
-  locale: LocaleCode,
-  route: { moduleCount: number; lessonCount: number; sourceLocale: string },
-): string {
-  return filled(CATALOG_TEXT[locale].facts, {
-    modules: moduleWords(locale, route.moduleCount),
-    topics: topicWords(locale, route.lessonCount),
-    language: LANGUAGE_NAMES[locale][route.sourceLocale as LocaleCode] ?? route.sourceLocale,
-  });
 }

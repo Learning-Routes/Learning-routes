@@ -8,7 +8,8 @@ import { Rising } from "../ui/rising";
 import { arrival, RouteFigure } from "../ui/route-figure";
 import { CreatorFooter, CreatorHeader, type Links, lessonsOf } from "./creator-frame";
 import { EnhancementScript } from "./enhancement-script";
-import { inLocale, moduleAndTopicWords } from "./words";
+import { moduleAndTopicWords } from "./route-facts-words";
+import { inLocale } from "./words";
 
 // A creator's page: their portrait, woven from their own routes (docs/design/VISION.md).
 

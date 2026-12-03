@@ -6,16 +6,11 @@ import { ButtonLink } from "../ui/button";
 import { Rising } from "../ui/rising";
 import { RouteCover } from "../ui/route-cover";
 import { RouteFigure } from "../ui/route-figure";
-import {
-  Avatar,
-  CreatorFooter,
-  CreatorHeader,
-  type Links,
-  lessonsOf,
-  priceInWords,
-} from "./creator-frame";
+import { Avatar, CreatorFooter, CreatorHeader, type Links, lessonsOf } from "./creator-frame";
 import { EnhancementScript } from "./enhancement-script";
-import { filled, inLocale, moduleAndTopicWords } from "./words";
+import { priceInWords } from "./price";
+import { moduleAndTopicWords } from "./route-facts-words";
+import { filled, inLocale } from "./words";
 
 // A route's page: you walk the route before you start it (docs/design/VISION.md).
 
@@ -95,7 +90,7 @@ export function RoutePage({
   return (
     <>
       <CreatorHeader space={space} locale={locale} appOrigin={appOrigin} />
-      <div className="route-page stage moment opening">
+      <main className="route-page stage moment opening">
         <RouteCover
           seed={route.routeId}
           title={inLocale(route.title, locale, route.sourceLocale)}
@@ -118,12 +113,12 @@ export function RoutePage({
           </p>
         </section>
         <div className="route-body">
-          <main className="route-main">
+          <div className="route-main">
             <Journey route={route} locale={locale} />
-          </main>
+          </div>
           <StartCard route={route} locale={locale} appOrigin={appOrigin} />
         </div>
-      </div>
+      </main>
       <CreatorFooter space={space} locale={locale} platformOrigin={platformOrigin} />
       <EnhancementScript page="stage" />
     </>

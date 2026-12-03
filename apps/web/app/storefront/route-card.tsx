@@ -3,7 +3,8 @@ import type { LocaleCode } from "@learning-routes/core/locales";
 import type { PublicRoute } from "@learning-routes/public-read/reads";
 import { RouteCover } from "../ui/route-cover";
 import { RouteFigure } from "../ui/route-figure";
-import { filled, inLocale, routeFacts } from "./words";
+import { routeFacts } from "./route-facts-words";
+import { filled, inLocale } from "./words";
 
 const CARD_BOX = { width: 340, height: 150 };
 

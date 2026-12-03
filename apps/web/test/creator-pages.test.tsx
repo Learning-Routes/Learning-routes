@@ -2,9 +2,9 @@ import type { PublicRoute, PublicSpace } from "@learning-routes/public-read/read
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { courseData } from "../app/storefront/course-data";
-import { priceInWords } from "../app/storefront/creator-frame";
 import { CreatorPage, CreatorWeave } from "../app/storefront/creator-pages";
 import { pageLocale, withLang } from "../app/storefront/page-locale";
+import { priceAsNumber, priceInWords } from "../app/storefront/price";
 import { RoutePage } from "../app/storefront/route-page-view";
 import { sitemapXml } from "../app/storefront/sitemap-xml";
 import { inRouter } from "./in-router";
@@ -112,6 +112,9 @@ describe("what surrounds them", () => {
   it("writes a price the way its currency does", () => {
     expect(priceInWords(2900, "EUR", "en")).toBe("€29.00");
     expect(priceInWords(2900, "JPY", "en")).toBe("¥2,900");
+    // The data a search engine reads says the same amount as the words.
+    expect(priceAsNumber(2900, "EUR")).toBe("29.00");
+    expect(priceAsNumber(2900, "JPY")).toBe("2900");
   });
 
   it("takes a locale only if the space has text in it", () => {

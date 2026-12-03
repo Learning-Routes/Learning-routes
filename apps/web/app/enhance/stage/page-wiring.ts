@@ -105,5 +105,9 @@ export function undoStage(journey: HTMLElement, panels: HTMLElement[]) {
     panel.classList.remove("lp-on");
     panel.style.width = "";
     panel.style.transform = "";
+    // The stage took the hidden panels' links out of the tab order; stacked, every one shows.
+    for (const link of panel.querySelectorAll("a")) {
+      link.removeAttribute("tabindex");
+    }
   }
 }

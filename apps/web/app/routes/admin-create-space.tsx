@@ -4,6 +4,7 @@ import type { ApplicationRecord, CatalogQueueItem } from "@learning-routes/core/
 import { data } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
+import { suggestedSlug } from "../slug";
 import "../app-pages/app-pages.css";
 import { pageContext } from "../context";
 import { filled } from "../storefront/words";
@@ -18,20 +19,6 @@ import type { Route } from "./+types/admin-create-space";
 // address travels in a URL. Operators only: to anyone else, this page does not exist.
 
 const NOT_HERE = { status: 404 };
-const MARKS = /\p{M}/gu;
-const NOT_SLUG = /[^a-z0-9]+/g;
-const EDGE_HYPHENS = /^-+|-+$/g;
-
-/** "Lucía Vega" becomes "lucia-vega": a first suggestion, which the operator can change. */
-function suggestedSlug(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(MARKS, "")
-    .toLowerCase()
-    .replace(NOT_SLUG, "-")
-    .replace(EDGE_HYPHENS, "");
-}
-
 interface Overview {
   applications: ApplicationRecord[];
   listings: CatalogQueueItem[];

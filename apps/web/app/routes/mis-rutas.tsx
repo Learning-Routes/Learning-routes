@@ -8,7 +8,7 @@ import { redirect } from "react-router";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
 import "../app-pages/my-routes.css";
-import { runApiAction } from "../app-api.server";
+import { isFromTheApp, runApiAction } from "../app-api.server";
 import { RouteUpdates } from "../app-pages/route-updates";
 import { pageContext } from "../context";
 import { ownList } from "../shell.server";
@@ -46,6 +46,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 /** Move one of their enrollments to the route's newest version. */
 export async function action({ request, context }: Route.ActionArgs) {
+  if (!isFromTheApp(request, context)) {
+    throw new Response(null, { status: 403 });
+  }
   const enrollmentId = String((await request.formData()).get("enrollment") ?? "");
   const answer = await runApiAction(context, request, "enrollment.upgrade", { enrollmentId });
   if (answer.status === 401) {

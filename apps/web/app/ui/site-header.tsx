@@ -35,9 +35,11 @@ export function SiteHeader({
         <BrandMark />
         {brand}
       </a>
-      <nav className="site-nav" aria-label={navLabel}>
-        {children}
-      </nav>
+      {children ? (
+        <nav className="site-nav" aria-label={navLabel}>
+          {children}
+        </nav>
+      ) : null}
       {theme ? <ThemeToggle toDark={theme.toDark} toLight={theme.toLight} /> : null}
     </header>
   );

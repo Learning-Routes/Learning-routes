@@ -1,7 +1,7 @@
 import { CREATOR_HUB_TEXT } from "@learning-routes/core/copy/creator-hub";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
-import { priceInWords } from "../storefront/creator-frame";
+import { priceInWords } from "../storefront/price";
 import { filled, inLocale } from "../storefront/words";
 import { Button } from "../ui/button";
 import { Badge, TextLink } from "../ui/parts";

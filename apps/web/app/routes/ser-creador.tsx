@@ -1,4 +1,4 @@
-import { APP_PAGES_TEXT, type AppPagesText } from "@learning-routes/core/copy/app-pages";
+import { APPLY_TEXT, type ApplyText } from "@learning-routes/core/copy/apply";
 import { UI_COPY } from "@learning-routes/core/copy/ui";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -41,13 +41,13 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? APP_PAGES_TEXT[loaderData.locale].teachTitle : "";
+  const title = loaderData ? APPLY_TEXT[loaderData.locale].teachTitle : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "description", content: title }];
 }
 
 type Field = "name" | "email" | "teaches" | "link";
 
-function problemsIn(form: FormData): Partial<Record<Field, keyof AppPagesText>> {
+function problemsIn(form: FormData): Partial<Record<Field, keyof ApplyText>> {
   const text = (name: Field) => String(form.get(name) ?? "").trim();
   return {
     ...(text("name") ? {} : { name: "fixName" as const }),
@@ -116,7 +116,7 @@ function ApplicationFields({
   words,
   errorFor,
 }: {
-  words: AppPagesText;
+  words: ApplyText;
   errorFor: (field: Field) => string | undefined;
 }) {
   return (
@@ -163,14 +163,14 @@ function ApplicationForm({
   siteKey,
   onSent,
 }: {
-  words: AppPagesText;
+  words: ApplyText;
   locale: string;
   siteKey: string;
   onSent: (sent: { email: string; teaches: string }) => void;
 }) {
   const nonce = useRouteLoaderData<{ nonce: string }>("root")?.nonce;
   const challenge = useTurnstile(siteKey, nonce);
-  const [problems, setProblems] = useState<Partial<Record<Field, keyof AppPagesText>>>({});
+  const [problems, setProblems] = useState<Partial<Record<Field, keyof ApplyText>>>({});
   const [refusal, setRefusal] = useState<keyof typeof REFUSALS | null>(null);
   const [sending, setSending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -227,7 +227,7 @@ function ApplicationForm({
 
 export default function QuieroEnsenar({ loaderData }: Route.ComponentProps) {
   const { locale, siteKey, platformOrigin, creatorAccess } = loaderData;
-  const words = APP_PAGES_TEXT[locale];
+  const words = APPLY_TEXT[locale];
   const [sent, setSent] = useState<{ email: string; teaches: string } | null>(null);
   return (
     <>

@@ -3,7 +3,7 @@ import { PROFILE_TEXT, type ProfileText } from "@learning-routes/core/copy/profi
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import type { ConnectionRecord, OwnSpace } from "@learning-routes/core/repos/connection-ports";
 import { Form, redirect, useNavigation } from "react-router";
-import { runApiAction } from "../app-api.server";
+import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
 import "../app-pages/profile.css";
@@ -43,6 +43,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       address: `${protocol}//${space.slug}.${creatorDomain}`,
     })),
     clients: (clients.body?.output ?? []).map((client) => ({
+      id: client.clientId,
       name: client.clientName,
       lastUsed: client.lastUsedAt ? day.format(new Date(client.lastUsedAt)) : null,
     })),
@@ -53,6 +54,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
+  if (!isFromTheApp(request, context)) {
+    throw new Response(null, { status: 403 });
+  }
   const form = await request.formData();
   const name = String(form.get("name") ?? "").trim();
   if (name === "") {
@@ -111,7 +115,8 @@ export default function Perfil({ loaderData, actionData }: Route.ComponentProps)
   const isSending = useNavigation().state !== "idle";
   const done = enrollments.reduce((sum, enrollment) => sum + enrollment.completedLessons, 0);
   const total = enrollments.reduce((sum, enrollment) => sum + topicsOf(enrollment), 0);
-  const current = enrollments.find((enrollment) => !enrollment.place.finished);
+  // A route with no topics yet has nowhere to carry on to.
+  const current = enrollments.find(({ place }) => !place.finished && place.title !== null);
   const scene = current ?? enrollments[0];
   return (
     <div className="desk opening">
