@@ -26,6 +26,8 @@ const v1Pair = (text: V1Text) =>
     z.tuple([text, text]).transform(([term, definition]) => ({ term, definition })),
   ]);
 
+const v1Schemas = new Map<Locale, ReturnType<typeof v1BlockSchema>>();
+
 function v1BlockSchema(locale: Locale) {
   return blockSchemas(v1Text(locale), v1Pair, {});
 }
@@ -37,7 +39,12 @@ export function v1BlockId({ routeId, lessonId, position }: Omit<V1Source, "local
 
 /** One v1 section as a stored Block. New: the v1 import boundary (ADR 0003). */
 export async function importV1Block(section: unknown, source: V1Source): Promise<Block> {
-  const fields = v1BlockSchema(source.locale).parse(fromV1Section(section));
+  let schema = v1Schemas.get(source.locale);
+  if (!schema) {
+    schema = v1BlockSchema(source.locale);
+    v1Schemas.set(source.locale, schema);
+  }
+  const fields = schema.parse(fromV1Section(section));
   // v1 graded every blank as text (ADR 0003).
   const match = fields.type === "fill_blank" ? { match: "text" } : {};
   return Block.parse({ ...fields, ...match, id: await v1BlockId(source) });
