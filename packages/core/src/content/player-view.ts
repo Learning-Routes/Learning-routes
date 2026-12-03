@@ -155,9 +155,9 @@ export function fromLearner(
   if (kind === "drag_drop") {
     const count = asArray(data.pairs).length;
     const matches: Record<string, string> = {};
+    const keys = Array.from({ length: count }, (_, i) => itemKey(id, i + 1000));
     for (const [termKey, definitionKey] of Object.entries(asObject(payload.matches))) {
       const term = indexOfKey(id, count, termKey);
-      const keys = Array.from({ length: count }, (_, i) => itemKey(id, i + 1000));
       const definition = keys.indexOf(definitionKey as string);
       if (term >= 0 && definition >= 0) {
         matches[String(term)] = String(definition);

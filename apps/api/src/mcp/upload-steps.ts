@@ -3,7 +3,7 @@ import { pgTenancy } from "../db/tenancy";
 import { type Database, transactionAs } from "../db/with-db";
 import { storeAfterCommit } from "../files";
 import { fetchAsset } from "./fetch-asset";
-import { CREATOR_REQUIRED_TEXT, failed, type Tool } from "./tool";
+import { CREATOR_REQUIRED_TEXT, failed, NOT_FOUND_TEXT, type Tool } from "./tool";
 
 // The steps around an upload's action (Platform STEP 9 §2): what is fetched before it, and what is
 // written to R2 after its commit. Neither ever runs inside the transaction.
@@ -34,7 +34,7 @@ export async function withAsset(db: Database, userId: string, input: unknown) {
     return { refusal: failed(CREATOR_REQUIRED_TEXT) };
   }
   if (entry === "elsewhere") {
-    return { refusal: failed("not_found: there is no such thing in your spaces.") };
+    return { refusal: failed(NOT_FOUND_TEXT) };
   }
   const taken = await fetchAsset(address);
   return taken.ok

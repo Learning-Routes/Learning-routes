@@ -25,12 +25,6 @@ export const TUTOR_LIMITS = {
 /** The cheapest model that answers well in our five languages (ADR 0013). */
 export const TUTOR_MODEL: ModelId = "openai/gpt-5-nano";
 
-/** The tokens one learner's day can cost at most: every question at its ceiling. */
-export const TUTOR_DAY_TOKENS =
-  TUTOR_LIMITS.questionsPerDay *
-  (Math.ceil((TUTOR_LIMITS.contextChars + 2 * TUTOR_LIMITS.questionChars) / 3) +
-    TUTOR_LIMITS.answerTokens);
-
 export interface TutorBeat {
   block: LessonBlock;
   /** Passed: its answer may be talked through. Otherwise the tutor hints and never tells it. */

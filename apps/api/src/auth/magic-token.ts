@@ -1,12 +1,9 @@
-const PADDING = /=+$/;
+import { base64url } from "../security/hmac";
 
 /** How Better Auth stores a token when storeToken is "hashed". */
 export async function identifierOf(token: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  return btoa(String.fromCharCode(...new Uint8Array(digest)))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(PADDING, "");
+  return base64url(new Uint8Array(digest));
 }
 
 const INTENT_PREFIX = "magic-link-intent:";

@@ -1,5 +1,7 @@
 import { MOST, type RouteDocument } from "./route-document";
 
+const PARAGRAPH_BREAK = "\n\n";
+
 // What upload_document's parser builds a route in (Platform STEP 8 §2): the modules, lessons and
 // blocks so far, and the report of where each piece of the source went.
 
@@ -40,15 +42,14 @@ export class Builder {
   }[] = [];
   private prose: string[] = [];
   private proseLine = 0;
-  title: string | null;
+  /** How long the waiting prose would be once joined. */
+  private proseLength = 0;
+  title: string | null = null;
 
   constructor(
     private readonly source: string,
     private readonly locale: string,
-    title: string | undefined,
-  ) {
-    this.title = title ?? null;
-  }
+  ) {}
 
   slice(node: Node) {
     return this.source.slice(node.position?.start.offset ?? 0, node.position?.end.offset ?? 0);
@@ -69,8 +70,9 @@ export class Builder {
 
   flush() {
     if (this.prose.length > 0) {
-      const body = this.prose.join("\n\n");
+      const body = this.prose.join(PARAGRAPH_BREAK);
       this.prose = [];
+      this.proseLength = 0;
       this.push({ type: "concept", body: this.text(body) } as Block, this.proseLine, "concept");
     }
   }
@@ -109,13 +111,14 @@ export class Builder {
 
   addProse(node: Node) {
     const words = this.slice(node);
-    if (this.prose.join("\n\n").length + words.length > MOST.textLength) {
+    if (this.proseLength + words.length > MOST.textLength) {
       this.flush();
     }
     if (this.prose.length === 0) {
       this.proseLine = node.position?.start.line ?? 1;
     }
     this.prose.push(words);
+    this.proseLength += words.length + (this.prose.length > 1 ? PARAGRAPH_BREAK.length : 0);
   }
 
   add(block: Block, node: Node, what: string) {

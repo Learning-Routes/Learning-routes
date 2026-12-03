@@ -108,12 +108,15 @@ function promptTokens(spec: CallSpec): { system: number; messages: number } {
 
 // The most this call can cost: every prompt token at its price (the system prompt
 // at the cache-write price when it is cached) and max_tokens of output.
-function worstCase(spec: CallSpec, model: ModelId): CostEstimate {
+function worstCase(
+  spec: CallSpec,
+  model: ModelId,
+  tokens: ReturnType<typeof promptTokens>,
+): CostEstimate {
   if (!(Number.isInteger(spec.maxTokens) && spec.maxTokens > 0)) {
     return { kind: "unknown", reason: "missing_max_tokens" };
   }
   const prices = MODELS[model];
-  const tokens = promptTokens(spec);
   const systemPrice = spec.promptCache ? (prices.cacheWrite ?? prices.input) : prices.input;
   const perMillion =
     tokens.system * systemPrice + tokens.messages * prices.input + spec.maxTokens * prices.output;
@@ -173,7 +176,7 @@ export function gate(spec: CallSpec, context: GateContext): GateDecision {
   if (tokens.system + tokens.messages > MODELS[model].maxPromptTokens) {
     return { verdict: "refused", reason: "prompt_too_long" };
   }
-  const estimate = worstCase(spec, model);
+  const estimate = worstCase(spec, model, tokens);
   if (estimate.kind === "unknown") {
     return { verdict: "refused", reason: "unknown_cost" };
   }

@@ -1,3 +1,4 @@
+import { hmacKey, hmacOf } from "../security/hmac";
 import { secretsEqual } from "../security/secrets-equal";
 
 // "Empezar" before signing in (Platform STEP 4 §6.1). The route waits in a signed cookie
@@ -9,16 +10,8 @@ export const DEAD_START_COOKIE = `${START_COOKIE}=; Max-Age=0; Path=/; HttpOnly;
 const AN_HOUR_S = 3600;
 
 async function signatureOf(secret: string, payload: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const mac = await crypto.subtle.sign("HMAC", key, encoder.encode(`start-intent:${payload}`));
-  return [...new Uint8Array(mac)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const mac = await hmacOf(await hmacKey(secret), `start-intent:${payload}`);
+  return [...mac].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 export async function startIntentCookie(

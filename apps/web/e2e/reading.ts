@@ -7,7 +7,7 @@ const TOPIC = /\/tema\/\d+$/;
 
 /** From Mis rutas, the reading page of the route the first Seguir belongs to. */
 export async function openReading(page: Page) {
-  const seguir = page.getByRole("link", { name: "Seguir", exact: true }).first();
+  const seguir = page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first();
   const href = await seguir.getAttribute("href");
   if (!href) {
     throw new Error("Seguir has no address");

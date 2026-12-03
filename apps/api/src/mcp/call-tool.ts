@@ -9,7 +9,7 @@ import { pgTenancy } from "../db/tenancy";
 import { type Database, type Transaction, transactionAs } from "../db/with-db";
 import { newId } from "../ids";
 import { imageByAgent } from "./generate-image";
-import { CREATOR_REQUIRED_TEXT, failed, type Tool } from "./tool";
+import { CREATOR_REQUIRED_TEXT, failed, NOT_FOUND_TEXT, type Tool } from "./tool";
 import { filesStored, withAsset } from "./upload-steps";
 
 // One tool call, for the MCP (via "mcp") and for our own assistant (via "agent", Platform STEP 10):
@@ -46,7 +46,7 @@ export function ctxFor(tx: Transaction, caller: Caller) {
 }
 
 const SAY: Record<string, string> = {
-  not_found: "not_found: there is no such thing in your spaces.",
+  not_found: NOT_FOUND_TEXT,
   forbidden: "Your role in this space does not allow this.",
   creator_required: CREATOR_REQUIRED_TEXT,
   position_taken: "Something else was just added in that place. Call get_route and try again.",
@@ -120,8 +120,7 @@ async function publicUrl(
     return null;
   }
   const { protocol } = new URL(env.APP_ORIGIN);
-  const { slug } =
-    (space.output as { space?: { slug: string } }).space ?? (space.output as { slug: string });
+  const { slug } = space.output as { slug: string };
   return `${protocol}//${slug}.${(env as Env & { CREATOR_DOMAIN: string }).CREATOR_DOMAIN}/${(route.output as { route: { slug: string } }).route.slug}`;
 }
 
@@ -168,8 +167,6 @@ async function urlOf(env: Env, tx: Transaction, caller: Caller, action: string, 
   return publicUrl(env, tx, caller, routeId, spaceId);
 }
 
-const NOT_HERE = "not_found: there is no such thing in your spaces.";
-
 /** For the agent: the call names its own space, and its target is in it. */
 async function pinnedToSpace(db: Database, caller: Caller, tool: Tool, input: unknown) {
   const { spaceId } = caller;
@@ -197,7 +194,7 @@ async function pinnedToSpace(db: Database, caller: Caller, tool: Tool, input: un
 export async function callTool(env: Env, db: Database, caller: Caller, tool: Tool, given: unknown) {
   const pinned = await pinnedToSpace(db, caller, tool, given);
   if (pinned === null) {
-    return failed(NOT_HERE);
+    return failed(NOT_FOUND_TEXT);
   }
   const spaced = await withOnlySpace(db, caller, tool, pinned);
   if (spaced === null) {

@@ -1,6 +1,7 @@
 import type { Context, Hono } from "hono";
 import { keepHandoff, takeHandoff } from "../db/handoffs";
 import { withClient } from "../db/with-db";
+import { base64url } from "../security/hmac";
 import { createAuth } from "./auth";
 import type { EmailSender } from "./email";
 import { identifierOf } from "./magic-token";
@@ -31,11 +32,7 @@ const browserOf = (c: Context) =>
   identifierOf(`${c.req.header("cf-connecting-ip") ?? ""}\n${c.req.header("user-agent") ?? ""}`);
 
 function code(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
+  return base64url(crypto.getRandomValues(new Uint8Array(32)));
 }
 
 interface Held {

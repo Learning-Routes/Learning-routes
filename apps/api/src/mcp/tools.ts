@@ -5,8 +5,6 @@ import { RouteId, type Tool, tool } from "./tool";
 import { UPLOAD_TOOLS } from "./upload-tools";
 import { WRITE_TOOLS } from "./write-tools";
 
-export type { Tool };
-
 // The tools (Platform STEP 5 §3). These read; write-tools.ts holds the ones that change things.
 
 const READ = { readOnlyHint: true, openWorldHint: false };

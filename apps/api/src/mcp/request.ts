@@ -118,22 +118,25 @@ function scopeNeeded(message: { method?: unknown; params?: { name?: unknown } })
 }
 
 async function bodyOf(request: Request): Promise<string | Response> {
-  if (Number(request.headers.get("content-length") ?? 0) > MOST_BYTES) {
-    return refusal(413, -32600, "This request is over 1 MB.");
-  }
-  const bytes = await readAtMost(request, MOST_BYTES);
+  const bytes =
+    Number(request.headers.get("content-length") ?? 0) > MOST_BYTES
+      ? null
+      : await readAtMost(request, MOST_BYTES);
   if (bytes === null) {
-    return refusal(413, -32600, "This request is over 1 MB.");
+    return refusal(413, -32600, "This request is over 4 MB.");
   }
   const text = new TextDecoder().decode(bytes);
   return depthOf(text) > DEEPEST ? refusal(400, -32600, "This request nests too deeply.") : text;
 }
 
-/** The POST to hand on, re-readable, or the refusal: too large, not JSON, or out of scope. */
+type CallAsked = { method?: string; params?: { name?: unknown; arguments?: object } } | null;
+
+/** The POST to hand on, re-readable, with what it asks; or the refusal: too large, not JSON, or
+    out of scope. */
 async function checkedPost(
   request: Request,
   scopeRefusal: (needed: string) => Response | null,
-): Promise<Request | Response> {
+): Promise<{ request: Request; asked: CallAsked } | Response> {
   const text = await bodyOf(request);
   if (text instanceof Response) {
     return text;
@@ -153,14 +156,14 @@ async function checkedPost(
   }
   const needed = scopeNeeded((message ?? {}) as Parameters<typeof scopeNeeded>[0]);
   return (
-    (needed === null ? null : scopeRefusal(needed)) ??
-    new Request(request.url, { method: "POST", headers: request.headers, body: text })
+    (needed === null ? null : scopeRefusal(needed)) ?? {
+      request: new Request(request.url, { method: "POST", headers: request.headers, body: text }),
+      asked: message as CallAsked,
+    }
   );
 }
 
 const TOOL_NAME = /"name":"([a-z_]+)","(?:title|description)"/g;
-
-type CallAsked = { method?: string; params?: { name?: unknown; arguments?: object } } | null;
 
 /** What was asked and answered, by name only: no token, and no argument's value. */
 function logCall(
@@ -215,7 +218,7 @@ export async function serveMcp(
   };
   await noteUse(db, caller.userId, caller.clientId, new Date());
 
-  const forward =
+  const checked =
     request.method === "POST"
       ? await checkedPost(request, (needed) =>
           scopes.has(needed)
@@ -224,11 +227,11 @@ export async function serveMcp(
                 "www-authenticate": insufficient(needed),
               }),
         )
-      : request;
-  if (forward instanceof Response) {
-    return forward;
+      : { request, asked: null };
+  if (checked instanceof Response) {
+    return checked;
   }
-  const asked = (request.method === "POST" ? await forward.clone().json() : null) as CallAsked;
+  const { request: forward, asked } = checked;
   const handler = createMcpHandler(() => createServer(env, db, caller), { responseMode: "json" });
   const answer = await handler.fetch(forward);
   // The handler answers before its tool has finished, with the body still to come. Read it

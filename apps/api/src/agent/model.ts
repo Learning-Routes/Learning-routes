@@ -9,6 +9,7 @@ import { type Streamed, streamFromOpenRouter } from "../ai/openrouter";
 import { readScript, scriptedFetch } from "../ai/scripted";
 import { STUDIO_SCRIPT_FILES } from "../ai/studio-scripts";
 import { CONTENT_MODEL_TOOLS } from "./content-tools";
+import { ledgerOf } from "./entry-ctx";
 import type { AgentEnv } from "./env";
 
 const MODEL_TOOLS = [...STUDIO_TOOLS, ...CONTENT_MODEL_TOOLS];
@@ -156,7 +157,7 @@ async function meter(
     completionTokens: usage?.completionTokens ?? 0,
     isCharged: streamed.ok || known === null,
   });
-  await env.LEDGER.get(env.LEDGER.idFromName("global")).add(microcents);
+  await ledgerOf(env).add(microcents);
 }
 
 export function modelCall(
@@ -204,7 +205,7 @@ export function modelCall(
           ratePerMinute: messages.at(-1)?.role === "user" ? limits.perMinute : null,
         },
         spend: {
-          globalToday: await env.LEDGER.get(env.LEDGER.idFromName("global")).today(),
+          globalToday: await ledgerOf(env).today(),
           userToday: spent.userToday,
         },
         consumedAt: spent.lastMinute,
