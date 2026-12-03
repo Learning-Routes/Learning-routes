@@ -99,6 +99,7 @@ function answer(request: Request, env: Env, ctx: ExecutionContext): Promise<Resp
         platformOrigin: env.PLATFORM_ORIGIN,
         creatorDomain: env.CREATOR_DOMAIN,
         contentOrigin: env.CONTENT_ORIGIN,
+        country: typeof request.cf?.country === "string" ? request.cf.country : null,
         turnstileSiteKey: env.TURNSTILE_SITE_KEY,
         timing,
         runtime: { env, ctx, api: apiClient(env), mcp: mcpClient(env) },

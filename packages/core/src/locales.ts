@@ -18,10 +18,8 @@ export type LocaleCode = (typeof LOCALES)[number];
  * The best of our locales for an Accept-Language header, by its weights; the
  * fallback when none fits. Only the primary tag counts: pt-BR is pt.
  */
-export function negotiateLocale(
-  header: string | null | undefined,
-  fallback: LocaleCode = "en",
-): LocaleCode {
+/** The language a reader's browser asks for that we speak, or null when it names none of ours. */
+export function askedLocale(header: string | null | undefined): LocaleCode | null {
   const ranked = (header ?? "")
     .split(",")
     .map((part) => {
@@ -35,5 +33,10 @@ export function negotiateLocale(
     .filter((entry) => entry.q > 0)
     .sort((a, b) => b.q - a.q);
   const found = ranked.find((entry) => isLocale(entry.tag));
-  return found ? (found.tag as LocaleCode) : fallback;
+  return found ? (found.tag as LocaleCode) : null;
 }
+
+export const negotiateLocale = (
+  header: string | null | undefined,
+  fallback: LocaleCode = "en",
+): LocaleCode => askedLocale(header) ?? fallback;
