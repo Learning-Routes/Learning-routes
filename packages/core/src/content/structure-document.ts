@@ -152,7 +152,7 @@ export function structureDocument(input: {
     mdastExtensions: [gfmTableFromMarkdown()],
   }) as unknown as Node;
   const nodes = tree.children ?? [];
-  const builder = new Builder(source, input.locale, input.title);
+  const builder = new Builder(source, input.locale);
   const firstModule = nodes.findIndex((node) => node.type === "heading" && node.depth === 2);
   const opening = firstModule === -1 ? nodes : nodes.slice(0, firstModule);
   const title = opening.find((node) => node.type === "heading" && node.depth === 1);
@@ -160,12 +160,12 @@ export function structureDocument(input: {
   reportIntro(builder, nodes);
   const introless =
     firstModule > 0 ? nodes.slice(firstModule) : nodes.filter((node) => node !== title);
-  // The words before the first module open its first lesson, kept and not lost.
+  // The words before the first module open the first lesson there is, kept and not lost.
   const before =
     firstModule > 0 ? nodes.slice(0, firstModule).filter((node) => node !== title) : [];
   walk(builder, introless);
   if (before.length > 0) {
-    const lesson = builder.modules[0]?.lessons[0];
+    const lesson = builder.modules.find((module) => module.lessons.length > 0)?.lessons[0];
     lesson?.blocks.unshift({
       type: "concept",
       body: builder.text(before.map((node) => builder.slice(node)).join("\n\n")),

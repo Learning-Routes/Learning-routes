@@ -14,5 +14,13 @@ export function readConnectIntent(cookieHeader: string | null | undefined): stri
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${CONNECT_COOKIE}=`));
   const query = entry?.slice(CONNECT_COOKIE.length + 1);
-  return query ? `${AUTH_PATH}/oauth2/authorize?${decodeURIComponent(query)}` : null;
+  if (!query) {
+    return null;
+  }
+  try {
+    return `${AUTH_PATH}/oauth2/authorize?${decodeURIComponent(query)}`;
+  } catch {
+    // A cookie that does not decode connects nothing.
+    return null;
+  }
 }

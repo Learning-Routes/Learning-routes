@@ -1,9 +1,7 @@
 // The OpenRouter models the platform may call, and what each costs: the single
 // source of truth (STEP 46 §2.7). Prices are integer microcents per million tokens
-// (lesson 10), copied from OpenRouter's model list on 28 October 2026.
-
-export const PRICES_AS_OF = "2026-10-28";
-export const PRICES_SOURCE = "https://openrouter.ai/api/v1/models";
+// (lesson 10), copied from OpenRouter's model list
+// (https://openrouter.ai/api/v1/models) on 28 October 2026.
 
 export interface ModelPrices {
   input: number;

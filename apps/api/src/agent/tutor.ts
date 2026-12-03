@@ -173,34 +173,38 @@ async function answer(asked: Asked, a: Answering): Promise<Response> {
   const done = streamFromOpenRouter(a.decision, a.apiKey, onText, a.fetcher).then(
     async (streamed) => {
       started(false);
-      const usage = streamed.usage;
-      const microcents = usage?.cost.kind === "known" ? usage.cost.microcents : null;
-      if (streamed.ok || streamed.reached) {
-        await a.later((repos) =>
-          repos.tutor.settle(a.questionId, {
-            model: a.decision.request.model,
+      try {
+        const usage = streamed.usage;
+        const microcents = usage?.cost.kind === "known" ? usage.cost.microcents : null;
+        if (streamed.ok || streamed.reached) {
+          await a.later((repos) =>
+            repos.tutor.settle(a.questionId, {
+              model: a.decision.request.model,
+              promptTokens: usage?.promptTokens ?? 0,
+              completionTokens: usage?.completionTokens ?? 0,
+              microcents,
+            }),
+          );
+          await a.ledger.add(microcents ?? a.decision.estimateMicrocents);
+        } else {
+          await a.giveBack();
+        }
+        // Token counts and cost only: never the question, the answer or who asked.
+        console.log(
+          JSON.stringify({
+            message: "tutor answered",
+            ok: streamed.ok,
+            creditOut: streamed.ok ? false : streamed.isCreditOut,
             promptTokens: usage?.promptTokens ?? 0,
             completionTokens: usage?.completionTokens ?? 0,
             microcents,
           }),
         );
-        await a.ledger.add(microcents ?? a.decision.estimateMicrocents);
-      } else {
-        await a.giveBack();
+        return streamed;
+      } finally {
+        // Whatever the bookkeeping does, the learner's answer ends here.
+        await writer.close().catch(() => undefined);
       }
-      // Token counts and cost only: never the question, the answer or who asked.
-      console.log(
-        JSON.stringify({
-          message: "tutor answered",
-          ok: streamed.ok,
-          creditOut: streamed.ok ? false : streamed.isCreditOut,
-          promptTokens: usage?.promptTokens ?? 0,
-          completionTokens: usage?.completionTokens ?? 0,
-          microcents,
-        }),
-      );
-      await writer.close().catch(() => undefined);
-      return streamed;
     },
   );
   if (!(await firstWords)) {

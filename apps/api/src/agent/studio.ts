@@ -162,14 +162,15 @@ export class Studio extends Agent<AgentEnv> implements StudioPlace {
 
   /** To every page open on this conversation; `keep` also stores it for replay. */
   emit(conversationId: string, event: StudioEvent, keep: boolean) {
-    let frame = `{"event":${JSON.stringify(event)}}`;
+    const body = JSON.stringify(event);
+    let frame = `{"event":${body}}`;
     if (keep) {
       const [last] = this.sql<{ seq: number }>`select coalesce(max(seq), 0) as seq from events
         where conversation_id = ${conversationId}`;
       const seq = (last?.seq ?? 0) + 1;
       this.sql`insert into events (conversation_id, seq, body)
-        values (${conversationId}, ${seq}, ${JSON.stringify(event)})`;
-      frame = `{"seq":${seq},"event":${JSON.stringify(event)}}`;
+        values (${conversationId}, ${seq}, ${body})`;
+      frame = `{"seq":${seq},"event":${body}}`;
     }
     for (const connection of this.getConnections<Seat>()) {
       if (connection.state?.conversationId === conversationId) {

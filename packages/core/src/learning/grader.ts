@@ -1,6 +1,14 @@
 import { blockRole, isKnownBlockType } from "../blocks/types";
 import { asArray, asObject, asText, isBlank, round2, strip, truthy } from "../v1-import/loose-json";
-import { gradeEstimate, gradeHotspot, gradeOrder, gradeTrueFalse } from "./player-grade";
+import {
+  graded,
+  gradeEstimate,
+  gradeHotspot,
+  gradeOrder,
+  gradeTrueFalse,
+  type PlayerGrade,
+  ungradable,
+} from "./player-grade";
 import { gradeSim } from "./sim-grade";
 
 const INDEX_TEXT = /^(0|[1-9][0-9]*)$/;
@@ -8,27 +16,7 @@ const INDEX_TEXT = /^(0|[1-9][0-9]*)$/;
 // Grades a submission against the block the server holds, never against what the
 // client claims (lesson 12).
 
-export interface GradeResult {
-  correct: boolean | null;
-  score: number | null;
-  gradable: boolean;
-  reason: string | null;
-  /** Which part was wrong, for the player's feedback (STEP 12 types only). */
-  detail?: unknown;
-}
-
-const ungradable = (reason: string): GradeResult => ({
-  correct: null,
-  score: null,
-  gradable: false,
-  reason,
-});
-const graded = (correct: boolean, score: number): GradeResult => ({
-  correct,
-  score,
-  gradable: true,
-  reason: null,
-});
+export type GradeResult = PlayerGrade;
 
 /**
  * Replaces v1 `LearningRoutesEngine::BlockGrader#call`. A block it cannot grade

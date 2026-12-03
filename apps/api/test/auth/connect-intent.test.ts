@@ -14,4 +14,8 @@ describe("an assistant's request waiting for sign-in", () => {
     expect(readConnectIntent(undefined)).toBeNull();
     expect(readConnectIntent("__Host-lr_connect=")).toBeNull();
   });
+
+  it("is nothing when the cookie does not decode", () => {
+    expect(readConnectIntent("__Host-lr_connect=%E0%A4%A")).toBeNull();
+  });
 });

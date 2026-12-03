@@ -75,6 +75,17 @@ describe("a creator's document", () => {
     expect(intro?.line).toBe(3);
   });
 
+  it("keeps those words when the first module has no lesson", () => {
+    const kept = structured(
+      "# T\n\nPalabras de entrada.\n\n## Vacío\n\n## Con tema\n\n### Tema\n\nCuerpo.",
+    );
+    const [lesson] = lessonsOf(kept);
+    expect(lesson?.blocks.map((block) => (block as { body: { es: string } }).body.es)).toEqual([
+      "Palabras de entrada.",
+      "Cuerpo.",
+    ]);
+  });
+
   it("maps each piece to its block", () => {
     expect(kinds(result)).toEqual([
       "concept", // what came before the first module, kept

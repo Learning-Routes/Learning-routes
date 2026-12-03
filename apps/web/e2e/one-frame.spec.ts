@@ -16,7 +16,7 @@ async function enrolled(page: Page, who: string): Promise<string> {
   await signInContext(page.context(), newAddress(who));
   await page.goto(OPEN_ROUTE);
   await page.getByRole("link", { name: "Empezar gratis" }).click();
-  const seguir = page.getByRole("link", { name: "Seguir", exact: true }).first();
+  const seguir = page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first();
   const href = (await seguir.getAttribute("href")) ?? "";
   return href.split("/")[2] ?? "";
 }

@@ -72,7 +72,6 @@ async function keepIntent(ctx: EndpointContext, token: string, secret: string) {
 
 export function createAuth(env: Env, db: Database | Transaction, email: EmailSender) {
   return betterAuth({
-    ...authOptions,
     ...sharedAuthOptions(env),
     database: drizzleAdapter(db, { provider: "pg", schema: tables }),
     // Sending and confirming sign-in links get tighter rules of their own.

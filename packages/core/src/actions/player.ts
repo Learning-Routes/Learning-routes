@@ -6,7 +6,7 @@ import { fsrsRating, newAttempt, recordSubmission } from "../learning/attempt";
 import { answerable, grade } from "../learning/grader";
 import { detailOf, explanationOf, revealsSolution, solutionOf } from "../learning/player-feedback";
 import type { LocalizedText } from "../localized-text";
-import type { ProgressRecord, Repos } from "../repos/ports";
+import type { ProgressRecord } from "../repos/ports";
 import { milestoneAfter } from "./community-milestone";
 import { defineAction, inSpace } from "./define";
 import { ownReading } from "./enrollments";
@@ -47,15 +47,16 @@ export interface PlayView {
   next: { number: number; title: LocalizedText } | null;
 }
 
-async function place(
-  ctx: Parameters<typeof lessonPlay.run>[0],
-  spaceId: string,
-  enrollmentId: string,
-) {
+type Ctx = Parameters<typeof lessonPlay.run>[0];
+
+const reading = (ctx: Ctx, spaceId: string, enrollmentId: string) =>
+  ownReading(ctx.repos, spaceId, enrollmentId, ctx.actor.userId);
+
+async function place(ctx: Ctx, spaceId: string, enrollmentId: string) {
   // Two queries: the enrollment with its version and space, then its progress (Platform STEP 15).
-  const reading = await ownReading(ctx.repos, spaceId, enrollmentId, ctx.actor.userId);
-  const records = await ctx.repos.learning.progress(spaceId, reading.enrollment.id);
-  return { ...reading, records };
+  const own = await reading(ctx, spaceId, enrollmentId);
+  const records = await ctx.repos.learning.progress(spaceId, own.enrollment.id);
+  return { ...own, records };
 }
 
 function outlineOf(
@@ -130,8 +131,8 @@ export const lessonPlay = defineAction({
       outline: outlineOf(snapshot, records, view.topicNumber, moduleIndex),
       beats,
       xp: {
-        topic: (record?.blocks ?? []).reduce((sum, b) => sum + xpOf(b), 0),
-        route: records.reduce((sum, r) => sum + r.blocks.reduce((s, b) => s + xpOf(b), 0), 0),
+        topic: sumXp(record ? [record] : []),
+        route: sumXp(records),
       },
       brandColor: space.brandColor ?? null,
       locked: view.locked,
@@ -174,7 +175,7 @@ export const lessonAnswer = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   run: async (ctx, input, given): Promise<AnswerResult> => {
     const { spaceId } = inSpace(given);
-    const { enrollment, snapshot } = await place(ctx, spaceId, input.enrollmentId);
+    const { enrollment, snapshot } = await reading(ctx, spaceId, input.enrollmentId);
     const block = answerableBlock(snapshot, input.blockId);
     const data = block.data as Record<string, unknown>;
     const submission = fromLearner(block.id, block.kind, data, input.submission);
@@ -242,7 +243,7 @@ export const lessonFinish = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   run: async (ctx, input, given) => {
     const { spaceId } = inSpace(given);
-    const { enrollment, snapshot } = await place(ctx, spaceId, input.enrollmentId);
+    const { enrollment, snapshot } = await reading(ctx, spaceId, input.enrollmentId);
     const view = lessonView(snapshot, input.topic, { spaceId, kind: "p", creator: { es: "" } });
     if (view === null || view.locked) {
       throw refused("not_found");
@@ -289,6 +290,3 @@ function lessonAt(snapshot: Snapshot, number: number) {
   );
   return ordered[number - 1]?.id;
 }
-
-/** For a test or a contract: what a repo-less caller would read. */
-export type PlayerRepos = Pick<Repos, "learning">;
