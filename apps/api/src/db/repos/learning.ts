@@ -7,7 +7,7 @@ import type {
   Reviews,
   StoredCard,
 } from "@learning-routes/core/repos/ports";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { cards, progress, reviews } from "../schema/learning";
 import { attempt, type Db, date, fail, ms, ok } from "./shared";
 
@@ -110,6 +110,12 @@ export const learningRepo = (db: Db): Learning => ({
       completedAt: ms(completedAt),
       blocks,
     }));
+  },
+  // A lock on the enrollment's id, not on a row: the first answer has no progress row to hold yet.
+  async lockProgress(spaceId, enrollmentId) {
+    await db.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${`progress:${spaceId}:${enrollmentId}`}, 0))`,
+    );
   },
   saveProgress: (spaceId, userId, record) => saveProgress(db, spaceId, userId, record),
   async card(spaceId, userId, itemId) {

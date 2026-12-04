@@ -6,7 +6,7 @@ import { servedFromEdge } from "../workers/edge-cache";
 // key leaves out the host, and creators' hosts share one Worker.
 
 const PUBLIC_HEADERS = {
-  "cache-control": "public, s-maxage=300, stale-while-revalidate=60",
+  "cache-control": "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
   "cache-tag": "route:1",
 };
 const PAGE_URL = "https://maria.learningroutes.com/guitarra";

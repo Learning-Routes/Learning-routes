@@ -43,7 +43,9 @@ test("a route's page is cached, tagged, and the same for every visitor", async (
 }) => {
   const plain = await page.goto(ROUTE);
   const headers = plain?.headers() ?? {};
-  expect(headers["cache-control"]).toBe("public, s-maxage=300, stale-while-revalidate=60");
+  expect(headers["cache-control"]).toBe(
+    "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
+  );
   expect(headers["cache-tag"]).toContain("space:");
   expect(headers["cache-tag"]).toContain("route:");
   expect(headers["set-cookie"]).toBeUndefined();

@@ -43,7 +43,9 @@ test("a storefront page is cached at the edge and is the same for every visitor"
   request,
 }) => {
   const plain = await request.get("/es");
-  expect(plain.headers()["cache-control"]).toBe("public, s-maxage=300, stale-while-revalidate=60");
+  expect(plain.headers()["cache-control"]).toBe(
+    "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
+  );
   expect(plain.headers()["cache-tag"]).toContain("catalog");
   expect(plain.headers()["cache-tag"]).toContain("route:");
   expect(plain.headers()["set-cookie"]).toBeUndefined();
