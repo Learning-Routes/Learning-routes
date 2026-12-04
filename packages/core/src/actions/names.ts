@@ -35,6 +35,7 @@ export const ACTION_NAMES = [
   "invitation.accept",
   "enrollment.list",
   "lesson.read",
+  "enrollment.map",
   "lesson.play",
   "lesson.answer",
   "lesson.finish",

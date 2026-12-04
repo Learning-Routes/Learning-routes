@@ -66,6 +66,7 @@ export default [
       `!${CLIENT}/assets/tema-*.css`,
       `!${CLIENT}/assets/mis-rutas-*.css`,
       `!${CLIENT}/assets/perfil-*.css`,
+      `!${CLIENT}/assets/mapa-*.css`,
       `!${CLIENT}/assets/comunidad-*.css`,
       `!${CLIENT}/assets/app-shell-*.css`,
     ],
@@ -99,6 +100,13 @@ export default [
     // head, each route's real shape and the assistant's steps (it was 0.76 kB as a plain form).
     name: "profile CSS",
     path: `${CLIENT}/assets/perfil-*.css`,
+    limit: "2 KB",
+    gzip: true,
+  },
+  {
+    // And for a route's map: the drawing's own sheet. Measured 1.5 kB gzip on 4 December 2026.
+    name: "route map CSS",
+    path: `${CLIENT}/assets/mapa-*.css`,
     limit: "2 KB",
     gzip: true,
   },

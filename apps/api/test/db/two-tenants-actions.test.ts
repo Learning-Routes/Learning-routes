@@ -148,6 +148,7 @@ describe("two tenants, through every action", () => {
         "enrollment.create": { routeId: closedB },
         "enrollment.upgrade": { enrollmentId: enrollmentB },
         "lesson.read": { enrollmentId: enrollmentB },
+        "enrollment.map": { enrollmentId: enrollmentB },
         "lesson.play": { enrollmentId: enrollmentB, topic: 1 },
         "lesson.answer": {
           enrollmentId: enrollmentB,

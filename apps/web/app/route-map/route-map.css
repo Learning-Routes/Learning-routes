@@ -1,0 +1,313 @@
+/* A route's map (route-map.tsx): the whole route as one drawing. Without script it lies at its
+   drawn size and the page scrolls; alive, it fills its frame and is dragged and zoomed. Gold is
+   only "you are here", green only "done", as on every other drawing of a route. */
+
+.rm-page {
+  display: grid;
+  gap: var(--space-4);
+}
+.rm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.rm-head h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem);
+  line-height: var(--leading-heading);
+  text-wrap: balance;
+}
+.rm-head p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rm {
+  position: relative;
+  overflow: auto;
+  border-radius: var(--radius-card);
+  background: var(--color-bg-2);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+.rm-world {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+.rm.is-live {
+  /* What the window leaves under the heading and above the legend; less on a phone, whose bar of
+     places sits at the bottom. */
+  height: clamp(20rem, 100dvh - 21rem, 60rem);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+@media (min-width: 900px) {
+  .rm.is-live {
+    height: clamp(24rem, 100dvh - 14rem, 60rem);
+  }
+}
+.rm.is-live .rm-world {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+.rm.is-dragging {
+  cursor: grabbing;
+}
+.rm:focus-visible {
+  outline: 3px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+.rm-terrain path {
+  fill: none;
+  stroke: var(--color-edge);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.rm-panel rect {
+  fill: var(--color-card);
+  stroke: var(--color-border-subtle);
+}
+.rm-panel.is-locked rect {
+  fill: none;
+  stroke: var(--color-faint);
+  stroke-dasharray: 6 8;
+}
+.rm-panel text {
+  fill: var(--color-muted);
+  font: 600 12px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.rm-track,
+.rm-travelled,
+.rm-chevron,
+.rm-glyph {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rm-track {
+  stroke: var(--color-faint);
+  stroke-width: 3;
+}
+.rm-track.is-locked {
+  stroke-dasharray: 2 9;
+}
+.rm-chevron {
+  stroke: var(--color-muted);
+  stroke-width: 1.6;
+}
+.rm-travelled {
+  stroke: var(--color-accent);
+  stroke-width: 4.5;
+  stroke-dasharray: 1;
+}
+.rm-origin {
+  fill: var(--color-accent);
+}
+
+.rm-mark {
+  fill: var(--color-card);
+  stroke: var(--color-muted);
+  stroke-width: 2.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: scale var(--motion-150) var(--ease-out);
+}
+.rm-module .rm-mark {
+  fill: var(--color-txt);
+  stroke: var(--color-txt);
+}
+.rm-node.is-done .rm-mark {
+  fill: var(--color-positive);
+  stroke: var(--color-positive);
+}
+.rm-node.is-here .rm-mark {
+  stroke: var(--color-highlight);
+  stroke-width: 3.6;
+}
+.rm-node.is-locked .rm-mark {
+  fill: var(--color-bg-2);
+  stroke: var(--color-faint);
+}
+.rm-ring {
+  fill: var(--color-highlight);
+  opacity: 0.2;
+}
+.rm-glyph {
+  stroke: var(--color-card);
+  stroke-width: 3;
+}
+.rm-node.is-locked .rm-glyph {
+  stroke: var(--color-muted);
+  stroke-width: 2.4;
+}
+.rm-num {
+  fill: var(--color-txt);
+  font: 700 14px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.rm-label {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-txt);
+  font: 500 13px / 17px var(--font-sans);
+  text-align: center;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.rm-said {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rm-module .rm-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.rm-node.is-here .rm-label {
+  font-weight: 600;
+}
+.rm-node.is-locked .rm-label {
+  color: var(--color-muted);
+}
+a.rm-node {
+  outline: none;
+}
+a.rm-node:focus-visible .rm-mark {
+  stroke: var(--color-link);
+  stroke-width: 4.5;
+}
+a.rm-node:active .rm-mark {
+  scale: 0.96;
+}
+@media (hover: hover) and (pointer: fine) {
+  a.rm-node:hover .rm-mark {
+    scale: 1.08;
+  }
+  a.rm-node:hover .rm-label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.rm-tools {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: none;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: calc(var(--radius-btn) + var(--space-1));
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+.rm.is-live .rm-tools {
+  display: grid;
+}
+.rm-tool {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: none;
+  color: var(--color-txt);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-150) var(--ease-out),
+    scale var(--motion-150) var(--ease-out);
+}
+.rm-tool path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rm-tool:active {
+  scale: 0.96;
+}
+.rm-tool:focus-visible {
+  outline: 3px solid var(--color-link);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rm-tool:hover {
+    background: var(--color-tint);
+  }
+}
+
+.rm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+.rm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rm-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.rm-legend i {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--color-muted);
+  border-radius: 50%;
+}
+.rm-legend .is-done {
+  border-color: var(--color-positive);
+  background: var(--color-positive);
+}
+.rm-legend .is-here {
+  border-color: var(--color-highlight);
+}
+.rm-legend .is-locked {
+  border-color: var(--color-faint);
+  border-style: dashed;
+}
+.rm-hint {
+  margin: 0;
+}
+
+/* Arriving: the way already travelled draws itself up to where the learner is. */
+@media (prefers-reduced-motion: no-preference) {
+  .rm-travelled {
+    animation: rm-draw 1.4s var(--ease-out) 0.25s both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm-mark,
+  .rm-tool {
+    transition: none;
+  }
+}
+@keyframes rm-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

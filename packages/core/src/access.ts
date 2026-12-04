@@ -78,6 +78,7 @@ export const PERMISSIONS = {
   // Only ever the actor's own.
   "enrollment.list": EVERYONE,
   "lesson.read": EVERYONE,
+  "enrollment.map": EVERYONE,
   // The player (Platform STEP 12): a learner, on their own enrollment only.
   "lesson.play": EVERYONE,
   "lesson.answer": EVERYONE,
