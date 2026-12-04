@@ -1,7 +1,8 @@
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 
-// The two things every page does with its words: fill a template, and pick a text's language.
+// What every page does with its words: fill a template, pick a text's language, and change one
+// language of a text.
 // No copy is imported here, so these cost a page nothing.
 
 const PLACEHOLDER = /\{(\w+)\}/g;
@@ -26,4 +27,15 @@ export function inLocale(
   return (
     byLocale[locale] ?? (source ? byLocale[source] : undefined) ?? Object.values(text)[0] ?? ""
   );
+}
+
+/** The text with one language set, or taken out when empty; null when no language is left. */
+export function withLocale(
+  text: LocalizedText | null | undefined,
+  locale: LocaleCode,
+  said: string,
+): LocalizedText | null {
+  const { [locale]: _replaced, ...others } = text ?? {};
+  const next = said ? { ...others, [locale]: said } : others;
+  return Object.keys(next).length > 0 ? next : null;
 }
