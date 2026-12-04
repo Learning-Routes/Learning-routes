@@ -41,6 +41,7 @@ import { routeImport, routePreview, routeUpload } from "./imports";
 import type { ActionName } from "./names";
 import { lessonAnswer, lessonFinish, lessonPlay } from "./player";
 import { reviewSubmit } from "./review";
+import { enrollmentMap } from "./route-map";
 import {
   routeCreate,
   routeGet,
@@ -89,6 +90,7 @@ export const ACTIONS = {
   "invitation.accept": invitationAccept,
   "enrollment.list": enrollmentList,
   "lesson.read": lessonRead,
+  "enrollment.map": enrollmentMap,
   "lesson.play": lessonPlay,
   "lesson.answer": lessonAnswer,
   "lesson.finish": lessonFinish,

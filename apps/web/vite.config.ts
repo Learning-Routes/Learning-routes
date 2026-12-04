@@ -51,6 +51,9 @@ export default defineConfig(({ command }) => ({
     reactRouter(),
     enhancementScripts(),
   ],
+  // The Worker's code is minified like the browser's: a smaller upload starts sooner, and the
+  // source maps that go up with it keep every stack trace readable.
+  environments: { ssr: { build: { minify: true } } },
   resolve: {
     tsconfigPaths: true,
     // Only in the build: this file is React's production one, and `vite dev` runs development React.

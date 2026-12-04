@@ -1,6 +1,7 @@
 import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { CATALOG_TEXT } from "@learning-routes/core/copy/catalog";
 import { MY_ROUTES_TEXT } from "@learning-routes/core/copy/my-routes";
+import { ROUTE_MAP_TEXT } from "@learning-routes/core/copy/route-map";
 import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { useEffect, useState } from "react";
@@ -165,6 +166,9 @@ function CarryOn({
             })}
           />
           <ButtonLink href={practiceHref(enrollment)}>{APP_PAGES_TEXT[locale].continue}</ButtonLink>
+          <ButtonLink href={`/mis-rutas/${enrollment.enrollmentId}/mapa`} emphasis="secondary">
+            {ROUTE_MAP_TEXT[locale].map}
+          </ButtonLink>
         </div>
         <EnrollmentLine enrollment={enrollment} box={NEXT_BOX} isNew={isNew} />
       </div>

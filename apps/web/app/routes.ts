@@ -18,6 +18,7 @@ export default [
     route("empezar", "routes/empezar.tsx"),
     route("mis-rutas", "routes/mis-rutas.tsx"),
     route("mis-rutas/:enrollmentId", "routes/seguir.tsx"),
+    route("mis-rutas/:enrollmentId/mapa", "routes/mapa.tsx"),
     route("ser-creador", "routes/ser-creador.tsx"),
     route("admin", "routes/admin.tsx"),
     route("admin/crear-espacio", "routes/admin-create-space.tsx"),

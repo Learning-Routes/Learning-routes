@@ -82,6 +82,8 @@ for (const [name, open] of Object.entries(SCREENS)) {
       });
       const page = await context.newPage();
       await open(page);
+      // Measured with the page's styles in: before they land, an unstyled row can be wider.
+      await page.waitForLoadState("load");
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

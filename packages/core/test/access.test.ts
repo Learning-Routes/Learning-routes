@@ -37,6 +37,7 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
   "space.create": {},
   "enrollment.list": EVERYONE,
   "lesson.read": EVERYONE,
+  "enrollment.map": EVERYONE,
   "lesson.play": EVERYONE,
   "tutor.ask": { owner: ["ui"], coeditor: ["ui"], assistant: [], student: ["ui"] },
   "image.generate": { owner: ["ui", "mcp"], coeditor: ["ui", "mcp"] },

@@ -1,6 +1,7 @@
 import { CATALOG_TEXT } from "@learning-routes/core/copy/catalog";
 import { CONNECT_TEXT } from "@learning-routes/core/copy/connect";
 import type { ProfileText } from "@learning-routes/core/copy/profile";
+import { ROUTE_MAP_TEXT } from "@learning-routes/core/copy/route-map";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { OwnEnrollment } from "@learning-routes/core/repos/own-enrollment";
 import { filled, inLocale } from "../storefront/words";
@@ -58,7 +59,10 @@ export function RouteProgress({
       />
       <p className="pf-meta pf-where">
         <b>{count}</b>
-        {place.finished || next === "" ? words.finished : filled(words.nextTopic, { topic: next })}
+        {place.finished || next === "" ? words.finished : filled(words.nextTopic, { topic: next })}{" "}
+        <TextLink href={`/mis-rutas/${enrollment.enrollmentId}/mapa`}>
+          {ROUTE_MAP_TEXT[locale].seeMap}
+        </TextLink>
       </p>
       {place.finished || place.title === null ? null : (
         <ButtonLink size="small" href={practiceOf(enrollment)}>

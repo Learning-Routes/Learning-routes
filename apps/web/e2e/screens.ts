@@ -138,6 +138,11 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
     await page.goto(`${DEV}/mis-rutas`);
   },
   "my-routes": (page) => enrolled(page),
+  "route-map": async (page) => {
+    await enrolled(page, PORTUGUESE, "mapa");
+    await page.getByRole("link", { name: "Mapa" }).first().click();
+    await page.locator(".rm.is-live .rm-terrain path").first().waitFor({ state: "attached" });
+  },
   // The one frame (Platform STEP 23). Invented people only.
   inicio: async (page) => {
     await enrolled(page, GUITAR, "inicio");
