@@ -35,8 +35,18 @@ test("a segment that is not a locale has no page and no alternate link", async (
   expect(await response.text()).not.toContain('rel="alternate"');
 });
 
-test("x-default sends people to the source locale", async ({ request }) => {
-  const response = await request.get("/", { maxRedirects: 0 });
-  expect(response.status()).toBe(302);
-  expect(response.headers().location).toBe("/es");
+test("x-default sends people to the page in their language", async ({ request }) => {
+  const sentTo = async (path: string, language: string) => {
+    const response = await request.get(path, {
+      maxRedirects: 0,
+      headers: { "accept-language": language },
+    });
+    expect(response.status()).toBe(302);
+    // Each visitor's own answer: no cache may hand it to the next one.
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    return response.headers().location;
+  };
+  expect(await sentTo("/", "es-ES,es;q=0.9")).toBe("/es");
+  expect(await sentTo("/", "pt-BR,pt;q=0.9,en;q=0.5")).toBe("/pt");
+  expect(await sentTo("/explorar", "fr-FR")).toBe("/fr/explorar");
 });

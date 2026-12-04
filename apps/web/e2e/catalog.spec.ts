@@ -60,8 +60,11 @@ test("is cached and names its tags", async ({ request }) => {
   expect(response.headers()["cache-tag"]).toContain("route:");
 });
 
-test("/explorar goes to the source locale's catalog", async ({ request }) => {
-  const response = await request.get(`${DEV}/explorar`, { maxRedirects: 0 });
+test("/explorar goes to the catalog in the visitor's language", async ({ request }) => {
+  const response = await request.get(`${DEV}/explorar`, {
+    maxRedirects: 0,
+    headers: { "accept-language": "es-ES,es;q=0.9" },
+  });
   expect(response.status()).toBe(302);
   expect(response.headers().location).toBe("/es/explorar");
 });

@@ -16,6 +16,8 @@ export const pageContext = createContext<{
   creatorDomain: string;
   /** Where creators' creations run (Platform STEP 9 §1); a lesson may frame it. */
   contentOrigin: string;
+  /** The country the request comes from, as the network names it (two letters), or null. */
+  country: string | null;
   /** Public: Turnstile's widget shows it to everyone. */
   turnstileSiteKey: string;
   /** This request's phases, sent back as Server-Timing (Platform STEP 15). */

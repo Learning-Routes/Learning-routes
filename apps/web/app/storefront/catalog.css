@@ -124,7 +124,6 @@
   box-shadow: inset 0 0 0 1px var(--color-border-subtle);
   color: var(--color-txt);
   text-decoration: none;
-  transition: box-shadow var(--motion-300) var(--ease-out);
 }
 .route-card:hover {
   box-shadow:
@@ -222,11 +221,12 @@
       z-index: 2;
     }
   }
-  /* Filtering stays on the page: it cross-fades, and only the cards and the pill travel. */
-  ::view-transition-old(root) {
+  /* Filtering stays on the page: it cross-fades, and only the cards and the pill travel. Only
+     here: every other page leaves and arrives (registers.css). */
+  :root:has(main.catalog)::view-transition-old(root) {
     animation: catalog-fade-out var(--motion-200) ease-in both;
   }
-  ::view-transition-new(root) {
+  :root:has(main.catalog)::view-transition-new(root) {
     animation: catalog-fade-in var(--motion-200) ease-out both;
   }
   ::view-transition-group(topic-pill) {
