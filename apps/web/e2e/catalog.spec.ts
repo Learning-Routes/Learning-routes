@@ -79,6 +79,9 @@ test.describe("on a touch screen", () => {
   test("a card's first tap runs its gold dot, and the second opens the route", async ({ page }) => {
     await page.goto(CATALOG);
     const card = page.locator(CARDS, { hasText: PORTUGUESE_CARD });
+    // A finger that lands on a card to scroll is not a tap: nothing runs.
+    await card.dispatchEvent("pointerdown", { pointerType: "touch", bubbles: true });
+    await expect(card).not.toHaveClass(TOUCHED);
     await card.tap();
     await expect(card).toHaveClass(TOUCHED);
     expect(page.url()).toBe(CATALOG);

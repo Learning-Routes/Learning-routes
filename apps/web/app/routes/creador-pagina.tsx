@@ -1,12 +1,12 @@
 import { CREATOR_HUB_TEXT } from "@learning-routes/core/copy/creator-hub";
 import { CREATOR_PAGE_TEXT } from "@learning-routes/core/copy/creator-page";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND, isLocale, negotiateLocale } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import { data, Form, redirect } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
-import { inLocale } from "../storefront/words";
+import { withLocale } from "../storefront/words";
 import { Button } from "../ui/button";
 import { Notice, TextLink } from "../ui/parts";
 import { Rising } from "../ui/rising";
@@ -54,12 +54,17 @@ export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const field = (name: string) => String(form.get(name) ?? "").trim();
   const locale = field("pageLocale");
-  const inPageLocale = (text: string) => (text ? { [locale]: text } : null);
+  if (!isLocale(locale)) {
+    throw data(null, { status: 400 });
+  }
+  const spaceId = field("spaceId");
+  // The form edits one language. What the page says in the others stays as it was.
+  const was = (await runApiAction<Page>(context, request, "space.get", { spaceId })).body?.output;
   const answer = await runApiAction<unknown>(context, request, "space.update", {
-    spaceId: field("spaceId"),
-    ...(field("name") ? { name: { [locale]: field("name") } } : {}),
-    tagline: inPageLocale(field("tagline")),
-    bio: inPageLocale(field("bio")),
+    spaceId,
+    ...(field("name") ? { name: withLocale(was?.name, locale, field("name")) } : {}),
+    tagline: withLocale(was?.tagline, locale, field("tagline")),
+    bio: withLocale(was?.bio, locale, field("bio")),
     brandColor: field("brandColor") || null,
   });
   return {
@@ -72,6 +77,9 @@ export default function CreadorPagina({ loaderData, actionData }: Route.Componen
   const { page, spaceId, locale } = loaderData;
   const words = { ...CREATOR_HUB_TEXT[locale], ...CREATOR_PAGE_TEXT[locale] };
   const source = page.defaultLocale;
+  // The form writes the page's own language, so it shows that one: never a translation to save over it.
+  const inSource = (text: LocalizedText | null) =>
+    (text as Record<string, string | undefined> | null)?.[source] ?? "";
   return (
     <div className="desk opening">
       <AppHeader locale={locale} place="teach" />
@@ -89,19 +97,15 @@ export default function CreadorPagina({ loaderData, actionData }: Route.Componen
           <TextField
             label={words.nameLabel}
             name="name"
-            defaultValue={inLocale(page.name, locale, source)}
+            defaultValue={inSource(page.name)}
             required
           />
           <TextField
             label={words.taglineLabel}
             name="tagline"
-            defaultValue={inLocale(page.tagline, locale, source)}
+            defaultValue={inSource(page.tagline)}
           />
-          <TextField
-            label={words.bioLabel}
-            name="bio"
-            defaultValue={inLocale(page.bio, locale, source)}
-          />
+          <TextField label={words.bioLabel} name="bio" defaultValue={inSource(page.bio)} />
           <TextField
             label={words.colorLabel}
             name="brandColor"

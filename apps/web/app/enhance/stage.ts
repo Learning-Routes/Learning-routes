@@ -8,15 +8,20 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 /** Touch has no hover: a card's first tap runs its gold dot, and the second opens it. */
 function runOnFirstTap() {
   let armed: Element | null = null;
+  let byTouch = false;
   document.addEventListener("pointerdown", (event) => {
+    byTouch = event.pointerType === "touch";
+  });
+  // On the click, never on the press: a finger that lands on a card to scroll arms nothing.
+  document.addEventListener("click", (event) => {
     const card = (event.target as Element | null)?.closest(".moment .route-card");
-    if (event.pointerType !== "touch" || !card || card === armed) {
+    if (!byTouch || !card || card === armed) {
       return;
     }
+    event.preventDefault();
     armed?.classList.remove("touched");
     armed = card;
     card.classList.add("touched");
-    card.addEventListener("click", (click) => click.preventDefault(), { once: true });
   });
 }
 if (!reduceMotion) {
