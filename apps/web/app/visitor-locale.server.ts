@@ -1,4 +1,4 @@
-import { askedLocale, LOCALES, type LocaleCode } from "./locales";
+import { askedLocale, LOCALES, type LocaleCode } from "@learning-routes/core/locales";
 
 // Which language a first-time visitor reads the site in. What their browser asks for comes first:
 // it is their own choice, and it travels with them. Where it names none of our languages, the

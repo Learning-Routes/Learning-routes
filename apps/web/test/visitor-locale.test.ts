@@ -1,6 +1,6 @@
+import { LOCALES } from "@learning-routes/core/locales";
 import { describe, expect, it } from "vitest";
-import { LOCALES } from "../src/locales";
-import { localeOfCountry, visitorLocale } from "../src/visitor-locale";
+import { localeOfCountry, visitorLocale } from "../app/visitor-locale.server";
 
 describe("a visitor's language", () => {
   it("is the one their browser asks for, wherever they are", () => {

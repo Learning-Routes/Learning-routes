@@ -1,6 +1,6 @@
-import { visitorLocale } from "@learning-routes/core/visitor-locale";
 import { redirect } from "react-router";
 import { pageContext } from "../context";
+import { visitorLocale } from "../visitor-locale.server";
 import type { Route } from "./+types/catalog-redirect";
 
 // /explorar: the catalog in the visitor's language, as / is its landing.
