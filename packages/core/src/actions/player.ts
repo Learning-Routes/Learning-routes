@@ -184,6 +184,7 @@ export const lessonAnswer = defineAction({
     const userId = ctx.actor.userId;
 
     return ctx.repos.transaction(async (repos) => {
+      await repos.learning.lockProgress(spaceId, enrollment.id);
       const records = await repos.learning.progress(spaceId, enrollment.id);
       const record = recordFor(records, enrollment.id, block.lessonId);
       const before = record.blocks.find((b) => b.blockId === block.id);
@@ -253,6 +254,7 @@ export const lessonFinish = defineAction({
       throw refused("not_found");
     }
     return ctx.repos.transaction(async (repos) => {
+      await repos.learning.lockProgress(spaceId, enrollment.id);
       const records = await repos.learning.progress(spaceId, enrollment.id);
       const record = recordFor(records, enrollment.id, lesson);
       const passed = new Set(

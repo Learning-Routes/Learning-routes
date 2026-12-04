@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { openReading } from "./reading";
 import {
   authorizeUrl,
@@ -71,8 +71,12 @@ async function askedToConnect(page: Page) {
   const email = newAddress("ensena");
   await signInContext(page.context(), email);
   makeTeacher(email);
-  await page.goto(authorizeUrl());
-  await page.locator(".connect-actions").waitFor();
+  // The authorize address passes through three local Workers; now and then the dev server drops
+  // that connection and answers with its own error page. Asking again is what a person would do.
+  await expect(async () => {
+    await page.goto(authorizeUrl());
+    await expect(page.locator(".connect-actions")).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 25_000 });
 }
 
 export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {

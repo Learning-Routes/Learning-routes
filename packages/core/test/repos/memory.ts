@@ -598,6 +598,8 @@ export function memoryRepos(state: State, actorId = ""): Repos {
           .filter((entry) => entry.spaceId === spaceId && entry.enrollmentId === enrollmentId)
           .map(({ spaceId: _, userId: __, ...record }) => record)
           .sort((a, b) => (a.lessonId < b.lessonId ? -1 : 1)),
+      // One thread: every change already takes its turn.
+      lockProgress: async () => undefined,
       saveProgress: async (spaceId, userId, record) => {
         const enrollment = state.enrollments.get(record.enrollmentId);
         if (enrollment?.spaceId !== spaceId || enrollment.userId !== userId) {

@@ -275,6 +275,48 @@ describe("lesson.finish", () => {
   });
 });
 
+describe("a change to a topic's progress", () => {
+  /** The same context, noting each call an action makes to the learning repo in its transaction. */
+  function watched(w: ReturnType<typeof world>) {
+    const calls: string[] = [];
+    const base = ctx(w);
+    const transaction: typeof base.repos.transaction = (work) =>
+      base.repos.transaction((repos) =>
+        work({
+          ...repos,
+          learning: new Proxy(repos.learning, {
+            get(target, name, receiver) {
+              calls.push(String(name));
+              return Reflect.get(target, name, receiver);
+            },
+          }),
+        }),
+      );
+    return { calls, ctx: { ...base, repos: { ...base.repos, transaction } } };
+  }
+
+  it("takes its turn before it reads, when answering and when finishing", async () => {
+    const w = world();
+    const answering = watched(w);
+    await runAction(
+      ACTIONS,
+      "lesson.answer",
+      { enrollmentId: ENROLLMENT, blockId: CHECK, submission: { option_index: 2 } },
+      answering.ctx,
+    );
+    expect(answering.calls.slice(0, 2)).toEqual(["lockProgress", "progress"]);
+
+    const finishing = watched(w);
+    await runAction(
+      ACTIONS,
+      "lesson.finish",
+      { enrollmentId: ENROLLMENT, topic: 1 },
+      finishing.ctx,
+    );
+    expect(finishing.calls.slice(0, 2)).toEqual(["lockProgress", "progress"]);
+  });
+});
+
 describe("isoOf", () => {
   it("formats epoch milliseconds like Date#toISOString", () => {
     for (const ms of [0, 951_782_400_000, 1_794_668_029_123, 4_102_444_799_999]) {

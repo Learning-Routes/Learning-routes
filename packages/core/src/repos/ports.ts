@@ -232,13 +232,13 @@ export interface StoredCard {
 export interface Learning {
   /** An enrollment's progress, ordered by lesson id. */
   progress(spaceId: string, enrollmentId: string): Promise<ProgressRecord[]>;
+  /** Holds an enrollment's progress until the transaction ends: two changes to it take turns,
+      and the second reads what the first saved instead of dropping it. */
+  lockProgress(spaceId: string, enrollmentId: string): Promise<void>;
   saveProgress(spaceId: string, userId: string, record: ProgressRecord): Promise<RepoResult<void>>;
   card(spaceId: string, userId: string, itemId: string): Promise<StoredCard | null>;
-  /**
-   * The user's card for an item, locked until the transaction ends, so two reviews
-   * of it take turns. A missing card is made new, never reset. not_found when the
-   * user keeps that item's card in another space.
-   */
+  /** The user's card for an item, locked until the transaction ends, so two reviews take turns.
+      A missing card is made new, never reset; not_found when it is kept in another space. */
   lockCard(spaceId: string, userId: string, itemId: string): Promise<RepoResult<StoredCard>>;
   saveCard(
     spaceId: string,
