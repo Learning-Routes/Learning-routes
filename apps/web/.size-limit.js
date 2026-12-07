@@ -104,10 +104,11 @@ export default [
     gzip: true,
   },
   {
-    // And for a route's map: the drawing's own sheet. Measured 1.5 kB gzip on 4 December 2026.
+    // And for a route's map: the full-screen map's own sheet, with its overlays and its card.
+    // Measured 3.27 kB gzip on 7 December 2026 (the small first map was 1.5 kB).
     name: "route map CSS",
     path: `${CLIENT}/assets/mapa-*.css`,
-    limit: "2 KB",
+    limit: "4 KB",
     gzip: true,
   },
   {
