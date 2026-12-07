@@ -1,171 +1,706 @@
-/* A route's map (route-map.tsx): the whole route as one drawing. Without script it lies at its
-   drawn size and the page scrolls; alive, it fills its frame and is dragged and zoomed. Gold is
-   only "you are here", green only "done", as on every other drawing of a route. */
+/* A route's map, full screen. The page does not scroll: the camera moves over the drawing
+   (journey-map.ts). Every colour is a Ciruela token, so both themes come with them. */
 
-.rm-page {
-  display: grid;
-  gap: var(--space-4);
+/* Nothing inside the map moves unless a rule below names what. */
+.jm,
+.jm * {
+  transition-property: none;
 }
-.rm-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
+.jm {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-bg);
+  --jm-line: var(--color-accent);
+  --jm-panel: color-mix(in srgb, var(--color-card) 62%, transparent);
+  --jm-contour: var(--color-border-subtle);
+  --jm-vignette: color-mix(in srgb, var(--color-shade) 39%, transparent);
+  --jm-halo: 0;
+  --jm-halo-c: var(--color-bg);
+  --jm-glow-a: 0.07;
+  --jm-track: color-mix(in srgb, var(--color-txt) 18%, transparent);
+  --jm-locked: color-mix(in srgb, var(--color-muted) 85%, var(--color-card));
+  --jm-ring: var(--color-muted);
+  --jm-glass: color-mix(in srgb, var(--color-card) 78%, transparent);
+  --jm-glass-border: color-mix(in srgb, var(--color-txt) 10%, transparent);
+  --jm-shadow: 0 10px 30px -12px var(--color-shade);
+  --jm-focus: #2c5f8e;
 }
-.rm-head h1 {
-  margin: 0;
-  font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem);
-  line-height: var(--leading-heading);
-  text-wrap: balance;
+html[data-theme="dark"] .jm {
+  --jm-vignette: color-mix(in srgb, var(--color-shade) 55%, transparent);
+  --jm-halo: 1;
+  --jm-glow-a: 0.16;
+  --jm-track: color-mix(in srgb, var(--color-txt) 20%, transparent);
+  --jm-focus: #8db6e0;
 }
-.rm-head p {
-  margin: var(--space-1) 0 0;
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.rm {
-  position: relative;
-  overflow: auto;
-  border-radius: var(--radius-card);
-  background: var(--color-bg-2);
-  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
-}
-.rm-world {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-}
-.rm.is-live {
-  /* What the window leaves under the heading and above the legend; less on a phone, whose bar of
-     places sits at the bottom. */
-  height: clamp(20rem, 100dvh - 21rem, 60rem);
-  overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-@media (min-width: 900px) {
-  .rm.is-live {
-    height: clamp(24rem, 100dvh - 14rem, 60rem);
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .jm {
+    --jm-vignette: color-mix(in srgb, var(--color-shade) 55%, transparent);
+    --jm-halo: 1;
+    --jm-glow-a: 0.16;
+    --jm-track: color-mix(in srgb, var(--color-txt) 20%, transparent);
+    --jm-focus: #8db6e0;
   }
 }
-.rm.is-live .rm-world {
-  width: 100%;
-  max-width: none;
-  height: 100%;
+.jm-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
 }
-.rm.is-dragging {
+.jm-viewport--dragging {
   cursor: grabbing;
 }
-.rm:focus-visible {
-  outline: 3px solid var(--color-link);
-  outline-offset: 2px;
+.jm-viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--jm-focus);
 }
-
-.rm-terrain path {
+.jm-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 50%, var(--jm-vignette) 100%);
+}
+.jm-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  --jm-lines: 2;
+}
+.jm-world--animate {
+  transition-property: transform;
+  transition-duration: 450ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.jm-terrain,
+.jm-edges {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.jm-terrain path {
   fill: none;
-  stroke: var(--color-edge);
+  stroke: var(--jm-contour);
   stroke-width: 1;
-  opacity: 0.55;
-}
-.rm-panel rect {
-  fill: var(--color-card);
-  stroke: var(--color-border-subtle);
-}
-.rm-panel.is-locked rect {
-  fill: none;
-  stroke: var(--color-faint);
-  stroke-dasharray: 6 8;
-}
-.rm-panel text {
-  fill: var(--color-muted);
-  font: 600 12px var(--font-sans);
-  font-variant-numeric: tabular-nums;
-}
-.rm-track,
-.rm-travelled,
-.rm-chevron,
-.rm-glyph {
-  fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.rm-track {
-  stroke: var(--color-faint);
-  stroke-width: 3;
-}
-.rm-track.is-locked {
-  stroke-dasharray: 2 9;
-}
-.rm-chevron {
-  stroke: var(--color-muted);
-  stroke-width: 1.6;
-}
-.rm-travelled {
-  stroke: var(--color-accent);
-  stroke-width: 4.5;
-  stroke-dasharray: 1;
-}
-.rm-origin {
-  fill: var(--color-accent);
+.jm-nodes {
+  position: absolute;
+  left: 0;
+  top: 0;
 }
 
-.rm-mark {
-  fill: var(--color-card);
-  stroke: var(--color-muted);
-  stroke-width: 2.2;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: scale var(--motion-150) var(--ease-out);
+.jm-panel {
+  fill: var(--jm-panel);
+  stroke: var(--color-border-subtle);
+  stroke-width: 1;
 }
-.rm-module .rm-mark {
-  fill: var(--color-txt);
-  stroke: var(--color-txt);
+.jm-tick {
+  fill: none;
+  stroke: var(--jm-line);
+  stroke-width: 1.5;
+  opacity: 0.75;
 }
-.rm-node.is-done .rm-mark {
-  fill: var(--color-positive);
-  stroke: var(--color-positive);
+.jm-track {
+  fill: none;
+  stroke: var(--jm-track);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.rm-node.is-here .rm-mark {
-  stroke: var(--color-highlight);
-  stroke-width: 3.6;
+.jm-track--locked {
+  stroke: var(--jm-locked);
+  stroke-dasharray: 3 7;
 }
-.rm-node.is-locked .rm-mark {
-  fill: var(--color-bg-2);
-  stroke: var(--color-faint);
+.jm-travelled {
+  fill: none;
+  stroke: var(--jm-line);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.rm-ring {
-  fill: var(--color-highlight);
-  opacity: 0.2;
+.jm-glow {
+  fill: none;
+  stroke: var(--jm-line);
+  stroke-width: 14;
+  stroke-opacity: calc(0.09 + 0.09 * var(--jm-halo));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: blur(2px);
 }
-.rm-glyph {
-  stroke: var(--color-card);
-  stroke-width: 3;
+.jm-chevron {
+  fill: none;
+  stroke: var(--jm-track);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.rm-node.is-locked .rm-glyph {
-  stroke: var(--color-muted);
-  stroke-width: 2.4;
+.jm-origin {
+  fill: var(--color-bg);
+  stroke: var(--jm-track);
+  stroke-width: 2;
 }
-.rm-num {
-  fill: var(--color-txt);
-  font: 700 14px var(--font-sans);
+.jm-curglow-stop {
+  stop-color: var(--jm-line);
+  stop-opacity: var(--jm-glow-a);
+}
+.jm-curglow-stop--end {
+  stop-opacity: 0;
+}
+
+.jm-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--color-txt);
+  cursor: pointer;
+}
+.jm-node:focus-visible {
+  outline: none;
+}
+.jm-node__dot {
+  position: relative;
+  flex: none;
+  width: var(--jm-d);
+  height: var(--jm-d);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-card);
+  border: 2px solid var(--jm-ring);
+  color: var(--color-txt);
+  transition-property: transform;
+  transition-duration: 150ms;
+}
+.jm-node__num {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-txt);
+}
+.jm-node--completed .jm-node__dot {
+  background: var(--jm-line);
+  border-color: var(--jm-line);
+  color: var(--color-bg);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+}
+.jm-node--current .jm-node__dot {
+  border-color: var(--color-highlight);
+  color: var(--jm-line);
+  box-shadow:
+    0 0 0 5px var(--color-bg),
+    0 0 0 6.5px var(--color-highlight),
+    0 0 calc(26px * var(--jm-halo)) calc(2px * var(--jm-halo))
+    color-mix(in srgb, var(--color-highlight) 45%, transparent);
+}
+.jm-node--current .jm-node__num {
+  color: var(--jm-line);
+}
+.jm-node__orbit {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 62%,
+    var(--color-highlight) 78%,
+    transparent 90%
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2px),
+    #000 calc(100% - 1.5px)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: jm-orbit 6s linear infinite;
+}
+.jm-node__ping {
+  display: none;
+}
+.jm-node--masked {
+  cursor: default;
+}
+.jm-node--masked .jm-node__dot {
+  border-style: dashed;
+  border-color: var(--jm-locked);
+  color: var(--jm-locked);
+}
+.jm-node--module {
+  cursor: pointer;
+}
+.jm-node--module .jm-node__dot {
+  border-width: 2.5px;
+  border-color: var(--jm-line);
+  box-shadow:
+    inset 0 0 0 4px var(--color-bg),
+    inset 0 0 0 5.5px var(--jm-line);
+}
+.jm-node--locked .jm-node__dot {
+  border-color: var(--jm-locked);
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--jm-locked);
+}
+.jm-node__label {
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: var(--color-txt);
+  padding: 0 3px;
+  box-sizing: border-box;
+  display: -webkit-box;
+  -webkit-line-clamp: var(--jm-lines);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow:
+    0 0 2px var(--jm-halo-c),
+    0 0 2px var(--jm-halo-c),
+    0 0 3px var(--jm-halo-c),
+    0 0 4px var(--jm-halo-c),
+    0 0 6px var(--jm-halo-c);
+}
+.jm-node--module .jm-node__label {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 16px;
+  letter-spacing: -0.01em;
+}
+
+.jm-node--hot .jm-node__dot,
+.jm-node:hover .jm-node__dot {
+  transform: translateY(-1px) scale(1.06);
+}
+.jm-node:focus-visible .jm-node__dot {
+  outline: 2px solid var(--jm-focus);
+  outline-offset: 3px;
+}
+.jm-chip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--jm-line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-sub);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.jm-chip:focus-visible {
+  outline: 2px solid var(--jm-focus);
+  outline-offset: 2px;
+}
+.jm-chip b {
+  color: var(--jm-line);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.jm-chip--locked {
+  border-color: var(--jm-locked);
+  border-style: dashed;
+}
+.jm-chip--locked b {
+  color: var(--color-sub);
+}
+.jm-chip svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.jm-root {
+  position: absolute;
+  text-align: left;
+  color: var(--color-txt);
+  white-space: nowrap;
+}
+.jm-root__eyebrow,
+.jm-root__meta {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--color-sub);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
-.rm-label {
-  display: -webkit-box;
+.jm-root__title {
+  margin: 2px 0 0;
+  font-family: var(--font-sans);
+  font-weight: 740;
+  font-stretch: 112%;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   overflow: hidden;
-  margin: 0;
-  color: var(--color-txt);
-  font: 500 13px / 17px var(--font-sans);
-  text-align: center;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
 }
-.rm-said {
+.jm-root__meta {
+  margin-top: 5px;
+  letter-spacing: 0;
+}
+
+.jm-overlay {
+  position: fixed;
+  z-index: 20;
+}
+.jm-glass {
+  background: var(--jm-glass);
+  border: 1px solid var(--jm-glass-border);
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .jm-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--color-card);
+  }
+}
+.jm-legend {
+  margin: 0;
+  list-style: none;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  max-width: calc(50vw - 330px);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--color-sub);
+}
+.jm-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.jm-legend__mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--jm-ring);
+  display: inline-block;
+  box-sizing: border-box;
+}
+.jm-legend__mark--done {
+  background: var(--jm-line);
+  border-color: var(--jm-line);
+}
+.jm-legend__mark--current {
+  border-color: var(--color-highlight);
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 0 0 3.5px var(--color-highlight);
+}
+.jm-legend__mark--locked {
+  border: 1.5px dashed var(--jm-locked);
+}
+.jm-card {
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 10px 10px 16px;
+  box-shadow: var(--jm-shadow);
+  max-width: min(620px, calc(100vw - 40px));
+}
+.jm-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.jm-card__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--color-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jm-card__title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--color-txt);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jm-card .button {
+  flex: none;
+  transition-property: background-color, transform, box-shadow;
+}
+.jm-iconbtn:focus-visible,
+.jm-bar button:focus-visible,
+.jm-bar__list:focus-visible {
+  outline: 2px solid var(--jm-focus);
+  outline-offset: 2px;
+}
+.jm-iconbtn,
+.jm-bar button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--color-txt);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.jm-iconbtn:hover,
+.jm-bar button:hover {
+  background: var(--color-border-subtle);
+}
+.jm-bar {
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+}
+.jm-bar__list {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-txt);
+  text-decoration: none;
+}
+.jm-bar__rule {
+  width: 1px;
+  height: 22px;
+  background: var(--jm-glass-border);
+  margin: 0 4px;
+}
+
+.jm-pop {
+  position: fixed;
+  z-index: 40;
+  width: 280px;
+  padding: 12px 14px;
+  box-shadow: var(--jm-shadow);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition-property: opacity, transform;
+  transition-duration: 160ms;
+}
+.jm-pop--show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.jm-pop::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--jm-arrow, 0px));
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--jm-glass);
+  border-right: 1px solid var(--jm-glass-border);
+  border-bottom: 1px solid var(--jm-glass-border);
+  transform: translateX(-50%) rotate(45deg);
+}
+.jm-pop--below::after {
+  bottom: auto;
+  top: -6px;
+  transform: translateX(-50%) rotate(225deg);
+}
+.jm-pop--show,
+.jm-pop--touch {
+  pointer-events: auto;
+}
+.jm-pop__eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--color-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jm-pop__title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin-top: 4px;
+  color: var(--color-txt);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.jm-pop__meta {
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--color-sub);
+}
+.jm-pop__meta b {
+  color: var(--color-txt);
+  font-weight: 500;
+}
+.jm-pop__act {
+  margin-top: 10px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-txt);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.jm-pop__act svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (min-width: 701px) and (max-width: 1279px) {
+  .jm-card {
+    left: 20px;
+    transform: none;
+    max-width: calc(100vw - 368px);
+  }
+  .jm-legend {
+    bottom: 100px;
+    max-width: calc(100vw - 368px);
+  }
+}
+@media (max-width: 700px) {
+  .jm-legend {
+    display: none;
+  }
+  .jm-card {
+    left: 12px;
+    right: 12px;
+    bottom: 74px;
+    transform: none;
+    max-width: none;
+  }
+  .jm-bar {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    justify-content: space-between;
+  }
+  .jm-pop {
+    width: min(280px, calc(100vw - 24px));
+  }
+}
+
+.jm-world--enter .jm-travelled,
+.jm-world--enter .jm-glow {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: jm-draw 900ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.jm-world--enter .jm-node,
+.jm-world--enter .jm-chip {
+  opacity: 0;
+  animation: jm-fade 450ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  animation-delay: calc(min(var(--jm-i, 0), 40) * 40ms);
+}
+.jm-world--enter .jm-node__ping {
+  display: block;
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--jm-line);
+  opacity: 0;
+  animation: jm-ping 700ms ease-out 900ms 2;
+}
+@keyframes jm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes jm-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes jm-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes jm-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jm-world--animate {
+    transition: none;
+  }
+  .jm-node__orbit {
+    animation: none;
+  }
+  .jm-world--enter .jm-travelled,
+  .jm-world--enter .jm-glow,
+  .jm-world--enter .jm-node,
+  .jm-world--enter .jm-chip {
+    animation: none;
+    opacity: 1;
+    stroke-dasharray: none;
+  }
+  .jm-world--enter .jm-node__ping {
+    display: none;
+  }
+}
+
+.jm-said {
   position: absolute;
   overflow: hidden;
   width: 1px;
@@ -173,141 +708,100 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.rm-module .rm-label {
-  font-weight: 600;
-  font-size: 14px;
-}
-.rm-node.is-here .rm-label {
-  font-weight: 600;
-}
-.rm-node.is-locked .rm-label {
-  color: var(--color-muted);
-}
-a.rm-node {
-  outline: none;
-}
-a.rm-node:focus-visible .rm-mark {
-  stroke: var(--color-link);
-  stroke-width: 4.5;
-}
-a.rm-node:active .rm-mark {
-  scale: 0.96;
-}
-@media (hover: hover) and (pointer: fine) {
-  a.rm-node:hover .rm-mark {
-    scale: 1.08;
-  }
-  a.rm-node:hover .rm-label {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+.jm-module {
+  display: contents;
 }
 
-.rm-tools {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  display: none;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  border-radius: calc(var(--radius-btn) + var(--space-1));
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
-}
-.rm.is-live .rm-tools {
-  display: grid;
-}
-.rm-tool {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+/* The top bar: the way back, and how far along the route is. */
+.site-header.jm-topbar {
+  position: fixed;
+  min-height: 0;
   border: 0;
-  border-radius: var(--radius-btn);
-  background: none;
-  color: var(--color-txt);
-  cursor: pointer;
-  transition:
-    background-color var(--motion-150) var(--ease-out),
-    scale var(--motion-150) var(--ease-out);
-}
-.rm-tool path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.rm-tool:active {
-  scale: 0.96;
-}
-.rm-tool:focus-visible {
-  outline: 3px solid var(--color-link);
-  outline-offset: 1px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .rm-tool:hover {
-    background: var(--color-tint);
-  }
-}
-
-.rm-foot {
+  inset: 0 0 auto 0;
+  z-index: 30;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-5);
-  color: var(--color-muted);
-  font-size: 0.875rem;
+  gap: 16px;
+  padding: 10px 20px;
+  background: linear-gradient(var(--color-bg) 50%, transparent);
+  view-transition-name: none;
 }
-.rm-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.rm-legend li {
-  display: flex;
+.jm-topbar a {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--color-sub);
+  text-decoration: none;
 }
-.rm-legend i {
-  width: 0.8rem;
-  height: 0.8rem;
-  border: 2px solid var(--color-muted);
-  border-radius: 50%;
+.jm-topbar a:hover {
+  color: var(--color-txt);
 }
-.rm-legend .is-done {
-  border-color: var(--color-positive);
-  background: var(--color-positive);
+.jm-topbar a svg {
+  width: 16px;
+  height: 16px;
 }
-.rm-legend .is-here {
-  border-color: var(--color-highlight);
+.jm-counter {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
 }
-.rm-legend .is-locked {
-  border-color: var(--color-faint);
-  border-style: dashed;
+.jm-counter__text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-sub);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.rm-hint {
-  margin: 0;
+.jm-counter__track {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-border-subtle);
+  overflow: hidden;
+}
+.jm-counter__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transform-origin: 0 50%;
 }
 
-/* Arriving: the way already travelled draws itself up to where the learner is. */
-@media (prefers-reduced-motion: no-preference) {
-  .rm-travelled {
-    animation: rm-draw 1.4s var(--ease-out) 0.25s both;
-  }
+/* Without the script nothing is placed: the marks read as a list, the drawing stays out. */
+.jm:not(.is-live) {
+  overflow: auto;
 }
-@media (prefers-reduced-motion: reduce) {
-  .rm-mark,
-  .rm-tool {
-    transition: none;
-  }
+.jm:not(.is-live) .jm-viewport,
+.jm:not(.is-live) .jm-world,
+.jm:not(.is-live) .jm-nodes {
+  position: static;
 }
-@keyframes rm-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
+.jm:not(.is-live) .jm-viewport::after,
+.jm:not(.is-live) .jm-terrain,
+.jm:not(.is-live) .jm-edges {
+  display: none;
+}
+.jm:not(.is-live) .jm-nodes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 88px 20px 200px;
+}
+.jm:not(.is-live) .jm-node,
+.jm:not(.is-live) .jm-root,
+.jm:not(.is-live) .jm-chip {
+  position: static;
+  transform: none;
+}
+.jm:not(.is-live) .jm-node {
+  flex-direction: row;
+  --jm-d: 32px;
+}
+.jm:not(.is-live) .jm-node__label {
+  width: auto;
+  text-align: left;
 }
