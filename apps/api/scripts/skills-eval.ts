@@ -1,6 +1,7 @@
 // The skills' evals (Platform STEP 10 §3): each golden moment in skills/*/*/evals/*.json goes to the
 // cheap tier with the assistant's instructions and its skill loaded, through the one AI gate and its
-// adapter, and the first answer is checked (skills/README.md). Nightly in CI, not on every PR.
+// adapter, and the first answer is checked (skills/README.md). By hand, from the owner's machine: the
+// model key is never on GitHub.
 //
 //   ANTHROPIC_API_KEY=… pnpm skills:eval [skill-name …]
 //

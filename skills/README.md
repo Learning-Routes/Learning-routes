@@ -72,4 +72,8 @@ Each `evals/<case>.json` is one golden moment of a conversation. `pnpm skills:ev
 
 The tools the model can call: `ask_creator`, `set_step`, `show_lesson`, `ask_to_publish`, `load_skill`, `get_route_format`, `list_routes`, `get_route`, `create_route`, `update_route_details`, `add_module`, `add_lesson`, `add_blocks`, `upload_document`, `import_route`.
 
-The evals run nightly in CI, not on every pull request. A regression in a key behaviour fails the run: inventing what the creator did not give, or asking more than one question at a time.
+The evals run by hand, from the owner's machine, before a change to a skill or to the assistant's instructions; never in CI, so the model key stays off GitHub. A run spends at most $1. A regression in a key behaviour fails the run: inventing what the creator did not give, or asking more than one question at a time.
+
+```sh
+ANTHROPIC_API_KEY="$(security find-generic-password -s <service> -w)" pnpm skills:eval [skill-name …]
+```
