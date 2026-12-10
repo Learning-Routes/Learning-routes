@@ -2,7 +2,9 @@
 // cheap tier with the assistant's instructions and its skill loaded, through the one AI gate and its
 // adapter, and the first answer is checked (skills/README.md). Nightly in CI, not on every PR.
 //
-//   OPENROUTER_API_KEY=… pnpm skills:eval [skill-name …]
+//   ANTHROPIC_API_KEY=… pnpm skills:eval [skill-name …]
+//
+// Anthropic's own API answers (ADR 0014), as it does for the assistant in production.
 //
 // A run never spends more than RUN_CAP: past it the rest is skipped, and the run fails.
 import { readdirSync, readFileSync } from "node:fs";
@@ -15,6 +17,7 @@ import { SKILLS } from "@learning-routes/core/studio/skill-library";
 import { SkillEval, skillIndex, skillTail } from "@learning-routes/core/studio/skills";
 import { askText, STUDIO_TOOLS } from "@learning-routes/core/studio/studio-tools";
 import { CONTENT_MODEL_TOOLS } from "../src/agent/content-tools";
+import { anthropicFetch } from "../src/ai/anthropic";
 import { streamFromOpenRouter } from "../src/ai/openrouter";
 
 const SKILLS_DIR = join(dirname(fileURLToPath(import.meta.url)), "../../../skills");
@@ -115,7 +118,7 @@ async function answerOf(
   golden: SkillEval,
   system: string,
   sessionId: string,
-  apiKey: string,
+  fetcher: typeof fetch,
   spent: { total: number },
 ) {
   const messages: Messages = [...golden.conversation];
@@ -142,7 +145,7 @@ async function answerOf(
     if (decision.verdict === "refused") {
       return { error: decision.reason };
     }
-    const answer = await streamFromOpenRouter(decision, apiKey, () => undefined);
+    const answer = await streamFromOpenRouter(decision, "anthropic", () => undefined, fetcher);
     const cost = answer.usage?.cost;
     spent.total += cost?.kind === "known" ? cost.microcents : decision.estimateMicrocents;
     if (!answer.ok) {
@@ -167,10 +170,11 @@ async function answerOf(
 }
 
 async function main() {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    throw new Error("OPENROUTER_API_KEY is not set");
+    throw new Error("ANTHROPIC_API_KEY is not set");
   }
+  const fetcher = anthropicFetch(apiKey);
   const spent = { total: 0 };
   let failed = 0;
   const moments = goldenMoments(process.argv.slice(2));
@@ -181,7 +185,7 @@ async function main() {
       studioContext({ spaceId: SPACE, locale: "es" }) +
       skillIndex(SKILLS, golden.step) +
       skillTail([skill.name], SKILLS);
-    const result = await answerOf(golden, system, `skills-eval-${skill.name}`, apiKey, spent);
+    const result = await answerOf(golden, system, `skills-eval-${skill.name}`, fetcher, spent);
     const problems = result.answer ? problemsOf(golden, result.answer) : [result.error];
     failed += problems.length > 0 ? 1 : 0;
     const called = result.answer?.toolCalls.map((call) => call.function.name).join(",") ?? "";

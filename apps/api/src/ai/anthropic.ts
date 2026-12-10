@@ -2,7 +2,7 @@ import { costOfUsage, isAllowedModel, type ModelId } from "@learning-routes/core
 import { type GateRequest, messagesBody } from "./anthropic-request";
 import { ENDPOINT } from "./openrouter";
 
-// The Anthropic provider (STEP 11-prep §A1b): local runs with a real model, never production. A
+// The Anthropic provider (STEP 11-prep §A1b; production since ADR 0014, and the skills' evals). A
 // fetch that takes the gate's OpenRouter request, sends it to Anthropic's Messages API, and streams
 // the answer back in OpenRouter's shape, so nothing above the fetcher changes. Its cost is the
 // table's prices applied to the tokens Anthropic reports, as the scripted provider's is.
