@@ -30,6 +30,12 @@ overrides:
   # the newest has aged, after 9 November 2026.
   # Security fix: 3.1.8, behind Lighthouse, has four advisories fixed in 3.1.9.
   fast-uri: 3.1.9
+  # Security fixes from the nightly scan of 10 December 2026, under wrangler, miniflare and
+  # the test tools. ws at the first fixed releases, both at least 14 days old; cross-spawn's
+  # first fixed release was 12 days old when taken. Drop each once its parents ship it.
+  "ws@>=7 <7.5.14": 7.5.14
+  "ws@>=8 <8.23.0": 8.23.0
+  "cross-spawn@<7.1.1": 7.1.1
   pkg-types: 2.3.3
   browserslist: 4.29.3
 
@@ -38,3 +44,4 @@ overrides:
 minimumReleaseAgeExclude:
   - undici@7.30.1
   - fast-uri@3.1.9
+  - cross-spawn@7.1.1
