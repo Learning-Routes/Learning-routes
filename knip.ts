@@ -35,8 +35,6 @@ export default {
         // Stand in for two Better Auth modules through the wrangler configs' "alias".
         "src/auth/unused/*.ts",
       ],
-      // cloudflare:workers is the runtime's own module, not a package.
-      ignoreDependencies: ["cloudflare"],
     },
   },
   // CSS @import names packages too (app.css imports the design tokens).

@@ -14,7 +14,8 @@
       "!packages/design-tokens/depth.css",
       "!docs/design/reference",
       "!pnpm-lock.yaml",
-      "!packages/core/src/studio/skills.gen.ts"
+      "!packages/core/src/studio/skills.gen.ts",
+      "!**/*.md"
     ]
   },
   "formatter": {
