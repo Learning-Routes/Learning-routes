@@ -30,15 +30,15 @@
     "skills:eval": "tsx scripts/skills-eval.ts"
   },
   "dependencies": {
-    "@better-auth/cimd": "1.7.27",
-    "@better-auth/mcp": "1.7.27",
-    "@better-auth/oauth-provider": "1.7.27",
+    "@better-auth/cimd": "1.7.28",
+    "@better-auth/mcp": "1.7.28",
+    "@better-auth/oauth-provider": "1.7.28",
     "@learning-routes/core": "workspace:*",
     "@modelcontextprotocol/server": "2.4.0",
-    "agents": "0.34.0",
-    "better-auth": "1.7.27",
+    "agents": "0.34.1",
+    "better-auth": "1.7.28",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.20",
+    "hono": "4.13.22",
     "jose": "6.2.18",
     "pg": "8.23.1",
     "zod": "4.6.7"
@@ -47,12 +47,12 @@
     "@learning-routes/public-read": "workspace:*",
     "@modelcontextprotocol/client": "2.4.0",
     "@types/pg": "8.23.1",
-    "auth": "1.7.27",
+    "auth": "1.7.28",
     "drizzle-kit": "0.31.11",
     "squawk-cli": "2.74.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "vitest": "5.1.1",
-    "wrangler": "4.166.0"
+    "vitest": "5.1.2",
+    "wrangler": "4.168.0"
   }
 }

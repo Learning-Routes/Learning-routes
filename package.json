@@ -31,7 +31,7 @@
     "skills:eval": "pnpm --filter @learning-routes/api skills:eval"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "dependency-cruiser": "18.9.0",
     "knip": "6.48.0",
     "lighthouse": "13.6.0",
