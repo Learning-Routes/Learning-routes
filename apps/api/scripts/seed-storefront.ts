@@ -430,9 +430,13 @@ async function clearLimits(url: string) {
   const db = new pg.Client({ connectionString: url });
   await db.connect();
   try {
+    // The local runtime names the browser 127.0.0.1 (wrangler 4.166 on) or the IPv6 loopback
+    // (before): both are cleared, and nothing else.
     await db.query(
-      `delete from rate_limit where key like '0000:0000:0000:0000:0000:0000:0000:0000|%'
-          or key = 'apply-client:::1' or key = 'magic-link-peek:::1'`,
+      `delete from rate_limit
+        where split_part(key, '|', 1) in ('127.0.0.1', '0000:0000:0000:0000:0000:0000:0000:0000')
+           or key in ('apply-client:::1', 'magic-link-peek:::1',
+                      'apply-client:127.0.0.1', 'magic-link-peek:127.0.0.1')`,
     );
   } finally {
     await db.end();
