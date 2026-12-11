@@ -1,9 +1,9 @@
-import { SIGN_IN_TEXT } from "@learning-routes/core/copy/sign-in";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { peekSignInLink } from "../api";
 import { ScreenTitle, SignInShell } from "../sign-in/shell";
+import { signInWords } from "../sign-in/sign-in-words.server";
 import "../sign-in/sign-in.css";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/parts";
@@ -27,11 +27,12 @@ export function headers() {
 }
 
 export function loader({ request }: Route.LoaderArgs) {
-  return { locale: negotiateLocale(request.headers.get("accept-language"), "es") };
+  const locale = negotiateLocale(request.headers.get("accept-language"), "es");
+  return { locale, words: signInWords(locale) };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? SIGN_IN_TEXT[loaderData.locale].confirmTitle : "";
+  const title = loaderData ? loaderData.words.signIn.confirmTitle : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
 }
 
@@ -39,7 +40,7 @@ const tokenInFragment = (hash: string) => new URLSearchParams(hash.slice(1)).get
 
 export default function SignInConfirm({ loaderData }: Route.ComponentProps) {
   const { locale } = loaderData;
-  const words = SIGN_IN_TEXT[locale];
+  const words = loaderData.words.signIn;
   const navigate = useNavigate();
   const [link, setLink] = useState<{ token: string; email: string } | null>(null);
   const [posting, setPosting] = useState(false);
@@ -69,7 +70,7 @@ export default function SignInConfirm({ loaderData }: Route.ComponentProps) {
   }, [navigate]);
 
   return (
-    <SignInShell locale={locale} step={3}>
+    <SignInShell locale={locale} ui={loaderData.words.ui} step={3}>
       {link ? (
         <>
           <ScreenTitle>

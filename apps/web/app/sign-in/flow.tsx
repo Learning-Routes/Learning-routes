@@ -1,4 +1,4 @@
-import { SIGN_IN_TEXT, type SignInText } from "@learning-routes/core/copy/sign-in";
+import type { SignInText } from "@learning-routes/core/copy/sign-in";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import { type FormEvent, type Ref, useEffect, useRef, useState } from "react";
 import { requestSignInLink } from "../api";
@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { Notice } from "../ui/parts";
 import { TextField } from "../ui/text-field";
 import { ScreenTitle, SignInShell } from "./shell";
+import type { SignInWords } from "./sign-in-words.server";
 
 // "Entrar" and "Revisa tu correo" (Platform STEP 3 §3). Nothing here carries the
 // address in a URL: it stays in this page's memory.
@@ -236,18 +237,21 @@ export function SignInFlow({
   notice,
   title,
   intro,
+  words: signInWords,
 }: {
   locale: LocaleCode;
   notice: NoticeName | null;
   title?: string;
   intro?: string;
+  /** Sent by the page's loader (sign-in-words.server). */
+  words: SignInWords;
 }) {
-  const words = SIGN_IN_TEXT[locale];
+  const words = signInWords.signIn;
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [lastEmail, setLastEmail] = useState("");
 
   return (
-    <SignInShell locale={locale} step={sentTo ? 2 : 1}>
+    <SignInShell locale={locale} ui={signInWords.ui} step={sentTo ? 2 : 1}>
       {sentTo ? (
         <Sent
           words={words}

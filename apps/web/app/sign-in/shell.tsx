@@ -1,4 +1,3 @@
-import { UI_COPY } from "@learning-routes/core/copy/ui";
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import { type ReactNode, useEffect, useRef } from "react";
 import { SiteHeader } from "../ui/site-header";
@@ -44,14 +43,16 @@ export function ScreenTitle({
 
 export function SignInShell({
   locale,
+  ui: copy,
   step,
   children,
 }: {
   locale: LocaleCode;
+  /** The header's words, in the page's language (sign-in-words.server). */
+  ui: { primaryNav: string; toDark: string; toLight: string };
   step: 1 | 2 | 3;
   children: ReactNode;
 }) {
-  const copy = UI_COPY[locale];
   return (
     <>
       <SiteHeader brand={BRAND} brandHref={`/${locale}`} navLabel={copy.primaryNav} theme={copy}>

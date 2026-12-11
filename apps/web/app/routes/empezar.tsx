@@ -12,6 +12,7 @@ import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
 import { pageContext } from "../context";
 import { SignInFlow } from "../sign-in/flow";
+import { signInWords } from "../sign-in/sign-in-words.server";
 import "../sign-in/sign-in.css";
 import { useFrameWords } from "../app-pages/frame-words";
 import { filled, inLocale } from "../storefront/words";
@@ -71,7 +72,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const session = await askApi<object>(context, request, "/api/auth/get-session");
   if (session.body === null) {
     const intent = await askApi(context, request, "/api/start/intent", { routeId });
-    return data({ view: "sign-in", locale, route } as const, {
+    return data({ view: "sign-in", locale, route, words: signInWords(locale) } as const, {
       headers: cookieHeaders(intent.cookies),
     });
   }
@@ -130,7 +131,15 @@ export default function Empezar({ loaderData }: Route.ComponentProps) {
   const joining = filled(words.joining, { route: route.title });
   const body = filled(words.joiningBody, { creator: route.creator });
   if (loaderData.view === "sign-in") {
-    return <SignInFlow locale={locale} notice={null} title={joining} intro={body} />;
+    return (
+      <SignInFlow
+        locale={locale}
+        notice={null}
+        title={joining}
+        intro={body}
+        words={loaderData.words}
+      />
+    );
   }
   return (
     <div className="desk opening">
