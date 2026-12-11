@@ -48,3 +48,8 @@ minimumReleaseAgeExclude:
   - fast-uri@3.1.9
   - cross-spawn@7.1.1
   - minimatch@11.0.10
+
+# Empties zod's 64 error-message locales, which the MCP SDK keeps in the Workers
+# (patches/README.md says why and how to move the patch when zod moves).
+patchedDependencies:
+  zod@4.6.7: patches/zod@4.6.7.patch
