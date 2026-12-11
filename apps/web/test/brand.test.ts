@@ -1,5 +1,6 @@
 import { BRAND, PLANNED_HOST } from "@learning-routes/core/locales";
 import { describe, expect, it } from "vitest";
+import { pageWords } from "../app/page-words.server";
 import { meta as studioMeta } from "../app/routes/creador";
 import type { Route } from "../app/routes/storefront/+types/home";
 import { meta as storefrontMeta } from "../app/routes/storefront/home";
@@ -34,7 +35,11 @@ describe("the visible name while the platform is built", () => {
     expect(storefrontMeta({ loaderData } as unknown as Route.MetaArgs)).toContainEqual({
       title: BRAND,
     });
-    expect(studioMeta({ loaderData: { locale: "es" } } as never)).toContainEqual({
+    expect(
+      studioMeta({
+        loaderData: { locale: "es", pageWords: pageWords("es", "creatorHub") },
+      } as never),
+    ).toContainEqual({
       title: `Enseñar · ${BRAND}`,
     });
   });

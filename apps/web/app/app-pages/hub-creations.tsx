@@ -1,7 +1,7 @@
-import { CREATOR_CREATIONS_TEXT } from "@learning-routes/core/copy/creator-creations";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import { useEffect, useRef, useState } from "react";
+import { usePageWords } from "../page-words";
 import { filled, inLocale } from "../storefront/words";
 import { Button } from "../ui/button";
 
@@ -71,7 +71,7 @@ export function HubCreations({
   revision: number;
   locale: LocaleCode;
 }) {
-  const words = CREATOR_CREATIONS_TEXT[locale];
+  const words = usePageWords("creations");
   if (creations.length === 0) {
     return null;
   }

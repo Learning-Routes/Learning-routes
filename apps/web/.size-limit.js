@@ -151,10 +151,11 @@ export default [
       gzip: true,
     })),
   {
-    // The assistant's page without its map: the conversation works before the map loads.
+    // The assistant's page without its map: the conversation works before the map loads. Its
+    // words come with the page in one language: 129.1 KB on 11 Dec 2026, from 131.0.
     name: "app entry + assistant",
     path: pageScripts(["root", "routes/asistente"]),
-    limit: "142 KB",
+    limit: "133 KB",
     gzip: true,
   },
   {
@@ -169,9 +170,9 @@ export default [
   {
     name: "app entry + creator hub",
     path: pageScripts(["root", "routes/creador"]),
-    // Measured 128.87 kB gzip on 5 November 2026, when the hub replaced a placeholder; the budget
-    // is about 10% above that.
-    limit: "142 KB",
+    // Measured 128.87 kB gzip on 5 November 2026, when the hub replaced a placeholder. Its words
+    // come with the page in one language since 11 Dec 2026: 129.5 KB, from 136.2.
+    limit: "133 KB",
     gzip: true,
   },
   {

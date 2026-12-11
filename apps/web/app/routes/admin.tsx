@@ -1,10 +1,12 @@
-import { ADMIN_TEXT, type AdminText } from "@learning-routes/core/copy/admin";
-import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
+import type { AdminText } from "@learning-routes/core/copy/admin";
+import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import type { ApplicationRecord, CatalogQueueItem } from "@learning-routes/core/repos/ports";
 import { data, redirect } from "react-router";
 import { askApi, isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { filled, inLocale } from "../storefront/words";
 import { Button, ButtonLink } from "../ui/button";
 import { EmptyState } from "../ui/parts";
@@ -35,7 +37,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   }
   return {
     ...answer.body.output,
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "admin"),
   };
 }
 
@@ -251,7 +253,7 @@ function Listed({
 
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const { applications, listings, locale } = loaderData;
-  const words = ADMIN_TEXT[locale];
+  const words = usePageWords("admin");
   const requested = listings.filter((item) => item.status === "requested");
   const approved = listings.filter((item) => item.status === "approved");
   return (

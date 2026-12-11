@@ -1,5 +1,5 @@
-import { ADMIN_TEXT, type AdminText } from "@learning-routes/core/copy/admin";
-import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
+import type { AdminText } from "@learning-routes/core/copy/admin";
+import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import type { ApplicationRecord, CatalogQueueItem } from "@learning-routes/core/repos/ports";
 import { data } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
@@ -7,6 +7,8 @@ import { AppHeader } from "../app-pages/app-header";
 import { suggestedSlug } from "../slug";
 import "../app-pages/app-pages.css";
 import { pageContext } from "../context";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { filled } from "../storefront/words";
 import { Button, ButtonLink } from "../ui/button";
 import { Notice, TextLink } from "../ui/parts";
@@ -32,7 +34,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const chosen = new URL(request.url).searchParams.get("solicitud");
   const from = answer.body.output.applications.find((item) => item.id === chosen);
   return {
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "admin"),
     name: from?.name ?? "",
     slug: from ? suggestedSlug(from.name) : "",
     email: from?.email ?? "",
@@ -152,7 +154,7 @@ function Form({
 
 export default function AdminCreateSpace({ loaderData, actionData }: Route.ComponentProps) {
   const { locale, spaceLocale, name, slug, email } = loaderData;
-  const words = ADMIN_TEXT[locale];
+  const words = usePageWords("admin");
   const refused = actionData?.values ? actionData : null;
   return (
     <div className="desk opening">

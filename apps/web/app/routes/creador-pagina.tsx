@@ -1,11 +1,11 @@
-import { CREATOR_HUB_TEXT } from "@learning-routes/core/copy/creator-hub";
-import { CREATOR_PAGE_TEXT } from "@learning-routes/core/copy/creator-page";
-import { BRAND, isLocale, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND, isLocale } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import { data, Form, redirect } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { withLocale } from "../storefront/words";
 import { Button } from "../ui/button";
 import { Notice, TextLink } from "../ui/parts";
@@ -36,15 +36,16 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     page: answer.body.output,
     spaceId,
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "creatorHub", "creatorPage"),
   };
 }
 
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const words = CREATOR_PAGE_TEXT[loaderData?.locale ?? "es"];
-  return [{ title: `${words.editTitle} · ${BRAND}` }, { name: "robots", content: "noindex" }];
+  // No words when the loader failed: the page is titled with the name alone.
+  const part = loaderData?.pageWords?.creatorPage.editTitle;
+  return [{ title: part ? `${part} · ${BRAND}` : BRAND }, { name: "robots", content: "noindex" }];
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -75,7 +76,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 
 export default function CreadorPagina({ loaderData, actionData }: Route.ComponentProps) {
   const { page, spaceId, locale } = loaderData;
-  const words = { ...CREATOR_HUB_TEXT[locale], ...CREATOR_PAGE_TEXT[locale] };
+  const words = { ...usePageWords("creatorHub"), ...usePageWords("creatorPage") };
   const source = page.defaultLocale;
   // The form writes the page's own language, so it shows that one: never a translation to save over it.
   const inSource = (text: LocalizedText | null) =>

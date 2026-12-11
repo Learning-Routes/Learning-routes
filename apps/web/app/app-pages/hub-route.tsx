@@ -1,6 +1,6 @@
-import { CREATOR_HUB_TEXT } from "@learning-routes/core/copy/creator-hub";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
+import { usePageWords } from "../page-words";
 import { priceInWords } from "../storefront/price";
 import { filled, inLocale } from "../storefront/words";
 import { Button } from "../ui/button";
@@ -50,7 +50,7 @@ function ActionForm({
 }
 
 function PriceForm({ route, locale }: { route: HubRouteData; locale: LocaleCode }) {
-  const words = CREATOR_HUB_TEXT[locale];
+  const words = usePageWords("creatorHub");
   const saved =
     route.priceMinor !== null && route.currency !== null
       ? priceInWords(route.priceMinor, route.currency, locale)
@@ -96,7 +96,7 @@ export function HubRoute({
   locale: LocaleCode;
   isOwner: boolean;
 }) {
-  const words = CREATOR_HUB_TEXT[locale];
+  const words = usePageWords("creatorHub");
   return (
     <li className="my-route hub-route">
       <div>
