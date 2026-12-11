@@ -192,6 +192,14 @@ export default [
     gzip: true,
   },
   {
+    // Signing in, the first page of every account. Its words come with the page in one
+    // language: 123.7 KB on 11 Dec 2026, from 128.7.
+    name: "app entry + sign-in",
+    path: pageScripts(["root", "routes/sign-in"]),
+    limit: "127 KB",
+    gzip: true,
+  },
+  {
     // The tutor's panel, its words and its styles: fetched after the lesson is on screen.
     name: "tutor panel",
     path: readdirSync(`${CLIENT}/assets`)
