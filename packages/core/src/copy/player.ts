@@ -11,8 +11,3 @@ import type { PlayerText } from "./player-text";
 export type { PlayerText } from "./player-text";
 
 export const PLAYER_TEXT: Record<LocaleCode, PlayerText> = { es, en, pt, fr, it };
-
-/** Fills {name} slots. */
-export function fill(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? `{${name}}`));
-}

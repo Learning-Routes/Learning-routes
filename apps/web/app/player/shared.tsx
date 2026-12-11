@@ -1,6 +1,7 @@
 import type { AnswerResult, PlayBeat } from "@learning-routes/core/actions/player";
 import type { MdNode } from "@learning-routes/core/content/markdown";
 import type { PlayerText } from "@learning-routes/core/copy/player";
+import type { TutorPanelText } from "@learning-routes/core/copy/tutor-panel";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import { createContext, type ReactNode, useContext } from "react";
@@ -15,6 +16,9 @@ export interface PlayerCtx {
   words: PlayerText;
   /** What each kind of beat, and each simulator, is called. */
   kinds: Record<string, string>;
+  tutor: TutorPanelText;
+  /** The theme switch's labels. */
+  ui: { toDark: string; toLight: string };
   /** A localized text in the learner's language. */
   t: (text: unknown) => string;
   /** The content host's code runner, or null where there is none. */
@@ -34,15 +38,16 @@ export function usePlayer(): PlayerCtx {
 export function makeCtx(
   locale: LocaleCode,
   source: string,
-  words: PlayerText,
-  kinds: Record<string, string>,
+  words: Pick<PlayerCtx, "kinds" | "tutor" | "ui"> & { player: PlayerText },
   runner: string | null,
 ): PlayerCtx {
   return {
     locale,
     source,
-    words,
-    kinds,
+    words: words.player,
+    kinds: words.kinds,
+    tutor: words.tutor,
+    ui: words.ui,
     runner,
     t: (text) => inLocale(text as LocalizedText | null | undefined, locale, source),
   };

@@ -1,4 +1,4 @@
-import { fill } from "@learning-routes/core/copy/player";
+import { fill } from "@learning-routes/core/copy/fill";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type BeatProps, Icon, usePlayer } from "./shared";
 import { bestOf, type Heard, tokensOf } from "./speech-check";
