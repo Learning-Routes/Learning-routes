@@ -4,6 +4,8 @@ import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { data, redirect } from "react-router";
 import { runApiAction } from "../app-api.server";
 import "../route-map/route-map.css";
+import { usePageWords } from "../page-words";
+import { pageWords } from "../page-words.server";
 import { RouteMap } from "../route-map/route-map";
 import type { Scene } from "../route-map/scene";
 import { routeScene } from "../route-map/scene.server";
@@ -37,6 +39,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     filled(n === 1 ? forms.one : forms.other, { count: n });
   const done = topics.filter((topic) => topic.done).length;
   return {
+    pageWords: pageWords(locale, "routeMap"),
     locale,
     at,
     title: inLocale(view.routeTitle, locale, view.sourceLocale),
@@ -50,9 +53,10 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const words = ROUTE_MAP_TEXT[loaderData?.locale ?? "es"];
+  const words = loaderData?.pageWords?.routeMap;
+  // No words when the loader failed: the page is titled with the name alone.
   return [
-    { title: `${words.map}: ${loaderData?.title ?? ""} · ${BRAND}` },
+    { title: words ? `${words.map}: ${loaderData?.title ?? ""} · ${BRAND}` : BRAND },
     { name: "robots", content: "noindex" },
   ];
 }
@@ -109,8 +113,8 @@ const LEGEND = [
 ] as const;
 
 export default function Mapa({ loaderData }: Route.ComponentProps) {
-  const { locale, at, title, size, done, total, scene } = loaderData;
-  const words = ROUTE_MAP_TEXT[locale];
+  const words = usePageWords("routeMap");
+  const { at, title, size, done, total, scene } = loaderData;
   const percent = total > 0 ? Math.round((100 * done) / total) : 0;
   return (
     <>

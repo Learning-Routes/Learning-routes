@@ -4,27 +4,10 @@ import type { LocaleCode } from "../locales";
 // name is written as that product shows it, in English, because that is what the person will see.
 // Checked against each product's own docs on 4 November 2026.
 
-export type ConnectClient = "claude" | "claude-code" | "chatgpt" | "gemini-cli";
+import type { ConnectClient } from "./connect-client-list";
 
-export const CONNECT_CLIENTS: readonly ConnectClient[] = [
-  "claude",
-  "claude-code",
-  "chatgpt",
-  "gemini-cli",
-];
-
-export const CLIENT_NAMES: Record<ConnectClient, string> = {
-  claude: "Claude",
-  "claude-code": "Claude Code",
-  chatgpt: "ChatGPT",
-  "gemini-cli": "Gemini CLI",
-};
-
-/** The one line that adds the server, for the clients that have one. {address} is the server's. */
-export const CLIENT_COMMANDS: Partial<Record<ConnectClient, string>> = {
-  "claude-code": "claude mcp add --transport http --scope user learning-routes {address}",
-  "gemini-cli": "gemini mcp add --transport http learning-routes {address}",
-};
+export type { ConnectClient } from "./connect-client-list";
+export { CLIENT_COMMANDS, CLIENT_NAMES, CONNECT_CLIENTS } from "./connect-client-list";
 
 export interface ConnectClientsText {
   tabsLabel: string;

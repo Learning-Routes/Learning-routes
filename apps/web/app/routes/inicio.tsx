@@ -1,6 +1,4 @@
-import { COMMUNITY_TEXT } from "@learning-routes/core/copy/community";
-import { HUB_TEXT } from "@learning-routes/core/copy/hub";
-import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import type { CommunityItem } from "@learning-routes/core/repos/community-ports";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { redirect } from "react-router";
@@ -10,6 +8,8 @@ import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
 import { NoticeList } from "../community/notice-list";
 import { ago, Face } from "../community/post";
 import { pageContext } from "../context";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { ownList, ownNotices } from "../shell.server";
 import { filled, inLocale } from "../storefront/words";
 import { ButtonLink } from "../ui/button";
@@ -50,7 +50,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       .filter((post) => post.kind === "question" && !post.isDeleted && !post.isHidden)
       .slice(0, 3),
     now: Date.now(),
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "hub", "community"),
     platformOrigin: context.get(pageContext).platformOrigin,
   };
 }
@@ -67,8 +67,9 @@ const totalOf = (enrollment: OwnEnrollment) =>
   enrollment.lessonsPerModule.reduce((sum, count) => sum + count, 0);
 
 function CarryOn({ enrollment, locale }: { enrollment: OwnEnrollment; locale: LocaleCode }) {
+  const hubWords = usePageWords("hub");
   const frame = useFrameWords();
-  const words = { ...frame.myRoutes, ...frame.shell, ...HUB_TEXT[locale] };
+  const words = { ...frame.myRoutes, ...frame.shell, ...hubWords };
   const route = inLocale(enrollment.title, locale, enrollment.sourceLocale);
   return (
     <section className="hub-hero" aria-labelledby="hub-hero-title">
@@ -98,8 +99,10 @@ function Questions({
   locale: LocaleCode;
   now: number;
 }) {
+  const communityWords = usePageWords("community");
+  const hubWords = usePageWords("hub");
   const frame = useFrameWords();
-  const words = { ...COMMUNITY_TEXT[locale], ...frame.shell, ...HUB_TEXT[locale] };
+  const words = { ...communityWords, ...frame.shell, ...hubWords };
   const community = `/comunidad/${enrollment.enrollmentId}`;
   return (
     <section className="hub-card" aria-labelledby="hub-questions">
@@ -146,6 +149,7 @@ function Tile({ enrollment, locale }: { enrollment: OwnEnrollment; locale: Local
 }
 
 export default function Inicio({ loaderData }: Route.ComponentProps) {
+  const hubWords = usePageWords("hub");
   const frame = useFrameWords();
   usePreloadRoute("routes/tema");
   const { enrollments, name, teaches, notices, questions, now, locale, platformOrigin } =
@@ -154,7 +158,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
     ...frame.appPages,
     ...frame.myRoutes,
     ...frame.shell,
-    ...HUB_TEXT[locale],
+    ...hubWords,
   };
   const next = nextOf(enrollments);
   return (

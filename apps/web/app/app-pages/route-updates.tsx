@@ -1,7 +1,7 @@
-import { ROUTE_UPDATES_TEXT } from "@learning-routes/core/copy/route-updates";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { OwnEnrollment } from "@learning-routes/core/repos/own-enrollment";
 import { Form, useNavigation } from "react-router";
+import { usePageWords } from "../page-words";
 import { filled, inLocale } from "../storefront/words";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/parts";
@@ -20,7 +20,7 @@ export function RouteUpdates({
   said: "updated" | "updateFailed" | undefined;
   locale: LocaleCode;
 }) {
-  const words = ROUTE_UPDATES_TEXT[locale];
+  const words = usePageWords("routeUpdates");
   const isSending = useNavigation().state !== "idle";
   const waiting = enrollments.filter((enrollment) => enrollment.hasUpdate);
   return (

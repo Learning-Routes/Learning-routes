@@ -1,4 +1,4 @@
-import { APPLY_TEXT, type ApplyText } from "@learning-routes/core/copy/apply";
+import type { ApplyText } from "@learning-routes/core/copy/apply";
 import { BRAND } from "@learning-routes/core/locales";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useRouteLoaderData } from "react-router";
@@ -8,6 +8,7 @@ import "../app-pages/app-pages.css";
 import { useFrameWords } from "../app-pages/frame-words";
 import { TeachCost } from "../app-pages/teach-cost";
 import { pageContext } from "../context";
+import { usePageWords } from "../page-words";
 import { localeAndWords } from "../page-words.server";
 import { filled } from "../storefront/words";
 import { challengePage } from "../surface";
@@ -33,7 +34,7 @@ export const handle = challengePage;
 export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     creatorAccess: await askCreatorAccess(context, request),
-    ...localeAndWords(request, "teachCost"),
+    ...localeAndWords(request, "teachCost", "apply"),
     siteKey: context.get(pageContext).turnstileSiteKey,
     platformOrigin: context.get(pageContext).platformOrigin,
   };
@@ -42,7 +43,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? APPLY_TEXT[loaderData.locale].teachTitle : "";
+  const title = loaderData ? loaderData?.pageWords?.apply.teachTitle : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "description", content: title }];
 }
 
@@ -227,9 +228,9 @@ function ApplicationForm({
 }
 
 export default function QuieroEnsenar({ loaderData }: Route.ComponentProps) {
+  const words = usePageWords("apply");
   const frame = useFrameWords();
   const { locale, siteKey, platformOrigin, creatorAccess } = loaderData;
-  const words = APPLY_TEXT[locale];
   const [sent, setSent] = useState<{ email: string; teaches: string } | null>(null);
   return (
     <>

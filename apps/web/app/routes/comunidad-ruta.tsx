@@ -1,5 +1,4 @@
-import { COMMUNITY_TEXT } from "@learning-routes/core/copy/community";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND } from "@learning-routes/core/locales";
 import type { PostKind, ReportReason } from "@learning-routes/core/repos/community-ports";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { data, Form, redirect, useNavigation } from "react-router";
@@ -9,6 +8,8 @@ import "../app-pages/app-pages.css";
 import "../community/community.css";
 import { useFrameWords } from "../app-pages/frame-words";
 import { type Post, PostCard } from "../community/post";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { inLocale } from "../storefront/words";
 import { Notice } from "../ui/parts";
 import { RouteCover } from "../ui/route-cover";
@@ -62,14 +63,14 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     // Whoever signed in with only an address has no name yet, and would post as "Someone".
     nameless: !(profile.body?.output?.displayName || list.body.output.name),
     now: Date.now(),
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "community"),
   };
 }
 
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? COMMUNITY_TEXT[loaderData.locale].title : "";
+  const title = loaderData ? loaderData?.pageWords?.community.title : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
 }
 
@@ -138,11 +139,11 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 }
 
 export default function Comunidad({ loaderData, actionData }: Route.ComponentProps) {
+  const words = usePageWords("community");
   const frame = useFrameWords();
   const { enrollment, thread, teaches, me, nameless, now, locale } = loaderData;
   // A second press while the first is on its way would write the same thing twice.
   const isSending = useNavigation().state !== "idle";
-  const words = COMMUNITY_TEXT[locale];
   const base = `/mis-rutas/${enrollment.enrollmentId}`;
   // A deleted post stays only while it holds replies: alone, it says nothing to anyone.
   const posts = [...thread.pinned, ...thread.items].filter(

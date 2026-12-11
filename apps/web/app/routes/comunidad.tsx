@@ -1,12 +1,12 @@
-import { COMMUNITY_TEXT } from "@learning-routes/core/copy/community";
-import { HUB_TEXT } from "@learning-routes/core/copy/hub";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND } from "@learning-routes/core/locales";
 import type { FeedItem } from "@learning-routes/core/repos/community-ports";
 import { redirect } from "react-router";
 import { runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
 import { ago, Face } from "../community/post";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { ownList } from "../shell.server";
 import { filled, inLocale } from "../storefront/words";
 import { RouteCover } from "../ui/route-cover";
@@ -31,7 +31,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     teaches: list.teaches,
     feed: (feed?.body?.output?.items ?? []).filter((item) => !item.isDeleted && item.body),
     now: Date.now(),
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "community", "hub"),
   };
 }
 
@@ -44,9 +44,11 @@ export function meta({ loaderData, matches }: Route.MetaArgs) {
 }
 
 export default function Comunidad({ loaderData }: Route.ComponentProps) {
+  const communityWords = usePageWords("community");
+  const hubWords = usePageWords("hub");
   const frame = useFrameWords();
   const { enrollments, teaches, feed, now, locale } = loaderData;
-  const words = { ...COMMUNITY_TEXT[locale], ...frame.shell, ...HUB_TEXT[locale] };
+  const words = { ...communityWords, ...frame.shell, ...hubWords };
   const kinds = { question: words.kindQuestion, win: words.kindWin, note: words.kindNote };
   return (
     <div className="desk">
