@@ -1,7 +1,3 @@
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
-import { MY_ROUTES_TEXT } from "@learning-routes/core/copy/my-routes";
-import { SHELL_TEXT } from "@learning-routes/core/copy/shell";
-import { UI_COPY } from "@learning-routes/core/copy/ui";
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import type { ReactNode } from "react";
 import { useRouteLoaderData } from "react-router";
@@ -10,6 +6,7 @@ import { filled, inLocale } from "../storefront/words";
 import { RouteCover } from "../ui/route-cover";
 import { BrandMark } from "../ui/site-header";
 import { ThemeToggle } from "../ui/theme-toggle";
+import { useFrameWords } from "./frame-words";
 
 type Place = "home" | "learn" | "community" | "notices" | "teach" | "admin" | "profile" | null;
 
@@ -49,16 +46,17 @@ function Item({
 
 /** The route one is on, always at hand in the side panel. */
 function CarryOnCard({ shell, locale }: { shell: ShellData; locale: LocaleCode }) {
+  const frame = useFrameWords();
   const next = shell.enrollments.find(({ place }) => !place.finished && place.title !== null);
   if (!next) {
     return null;
   }
   const total = next.lessonsPerModule.reduce((sum, count) => sum + count, 0);
   const title = inLocale(next.title, locale, next.sourceLocale);
-  const topic = filled(SHELL_TEXT[locale].topicOf, { n: next.place.number, total });
+  const topic = filled(frame.shell.topicOf, { n: next.place.number, total });
   return (
-    <section className="shell-on" aria-label={SHELL_TEXT[locale].youAreOn}>
-      <p className="shell-on-label">{SHELL_TEXT[locale].youAreOn}</p>
+    <section className="shell-on" aria-label={frame.shell.youAreOn}>
+      <p className="shell-on-label">{frame.shell.youAreOn}</p>
       <div className="shell-on-row">
         <RouteCover seed={next.routeId} title={title} className="shell-on-cover" />
         <p className="shell-on-words">
@@ -76,7 +74,7 @@ function CarryOnCard({ shell, locale }: { shell: ShellData; locale: LocaleCode }
         className="button button-primary button-small shell-on-go"
         href={`/mis-rutas/${next.enrollmentId}/tema/${next.place.number}`}
       >
-        <span className="button-label">{APP_PAGES_TEXT[locale].continue}</span>
+        <span className="button-label">{frame.appPages.continue}</span>
       </a>
     </section>
   );
@@ -97,10 +95,11 @@ export function AppHeader({
   /** False where the page knows this person has no space; by default, what the frame knows. */
   teaches?: boolean;
 }) {
+  const frame = useFrameWords();
   const root = useRouteLoaderData("root") as { platformOrigin?: string } | undefined;
   const shell = useRouteLoaderData("routes/app-shell") as ShellData | undefined;
   const home = root?.platformOrigin ?? "";
-  const words = { ...APP_PAGES_TEXT[locale], ...MY_ROUTES_TEXT[locale], ...SHELL_TEXT[locale] };
+  const words = { ...frame.appPages, ...frame.myRoutes, ...frame.shell };
   const showTeach = teaches ?? shell?.teaches ?? true;
   return (
     <header className="site-header shell">
@@ -108,7 +107,7 @@ export function AppHeader({
         <BrandMark />
         {BRAND}
       </a>
-      <nav className="site-nav" aria-label={UI_COPY[locale].primaryNav}>
+      <nav className="site-nav" aria-label={frame.ui.primaryNav}>
         <Item href="/inicio" icon="home" current={place === "home"}>
           {words.home}
         </Item>
@@ -160,10 +159,10 @@ export function AppHeader({
             <span className="shell-face" aria-hidden="true">
               {shell.name.trim()[0]?.toUpperCase()}
             </span>
-            <b>{shell.name || SHELL_TEXT[locale].profile}</b>
+            <b>{shell.name || frame.shell.profile}</b>
           </a>
         ) : null}
-        <ThemeToggle toDark={UI_COPY[locale].toDark} toLight={UI_COPY[locale].toLight} />
+        <ThemeToggle toDark={frame.ui.toDark} toLight={frame.ui.toLight} />
       </div>
     </header>
   );

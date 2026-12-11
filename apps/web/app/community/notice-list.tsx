@@ -1,9 +1,9 @@
 import { COMMUNITY_TEXT } from "@learning-routes/core/copy/community";
 import { HUB_TEXT } from "@learning-routes/core/copy/hub";
-import { SHELL_TEXT } from "@learning-routes/core/copy/shell";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { CommunityNotification } from "@learning-routes/core/repos/community-ports";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
+import { useFrameWords } from "../app-pages/frame-words";
 import { filled, inLocale } from "../storefront/words";
 import { ago } from "./post";
 
@@ -21,7 +21,8 @@ export function NoticeList({
   locale: LocaleCode;
   now: number;
 }) {
-  const words = { ...SHELL_TEXT[locale], ...HUB_TEXT[locale] };
+  const frame = useFrameWords();
+  const words = { ...frame.shell, ...HUB_TEXT[locale] };
   const said = { reply: words.noticeReply, answer: words.noticeAnswer, pinned: words.noticePinned };
   if (notices.length === 0) {
     return <p className="hub-quiet">{words.noNotices}</p>;

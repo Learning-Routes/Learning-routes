@@ -184,11 +184,11 @@ export default [
     gzip: true,
   },
   {
-    // A topic to read (Mis rutas, one route). Its words come with the lesson in one language:
-    // 131.9 KB on 11 Dec 2026, from 135.5.
+    // A topic to read (Mis rutas, one route). Its words, and the frame's, come with the page in
+    // one language: 130.1 KB on 11 Dec 2026, from 135.5.
     name: "app entry + lesson",
     path: pageScripts(["root", "routes/seguir"]),
-    limit: "135 KB",
+    limit: "133 KB",
     gzip: true,
   },
   {

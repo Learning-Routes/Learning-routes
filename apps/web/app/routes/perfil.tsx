@@ -1,4 +1,3 @@
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { PROFILE_TEXT, type ProfileText } from "@learning-routes/core/copy/profile";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import type { ConnectionRecord, OwnSpace } from "@learning-routes/core/repos/connection-ports";
@@ -7,6 +6,7 @@ import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
 import "../app-pages/profile.css";
+import { useFrameWords } from "../app-pages/frame-words";
 import { practiceOf, RouteProgress, Teaching, topicsOf } from "../app-pages/profile-parts";
 import { pageContext } from "../context";
 import { ownList } from "../shell.server";
@@ -109,6 +109,7 @@ function NameForm({
 const RING = 2 * Math.PI * 46;
 
 export default function Perfil({ loaderData, actionData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   const { enrollments, name, spaces, clients, assistantAddress, platformOrigin, locale } =
     loaderData;
   const words = PROFILE_TEXT[locale];
@@ -219,7 +220,7 @@ export default function Perfil({ loaderData, actionData }: Route.ComponentProps)
             </h2>
             <form method="post" action="/salir">
               <Button type="submit" size="small" emphasis="secondary">
-                {APP_PAGES_TEXT[locale].signOut}
+                {frame.appPages.signOut}
               </Button>
             </form>
           </section>

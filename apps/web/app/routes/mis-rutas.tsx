@@ -1,6 +1,4 @@
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { CATALOG_TEXT } from "@learning-routes/core/copy/catalog";
-import { MY_ROUTES_TEXT } from "@learning-routes/core/copy/my-routes";
 import { ROUTE_MAP_TEXT } from "@learning-routes/core/copy/route-map";
 import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
@@ -11,6 +9,7 @@ import { mapHref, practiceHref } from "../app-pages/enrollment-links";
 import "../app-pages/app-pages.css";
 import "../app-pages/my-routes.css";
 import { isFromTheApp, runApiAction } from "../app-api.server";
+import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
 import { RouteUpdates } from "../app-pages/route-updates";
 import { pageContext } from "../context";
 import { ownList } from "../shell.server";
@@ -55,8 +54,9 @@ export async function action({ request, context }: Route.ActionArgs) {
 
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? APP_PAGES_TEXT[loaderData.locale].myRoutes : "";
+export function meta({ loaderData, matches }: Route.MetaArgs) {
+  const frame = frameWordsOf(matches);
+  const title = loaderData && frame ? frame.appPages.myRoutes : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
 }
 
@@ -131,7 +131,8 @@ function CarryOn({
   locale: LocaleCode;
   isNew: boolean;
 }) {
-  const words = MY_ROUTES_TEXT[locale];
+  const frame = useFrameWords();
+  const words = frame.myRoutes;
   const source = enrollment.sourceLocale;
   return (
     <section className="my-next" aria-labelledby="my-next-title">
@@ -160,7 +161,7 @@ function CarryOn({
               total: topicTotal(enrollment),
             })}
           />
-          <ButtonLink href={practiceHref(enrollment)}>{APP_PAGES_TEXT[locale].continue}</ButtonLink>
+          <ButtonLink href={practiceHref(enrollment)}>{frame.appPages.continue}</ButtonLink>
           <ButtonLink href={mapHref(enrollment)} emphasis="secondary">
             {ROUTE_MAP_TEXT[locale].map}
           </ButtonLink>
@@ -180,7 +181,8 @@ function MyRoute({
   locale: LocaleCode;
   isNew: boolean;
 }) {
-  const words = { ...APP_PAGES_TEXT[locale], ...MY_ROUTES_TEXT[locale] };
+  const frame = useFrameWords();
+  const words = { ...frame.appPages, ...frame.myRoutes };
   const title = inLocale(enrollment.title, locale, enrollment.sourceLocale);
   const { finished, number, title: topic } = enrollment.place;
   const creator = filled(CATALOG_TEXT[locale].withCreator, {
@@ -226,10 +228,11 @@ function MyRoute({
 }
 
 export default function MisRutas({ loaderData, actionData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   usePreloadRoute("routes/tema");
   const { enrollments, teaches, locale, platformOrigin, newEnrollment, name } = loaderData;
   const arriving = useArrivingEnrollment(newEnrollment);
-  const words = { ...APP_PAGES_TEXT[locale], ...MY_ROUTES_TEXT[locale] };
+  const words = { ...frame.appPages, ...frame.myRoutes };
   const catalog = `${platformOrigin}/${locale}/explorar`;
   // A route with no topics yet has nowhere to carry on to.
   const next = enrollments.find(({ place }) => !place.finished && place.title !== null);

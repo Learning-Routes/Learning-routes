@@ -1,4 +1,3 @@
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { CONNECT_TEXT, type ConnectText } from "@learning-routes/core/copy/connect";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { useEffect } from "react";
@@ -6,6 +5,7 @@ import { data, Form, redirect } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
+import { useFrameWords } from "../app-pages/frame-words";
 import { NoSpaceYet } from "../app-pages/no-space-yet";
 import { pageContext } from "../context";
 import { filled } from "../storefront/words";
@@ -94,6 +94,7 @@ export function meta() {
 }
 
 export default function Conectar({ loaderData, actionData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   const { locale, clientName, host, scopes, teaches } = loaderData;
   const words = CONNECT_TEXT[locale];
   const goTo = actionData?.url;
@@ -112,7 +113,7 @@ export default function Conectar({ loaderData, actionData }: Route.ComponentProp
           <h1 className="app-title">
             <Rising text={filled(words.consentTitle, { client: clientName })} />
           </h1>
-          <NoSpaceYet words={words} back={APP_PAGES_TEXT[locale].backToMyRoutes} />
+          <NoSpaceYet words={words} back={frame.appPages.backToMyRoutes} />
         </main>
       </div>
     );
