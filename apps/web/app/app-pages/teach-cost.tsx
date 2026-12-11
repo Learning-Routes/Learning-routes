@@ -1,9 +1,8 @@
-import { TEACH_COST_TEXT } from "@learning-routes/core/copy/teach-cost";
-import type { LocaleCode } from "@learning-routes/core/locales";
+import { usePageWords } from "../page-words";
 
 /** Said before the form, to whoever is not a creator yet: teaching is paid, and when it opens. */
-export function TeachCost({ locale }: { locale: LocaleCode }) {
-  const words = TEACH_COST_TEXT[locale];
+export function TeachCost() {
+  const words = usePageWords("teachCost");
   return (
     <section className="teach-cost settle-2" aria-labelledby="teach-cost-title">
       <svg className="teach-cost-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">

@@ -1,10 +1,11 @@
-import { CONNECT_TEXT } from "@learning-routes/core/copy/connect";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND } from "@learning-routes/core/locales";
 import type { ConnectionRecord } from "@learning-routes/core/repos/ports";
 import { data, Form, redirect } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { filled } from "../storefront/words";
 import { Button } from "../ui/button";
 import { Notice, TextLink } from "../ui/parts";
@@ -25,7 +26,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw data(null, NOT_HERE);
   }
   return {
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "connect"),
     connections: answer.body.output,
   };
 }
@@ -44,13 +45,14 @@ export async function action({ request, context }: Route.ActionArgs) {
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? CONNECT_TEXT[loaderData.locale].connections : "";
-  return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
+  // No words when the loader failed: the page is titled with the name alone.
+  const part = loaderData?.pageWords?.connect.connections;
+  return [{ title: part ? `${part} · ${BRAND}` : BRAND }, { name: "robots", content: "noindex" }];
 }
 
 export default function Conexiones({ loaderData, actionData }: Route.ComponentProps) {
   const { locale, connections } = loaderData;
-  const words = CONNECT_TEXT[locale];
+  const words = usePageWords("connect");
   const scopeWords: Record<string, string> = {
     "routes:read": words.scopeRead,
     "routes:write": words.scopeWrite,

@@ -1,5 +1,5 @@
-import { CONNECT_TEXT, type ConnectText } from "@learning-routes/core/copy/connect";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import type { ConnectText } from "@learning-routes/core/copy/connect";
+import { BRAND } from "@learning-routes/core/locales";
 import { useEffect } from "react";
 import { data, Form, redirect } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
@@ -8,6 +8,8 @@ import "../app-pages/app-pages.css";
 import { useFrameWords } from "../app-pages/frame-words";
 import { NoSpaceYet } from "../app-pages/no-space-yet";
 import { pageContext } from "../context";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { filled } from "../storefront/words";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/parts";
@@ -51,7 +53,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   }
   const { client_name: clientName } = (await client.json()) as { client_name?: string };
   return {
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "connect"),
     clientName: clientName ?? clientId,
     host: returnsTo.host,
     scopes: (url.searchParams.get("scope") ?? "").split(" ").filter(known),
@@ -96,7 +98,7 @@ export function meta() {
 export default function Conectar({ loaderData, actionData }: Route.ComponentProps) {
   const frame = useFrameWords();
   const { locale, clientName, host, scopes, teaches } = loaderData;
-  const words = CONNECT_TEXT[locale];
+  const words = usePageWords("connect");
   const goTo = actionData?.url;
   // A script's navigation: the page's form-action keeps a form to this origin, and the
   // client's address, often a loopback one, is another.

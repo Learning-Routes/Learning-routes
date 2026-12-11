@@ -1,5 +1,4 @@
 import type { LessonView } from "@learning-routes/core/content/lesson-view";
-import { CREATOR_HUB_TEXT } from "@learning-routes/core/copy/creator-hub";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import { data, redirect } from "react-router";
@@ -12,6 +11,8 @@ import { lessonWords } from "../app-pages/lesson-words.server";
 import "../app-pages/lesson.css";
 import { pageContext } from "../context";
 import { OwnHosts, ownHostsOf } from "../own-hosts";
+import { usePageWords } from "../page-words";
+import { pageWords } from "../page-words.server";
 import { inLocale } from "../storefront/words";
 import { lessonPage } from "../surface";
 import { Rising } from "../ui/rising";
@@ -48,19 +49,21 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     routeId: params.routeId,
     locale,
     words: lessonWords(locale),
+    pageWords: pageWords(locale, "creatorHub"),
   };
 }
 
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const words = CREATOR_HUB_TEXT[loaderData?.locale ?? "es"];
-  return [{ title: `${words.previewBand} · ${BRAND}` }, { name: "robots", content: "noindex" }];
+  // No words when the loader failed: the page is titled with the name alone.
+  const part = loaderData?.pageWords?.creatorHub.previewBand;
+  return [{ title: part ? `${part} · ${BRAND}` : BRAND }, { name: "robots", content: "noindex" }];
 }
 
 export default function VistaPrevia({ loaderData }: Route.ComponentProps) {
   const { view, route, outline, current, routeId, locale } = loaderData;
-  const words = CREATOR_HUB_TEXT[locale];
+  const words = usePageWords("creatorHub");
   const source = route.sourceLocale;
   let number = 0;
   return (

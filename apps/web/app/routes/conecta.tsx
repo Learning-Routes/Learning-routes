@@ -1,5 +1,4 @@
-import { CONNECT_TEXT } from "@learning-routes/core/copy/connect";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND } from "@learning-routes/core/locales";
 import { redirect } from "react-router";
 import { runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
@@ -8,6 +7,8 @@ import { ConnectTabs } from "../app-pages/connect-tabs";
 import { useFrameWords } from "../app-pages/frame-words";
 import { NoSpaceYet } from "../app-pages/no-space-yet";
 import { pageContext } from "../context";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { TextLink } from "../ui/parts";
 import { Rising } from "../ui/rising";
 import type { Route } from "./+types/conecta";
@@ -21,7 +22,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw redirect("/sign-in");
   }
   return {
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "connect"),
     address: `${context.get(pageContext).appOrigin}/mcp`,
     teaches: who.body?.ok === true && who.body.output?.teaches === true,
   };
@@ -30,14 +31,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? CONNECT_TEXT[loaderData.locale].connectAssistant : "";
-  return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
+  // No words when the loader failed: the page is titled with the name alone.
+  const part = loaderData?.pageWords?.connect.connectAssistant;
+  return [{ title: part ? `${part} · ${BRAND}` : BRAND }, { name: "robots", content: "noindex" }];
 }
 
 export default function Conecta({ loaderData }: Route.ComponentProps) {
   const frame = useFrameWords();
   const { locale, address, teaches } = loaderData;
-  const words = CONNECT_TEXT[locale];
+  const words = usePageWords("connect");
   return (
     <div className="desk opening">
       <AppHeader locale={locale} place="teach" />

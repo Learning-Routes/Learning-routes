@@ -1,7 +1,4 @@
-import { CONNECT_TEXT } from "@learning-routes/core/copy/connect";
-import { CREATOR_CREATIONS_TEXT } from "@learning-routes/core/copy/creator-creations";
-import { CREATOR_HUB_TEXT } from "@learning-routes/core/copy/creator-hub";
-import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import type { OwnSpace, RouteDraft, RouteSummary } from "@learning-routes/core/repos/ports";
 import { data, type RouterContextProvider, redirect } from "react-router";
@@ -11,6 +8,8 @@ import "../app-pages/app-pages.css";
 import { CopyLine } from "../app-pages/copy-line";
 import { HubRoute } from "../app-pages/hub-route";
 import { pageContext } from "../context";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { inLocale } from "../storefront/words";
 import { creatorHub } from "../surface";
 import { ButtonLink } from "../ui/button";
@@ -102,7 +101,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     spaces,
     isOperator: admin.body?.ok === true,
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "creatorHub", "connect", "creations"),
   };
 }
 
@@ -187,15 +186,16 @@ async function creationChange(
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const words = CREATOR_HUB_TEXT[loaderData?.locale ?? "es"];
-  return [{ title: `${words.title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
+  // No words when the loader failed: the page is titled with the name alone.
+  const part = loaderData?.pageWords?.creatorHub.title;
+  return [{ title: part ? `${part} · ${BRAND}` : BRAND }, { name: "robots", content: "noindex" }];
 }
 
 type Loaded = Route.ComponentProps["loaderData"];
 
 function HubSpace({ space, locale }: { space: Loaded["spaces"][0]; locale: LocaleCode }) {
-  const words = CREATOR_HUB_TEXT[locale];
-  const connect = CONNECT_TEXT[locale];
+  const words = usePageWords("creatorHub");
+  const connect = usePageWords("connect");
   const tagline = inLocale(space.tagline, locale);
   return (
     <>
@@ -242,8 +242,9 @@ function HubSpace({ space, locale }: { space: Loaded["spaces"][0]; locale: Local
 
 export default function Creador({ loaderData, actionData }: Route.ComponentProps) {
   const { spaces, isOperator, locale } = loaderData;
-  const words = CREATOR_HUB_TEXT[locale];
-  const connect = CONNECT_TEXT[locale];
+  const words = usePageWords("creatorHub");
+  const connect = usePageWords("connect");
+  const creations = usePageWords("creations");
   return (
     <div className="desk opening">
       <AppHeader locale={locale} place="teach" />
@@ -262,7 +263,7 @@ export default function Creador({ loaderData, actionData }: Route.ComponentProps
           <Notice
             tone={actionData.creation === "failed" ? "error" : "info"}
             toast={actionData.creation !== "failed"}
-            title={CREATOR_CREATIONS_TEXT[locale][actionData.creation]}
+            title={creations[actionData.creation]}
           />
         ) : null}
         {spaces.length === 0 ? (

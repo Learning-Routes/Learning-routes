@@ -1,5 +1,5 @@
 import { APPLY_TEXT, type ApplyText } from "@learning-routes/core/copy/apply";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND } from "@learning-routes/core/locales";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useRouteLoaderData } from "react-router";
 import { sendApplication } from "../api";
@@ -8,6 +8,7 @@ import "../app-pages/app-pages.css";
 import { useFrameWords } from "../app-pages/frame-words";
 import { TeachCost } from "../app-pages/teach-cost";
 import { pageContext } from "../context";
+import { localeAndWords } from "../page-words.server";
 import { filled } from "../storefront/words";
 import { challengePage } from "../surface";
 import { Button } from "../ui/button";
@@ -32,7 +33,7 @@ export const handle = challengePage;
 export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     creatorAccess: await askCreatorAccess(context, request),
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "teachCost"),
     siteKey: context.get(pageContext).turnstileSiteKey,
     platformOrigin: context.get(pageContext).platformOrigin,
   };
@@ -252,7 +253,7 @@ export default function QuieroEnsenar({ loaderData }: Route.ComponentProps) {
             <li>{words.teachStep2}</li>
             <li>{words.teachStep3}</li>
           </ol>
-          {creatorAccess === "none" ? <TeachCost locale={locale} /> : null}
+          {creatorAccess === "none" ? <TeachCost /> : null}
         </div>
         <div className="card teach-sheet">
           {sent ? (

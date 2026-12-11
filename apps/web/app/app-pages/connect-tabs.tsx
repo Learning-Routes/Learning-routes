@@ -1,4 +1,3 @@
-import { CONNECT_TEXT } from "@learning-routes/core/copy/connect";
 import {
   CLIENT_COMMANDS,
   CLIENT_NAMES,
@@ -8,13 +7,14 @@ import {
 } from "@learning-routes/core/copy/connect-clients";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import { useRef, useState } from "react";
+import { usePageWords } from "../page-words";
 import { CopyLine } from "./copy-line";
 
 const ARROW_STEP: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
 
 /** One tab per assistant: at most three steps, and what to paste. */
 export function ConnectTabs({ locale, address }: { locale: LocaleCode; address: string }) {
-  const words = CONNECT_TEXT[locale];
+  const words = usePageWords("connect");
   const clients = CONNECT_CLIENTS_TEXT[locale];
   const [open, setOpen] = useState<ConnectClient>("claude");
   const tabs = useRef(new Map<ConnectClient, HTMLButtonElement>());

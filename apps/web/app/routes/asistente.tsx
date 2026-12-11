@@ -1,5 +1,4 @@
-import { ASSISTANT_TEXT } from "@learning-routes/core/copy/assistant";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND } from "@learning-routes/core/locales";
 import type { OwnSpace } from "@learning-routes/core/repos/ports";
 import { useCallback } from "react";
 import { redirect } from "react-router";
@@ -8,6 +7,8 @@ import { AgentTransport } from "../studio/agent-transport";
 import { DemoTransport } from "../studio/session-transport";
 import { StudioPage } from "../studio/studio-page";
 import "../studio/studio.css";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import type { Route } from "./+types/asistente";
 
 // "Tu asistente" (Platform STEP 10): where a creator builds a route by talking, with the space's
@@ -28,7 +29,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw redirect("/creador");
   }
   return {
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "assistant"),
     spaceId: space?.id ?? null,
     isDemo,
     // ?demo=largo plays the same demo with the preview of a long, real lesson.
@@ -39,8 +40,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const words = ASSISTANT_TEXT[loaderData?.locale ?? "es"];
-  return [{ title: `${words.pageTitle} · ${BRAND}` }, { name: "robots", content: "noindex" }];
+  // No words when the loader failed: the page is titled with the name alone.
+  const part = loaderData?.pageWords?.assistant.pageTitle;
+  return [{ title: part ? `${part} · ${BRAND}` : BRAND }, { name: "robots", content: "noindex" }];
 }
 
 const STILL = () =>
@@ -58,5 +60,5 @@ export default function Assistant({ loaderData }: Route.ComponentProps) {
         : new AgentTransport({ origin: window.location.origin, spaceId, locale }),
     [isDemo, isLongDemo, spaceId, locale],
   );
-  return <StudioPage words={ASSISTANT_TEXT[loaderData.locale]} connect={connect} />;
+  return <StudioPage words={usePageWords("assistant")} connect={connect} />;
 }
