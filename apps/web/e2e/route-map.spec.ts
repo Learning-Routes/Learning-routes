@@ -75,3 +75,11 @@ test("without scripts every topic is still there, as a list", async ({ page, bro
   await expect(still.locator("a.jm-node").first()).toBeVisible();
   await plain.close();
 });
+
+test("each route on the shelf opens its own map", async ({ page }) => {
+  await SCREENS["my-routes"]?.(page);
+  const card = page.locator(".my-route", { hasText: "Portugués para viajar" });
+  await card.getByRole("link", { name: "Mapa: Portugués para viajar" }).click();
+  await expect(page).toHaveURL(/\/mis-rutas\/[^/]+\/mapa$/);
+  await expect(page.locator(".jm-node--current")).toHaveCount(1);
+});

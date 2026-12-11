@@ -115,12 +115,14 @@
   flex: none;
 }
 .my-route-words,
-.my-page .my-route > .button,
+.my-route-go,
 .my-page .my-route > .rf {
   margin-inline: var(--space-5);
 }
-.my-page .my-route > .button {
-  align-self: flex-start;
+.my-route-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   order: 3;
 }
 .my-page .my-route > .rf {

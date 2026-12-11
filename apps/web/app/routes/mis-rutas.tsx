@@ -7,6 +7,7 @@ import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { useEffect, useState } from "react";
 import { redirect } from "react-router";
 import { AppHeader } from "../app-pages/app-header";
+import { mapHref, practiceHref } from "../app-pages/enrollment-links";
 import "../app-pages/app-pages.css";
 import "../app-pages/my-routes.css";
 import { isFromTheApp, runApiAction } from "../app-api.server";
@@ -21,12 +22,6 @@ import { Rising } from "../ui/rising";
 import { ProgressRing, RouteCover } from "../ui/route-cover";
 import { RouteFigure } from "../ui/route-figure";
 import type { Route } from "./+types/mis-rutas";
-
-/** "Seguir" opens the topic itself, in the player; a finished route opens its page to review. */
-function practiceHref(enrollment: OwnEnrollment) {
-  const base = `/mis-rutas/${enrollment.enrollmentId}`;
-  return enrollment.place.finished ? base : `${base}/tema/${enrollment.place.number}`;
-}
 
 // "Mis rutas", minimal, from v2's MisRutas (Platform STEP 4 §6.2).
 
@@ -166,7 +161,7 @@ function CarryOn({
             })}
           />
           <ButtonLink href={practiceHref(enrollment)}>{APP_PAGES_TEXT[locale].continue}</ButtonLink>
-          <ButtonLink href={`/mis-rutas/${enrollment.enrollmentId}/mapa`} emphasis="secondary">
+          <ButtonLink href={mapHref(enrollment)} emphasis="secondary">
             {ROUTE_MAP_TEXT[locale].map}
           </ButtonLink>
         </div>
@@ -205,16 +200,26 @@ function MyRoute({
           ) : null}
         </p>
       </div>
-      {finished || topic ? (
+      <div className="my-route-go">
+        {finished || topic ? (
+          <ButtonLink
+            href={practiceHref(enrollment)}
+            emphasis={finished ? "secondary" : "primary"}
+            size="small"
+            aria-label={`${finished ? words.review : words.continue}: ${title}`}
+          >
+            {finished ? words.review : words.continue}
+          </ButtonLink>
+        ) : null}
         <ButtonLink
-          href={practiceHref(enrollment)}
-          emphasis={finished ? "secondary" : "primary"}
+          href={mapHref(enrollment)}
+          emphasis="secondary"
           size="small"
-          aria-label={`${finished ? words.review : words.continue}: ${title}`}
+          aria-label={`${ROUTE_MAP_TEXT[locale].map}: ${title}`}
         >
-          {finished ? words.review : words.continue}
+          {ROUTE_MAP_TEXT[locale].map}
         </ButtonLink>
-      ) : null}
+      </div>
       <EnrollmentLine enrollment={enrollment} box={ITEM_BOX} isNew={isNew} />
     </li>
   );
