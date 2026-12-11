@@ -1,11 +1,11 @@
 import type { LessonBlock } from "@learning-routes/core/content/lesson-view";
-import { LESSON_TEXT } from "@learning-routes/core/copy/lesson";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import { useEffect, useId, useRef, useState } from "react";
 import { inLocale } from "../storefront/words";
 import { Button, ButtonLink } from "../ui/button";
 import { BlockView } from "./lesson-blocks";
+import { useLessonWords } from "./lesson-context";
 
 /** A question nobody can get right is the creator's mistake, and never blocks the student. */
 export const isAnswerable = (block: LessonBlock) =>
@@ -30,7 +30,7 @@ function Question({
   source: string;
   onRight: () => void;
 }) {
-  const words = LESSON_TEXT[locale];
+  const { lesson: words } = useLessonWords();
   const [picked, setPicked] = useState<number | null>(null);
   const [answer, setAnswer] = useState<Answer>("none");
   const [tries, setTries] = useState(0);
@@ -162,18 +162,17 @@ export function LessonBlocks({
 export function TopicDone({
   shown,
   celebrate,
-  locale,
   href,
   nextLine,
   action,
 }: {
   shown: boolean;
   celebrate: boolean;
-  locale: LocaleCode;
   href: string;
   nextLine: string;
   action: string;
 }) {
+  const { lesson: words } = useLessonWords();
   const band = useRef<HTMLDivElement>(null);
   // The Check button that held focus has just gone: keep the keyboard where the way on is.
   useEffect(() => {
@@ -184,7 +183,6 @@ export function TopicDone({
   if (!shown) {
     return null;
   }
-  const words = LESSON_TEXT[locale];
   return (
     <div
       ref={band}

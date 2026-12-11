@@ -1,7 +1,5 @@
 import type { LessonView } from "@learning-routes/core/content/lesson-view";
 import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
-import { LESSON_TEXT } from "@learning-routes/core/copy/lesson";
-import { PRACTICE_TEXT } from "@learning-routes/core/copy/practice";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { useState } from "react";
 import { data, redirect } from "react-router";
@@ -9,7 +7,9 @@ import { runApiAction } from "../app-api.server";
 import "../app-pages/lesson.css";
 import { AppHeader } from "../app-pages/app-header";
 import { LessonBar } from "../app-pages/lesson-bar";
+import { LessonWordsContext } from "../app-pages/lesson-context";
 import { isAnswerable, LessonBlocks, TopicDone } from "../app-pages/lesson-parts";
+import { lessonWords } from "../app-pages/lesson-words.server";
 import { pageContext } from "../context";
 import { OwnHosts, ownHostsOf } from "../own-hosts";
 import { filled, inLocale } from "../storefront/words";
@@ -39,11 +39,13 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
       status: answer.status === 429 || answer.status >= 500 ? answer.status : 404,
     });
   }
+  const locale = negotiateLocale(request.headers.get("accept-language"), "es");
   return {
     ownHosts: ownHostsOf(context.get(pageContext)),
     lesson: answer.body.output,
     enrollmentId: params.enrollmentId,
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    locale,
+    words: lessonWords(locale),
   };
 }
 
@@ -59,7 +61,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function Seguir({ loaderData }: Route.ComponentProps) {
   usePreloadRoute("routes/tema");
   const { lesson, locale, enrollmentId } = loaderData;
-  const words = LESSON_TEXT[locale];
+  const words = loaderData.words.lesson;
   const [done, setDone] = useState(false);
   const source = lesson.sourceLocale;
   const nextHref = lesson.next
@@ -67,56 +69,57 @@ export default function Seguir({ loaderData }: Route.ComponentProps) {
     : "/mis-rutas";
   return (
     <OwnHosts value={loaderData.ownHosts}>
-      <div className="desk opening">
-        <AppHeader locale={locale} place="learn" />
-        <LessonBar lesson={lesson} locale={locale} done={done} />
-        <article className="lesson">
-          <p className="lesson-route settle-1">{inLocale(lesson.routeTitle, locale, source)}</p>
-          <h1 className="lesson-title">
-            <Rising text={inLocale(lesson.title, locale, source)} />
-          </h1>
-          {lesson.locked ? (
-            <div className="lesson-note settle-2">
-              <h2 className="lesson-note-title">{words.lockedTitle}</h2>
-              <p>{words.lockedBody}</p>
-              <ButtonLink href="/mis-rutas">{APP_PAGES_TEXT[locale].backToMyRoutes}</ButtonLink>
-            </div>
-          ) : (
-            <>
-              {lesson.blocks.length > 0 ? (
-                <p className="lesson-play settle-2">
-                  <ButtonLink href={`/mis-rutas/${enrollmentId}/tema/${lesson.topicNumber}`}>
-                    {PRACTICE_TEXT[locale].practiceTopic}
-                  </ButtonLink>
-                </p>
-              ) : null}
-              <LessonBlocks
-                blocks={lesson.blocks}
-                locale={locale}
-                source={source}
-                creator={inLocale(lesson.creator, locale, source)}
-                onAllRight={() => setDone(true)}
-              />
-              {lesson.blocks.length === 0 ? <p className="settle-2">{words.empty}</p> : null}
-              <TopicDone
-                shown={done || !lesson.blocks.some(isAnswerable)}
-                celebrate={done}
-                locale={locale}
-                href={nextHref}
-                nextLine={
-                  lesson.next
-                    ? filled(words.nextIs, {
-                        n: lesson.next.number,
-                        title: inLocale(lesson.next.title, locale, source),
-                      })
-                    : words.routeDone
-                }
-                action={lesson.next ? words.nextTopic : APP_PAGES_TEXT[locale].backToMyRoutes}
-              />
-            </>
-          )}
-        </article>
-      </div>
+      <LessonWordsContext.Provider value={loaderData.words}>
+        <div className="desk opening">
+          <AppHeader locale={locale} place="learn" />
+          <LessonBar lesson={lesson} done={done} />
+          <article className="lesson">
+            <p className="lesson-route settle-1">{inLocale(lesson.routeTitle, locale, source)}</p>
+            <h1 className="lesson-title">
+              <Rising text={inLocale(lesson.title, locale, source)} />
+            </h1>
+            {lesson.locked ? (
+              <div className="lesson-note settle-2">
+                <h2 className="lesson-note-title">{words.lockedTitle}</h2>
+                <p>{words.lockedBody}</p>
+                <ButtonLink href="/mis-rutas">{APP_PAGES_TEXT[locale].backToMyRoutes}</ButtonLink>
+              </div>
+            ) : (
+              <>
+                {lesson.blocks.length > 0 ? (
+                  <p className="lesson-play settle-2">
+                    <ButtonLink href={`/mis-rutas/${enrollmentId}/tema/${lesson.topicNumber}`}>
+                      {loaderData.words.practice.practiceTopic}
+                    </ButtonLink>
+                  </p>
+                ) : null}
+                <LessonBlocks
+                  blocks={lesson.blocks}
+                  locale={locale}
+                  source={source}
+                  creator={inLocale(lesson.creator, locale, source)}
+                  onAllRight={() => setDone(true)}
+                />
+                {lesson.blocks.length === 0 ? <p className="settle-2">{words.empty}</p> : null}
+                <TopicDone
+                  shown={done || !lesson.blocks.some(isAnswerable)}
+                  celebrate={done}
+                  href={nextHref}
+                  nextLine={
+                    lesson.next
+                      ? filled(words.nextIs, {
+                          n: lesson.next.number,
+                          title: inLocale(lesson.next.title, locale, source),
+                        })
+                      : words.routeDone
+                  }
+                  action={lesson.next ? words.nextTopic : APP_PAGES_TEXT[locale].backToMyRoutes}
+                />
+              </>
+            )}
+          </article>
+        </div>
+      </LessonWordsContext.Provider>
     </OwnHosts>
   );
 }

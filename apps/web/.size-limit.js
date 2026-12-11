@@ -175,11 +175,20 @@ export default [
     gzip: true,
   },
   {
-    // The lesson player without its simulators (Platform STEP 12). Its words come with the
-    // topic's data, in the learner's language only: 141.3 KB on 11 Dec 2026, from 147.1.
+    // The lesson player without its simulators (Platform STEP 12). Its words, and the lesson
+    // blocks' it draws with, come with the topic's data in the learner's language only:
+    // 137.7 KB on 11 Dec 2026, from 147.1.
     name: "app entry + player",
     path: pageScripts(["root", "routes/tema"]),
-    limit: "145 KB",
+    limit: "142 KB",
+    gzip: true,
+  },
+  {
+    // A topic to read (Mis rutas, one route). Its words come with the lesson in one language:
+    // 131.9 KB on 11 Dec 2026, from 135.5.
+    name: "app entry + lesson",
+    path: pageScripts(["root", "routes/seguir"]),
+    limit: "135 KB",
     gzip: true,
   },
   {

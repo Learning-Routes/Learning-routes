@@ -1,7 +1,6 @@
 import type { LessonView } from "@learning-routes/core/content/lesson-view";
-import { LESSON_TEXT } from "@learning-routes/core/copy/lesson";
-import type { LocaleCode } from "@learning-routes/core/locales";
 import { filled } from "../storefront/words";
+import { useLessonWords } from "./lesson-context";
 
 const PERCENT = 100;
 const EDGE = 2;
@@ -11,16 +10,8 @@ const stationAt = (index: number, stations: number) =>
   `${EDGE + (index * (PERCENT - EDGE * 2)) / stations}%`;
 
 /** The module's line: done in green, the gold dot on this topic, the diamond for its end. */
-export function LessonBar({
-  lesson,
-  locale,
-  done,
-}: {
-  lesson: LessonView;
-  locale: LocaleCode;
-  done: boolean;
-}) {
-  const words = LESSON_TEXT[locale];
+export function LessonBar({ lesson, done }: { lesson: LessonView; done: boolean }) {
+  const { lesson: words } = useLessonWords();
   const stations = lesson.topicsInModule;
   const place = lesson.topicInModule - 1 + (done ? 1 : 0);
   const here = stationAt(place, stations);

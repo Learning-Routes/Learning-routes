@@ -1,9 +1,12 @@
 import { BLOCK_TYPES } from "@learning-routes/core/blocks/types";
 import { markdownTree } from "@learning-routes/core/content/markdown";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BLOCK_VIEWS } from "../app/app-pages/lesson-blocks";
+import { LessonWordsContext } from "../app/app-pages/lesson-context";
 import { LessonBlocks } from "../app/app-pages/lesson-parts";
+import { lessonWords } from "../app/app-pages/lesson-words.server";
 import { OwnHosts } from "../app/own-hosts";
 
 // Every block kind in the schema renders (Platform STEP 8 §1). The student never loses what a
@@ -93,15 +96,22 @@ const lessonBlock = (kind: string, data: Record<string, unknown>) => ({
   ),
 });
 
+// The page's loader sends its words; a test hands over the Spanish ones the same way.
+const withWords = (page: ReactNode) => (
+  <LessonWordsContext.Provider value={lessonWords("es")}>{page}</LessonWordsContext.Provider>
+);
+
 const render = (kind: string, data: Record<string, unknown>) =>
   renderToStaticMarkup(
-    <LessonBlocks
-      blocks={[lessonBlock(kind, data)]}
-      locale="es"
-      source="es"
-      creator="Ana"
-      onAllRight={() => undefined}
-    />,
+    withWords(
+      <LessonBlocks
+        blocks={[lessonBlock(kind, data)]}
+        locale="es"
+        source="es"
+        creator="Ana"
+        onAllRight={() => undefined}
+      />,
+    ),
   );
 
 describe("the lesson page", () => {
@@ -190,20 +200,22 @@ describe("the lesson page", () => {
   it("plays a video kept on our own hosts in place, with its captions", () => {
     const hash = "ab".repeat(32);
     const html = renderToStaticMarkup(
-      <OwnHosts value={["https://learningroutes.com"]}>
-        <LessonBlocks
-          blocks={[
-            lessonBlock("video", {
-              video_url: `https://learningroutes.com/video/${hash}.mp4`,
-              subtitles_url: `https://learningroutes.com/video/${hash}.vtt`,
-            }),
-          ]}
-          locale="es"
-          source="es"
-          creator="Ana"
-          onAllRight={() => undefined}
-        />
-      </OwnHosts>,
+      withWords(
+        <OwnHosts value={["https://learningroutes.com"]}>
+          <LessonBlocks
+            blocks={[
+              lessonBlock("video", {
+                video_url: `https://learningroutes.com/video/${hash}.mp4`,
+                subtitles_url: `https://learningroutes.com/video/${hash}.vtt`,
+              }),
+            ]}
+            locale="es"
+            source="es"
+            creator="Ana"
+            onAllRight={() => undefined}
+          />
+        </OwnHosts>,
+      ),
     );
     expect(html).toContain("<video");
     expect(html).toContain(`src="https://learningroutes.com/video/${hash}.mp4"`);
