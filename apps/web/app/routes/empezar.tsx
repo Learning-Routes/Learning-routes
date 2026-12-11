@@ -1,4 +1,3 @@
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import { data, redirect } from "react-router";
@@ -14,6 +13,7 @@ import "../app-pages/app-pages.css";
 import { pageContext } from "../context";
 import { SignInFlow } from "../sign-in/flow";
 import "../sign-in/sign-in.css";
+import { useFrameWords } from "../app-pages/frame-words";
 import { filled, inLocale } from "../storefront/words";
 import { ButtonLink } from "../ui/button";
 import { Notice } from "../ui/parts";
@@ -104,7 +104,8 @@ export function meta() {
 }
 
 function Unavailable({ locale, origin }: { locale: LocaleCode; origin: string }) {
-  const words = APP_PAGES_TEXT[locale];
+  const frame = useFrameWords();
+  const words = frame.appPages;
   return (
     <div className="desk opening">
       <AppHeader locale={locale} />
@@ -119,8 +120,9 @@ function Unavailable({ locale, origin }: { locale: LocaleCode; origin: string })
 }
 
 export default function Empezar({ loaderData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   const { locale } = loaderData;
-  const words = APP_PAGES_TEXT[locale];
+  const words = frame.appPages;
   if (loaderData.view === "unavailable") {
     return <Unavailable locale={locale} origin={loaderData.platformOrigin} />;
   }

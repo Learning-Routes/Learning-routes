@@ -1,11 +1,11 @@
 import type { LessonView } from "@learning-routes/core/content/lesson-view";
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { useState } from "react";
 import { data, redirect } from "react-router";
 import { runApiAction } from "../app-api.server";
 import "../app-pages/lesson.css";
 import { AppHeader } from "../app-pages/app-header";
+import { useFrameWords } from "../app-pages/frame-words";
 import { LessonBar } from "../app-pages/lesson-bar";
 import { LessonWordsContext } from "../app-pages/lesson-context";
 import { isAnswerable, LessonBlocks, TopicDone } from "../app-pages/lesson-parts";
@@ -59,6 +59,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function Seguir({ loaderData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   usePreloadRoute("routes/tema");
   const { lesson, locale, enrollmentId } = loaderData;
   const words = loaderData.words.lesson;
@@ -82,7 +83,7 @@ export default function Seguir({ loaderData }: Route.ComponentProps) {
               <div className="lesson-note settle-2">
                 <h2 className="lesson-note-title">{words.lockedTitle}</h2>
                 <p>{words.lockedBody}</p>
-                <ButtonLink href="/mis-rutas">{APP_PAGES_TEXT[locale].backToMyRoutes}</ButtonLink>
+                <ButtonLink href="/mis-rutas">{frame.appPages.backToMyRoutes}</ButtonLink>
               </div>
             ) : (
               <>
@@ -113,7 +114,7 @@ export default function Seguir({ loaderData }: Route.ComponentProps) {
                         })
                       : words.routeDone
                   }
-                  action={lesson.next ? words.nextTopic : APP_PAGES_TEXT[locale].backToMyRoutes}
+                  action={lesson.next ? words.nextTopic : frame.appPages.backToMyRoutes}
                 />
               </>
             )}

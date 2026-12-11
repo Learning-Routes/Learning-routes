@@ -1,4 +1,3 @@
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { CONNECT_TEXT } from "@learning-routes/core/copy/connect";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { redirect } from "react-router";
@@ -6,6 +5,7 @@ import { runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
 import { ConnectTabs } from "../app-pages/connect-tabs";
+import { useFrameWords } from "../app-pages/frame-words";
 import { NoSpaceYet } from "../app-pages/no-space-yet";
 import { pageContext } from "../context";
 import { TextLink } from "../ui/parts";
@@ -35,6 +35,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function Conecta({ loaderData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   const { locale, address, teaches } = loaderData;
   const words = CONNECT_TEXT[locale];
   return (
@@ -51,7 +52,7 @@ export default function Conecta({ loaderData }: Route.ComponentProps) {
             <TextLink href="/creador/conexiones">{words.seeConnections}</TextLink>
           </>
         ) : (
-          <NoSpaceYet words={words} back={APP_PAGES_TEXT[locale].backToMyRoutes} />
+          <NoSpaceYet words={words} back={frame.appPages.backToMyRoutes} />
         )}
       </main>
     </div>

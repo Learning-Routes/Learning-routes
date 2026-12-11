@@ -1,4 +1,4 @@
-import { UI_COPY } from "@learning-routes/core/copy/ui";
+import { UI_ES } from "@learning-routes/core/copy/ui";
 import { BRAND } from "@learning-routes/core/locales";
 import { data } from "react-router";
 import { pageContext } from "../context";
@@ -24,7 +24,7 @@ export function meta() {
   return [{ title: `Componentes · ${BRAND}` }, { name: "robots", content: "noindex" }];
 }
 
-const copy = UI_COPY.es;
+const copy = UI_ES;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

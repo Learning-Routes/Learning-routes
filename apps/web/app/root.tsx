@@ -12,7 +12,7 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import { UI_COPY } from "@learning-routes/core/copy/ui";
+import { UI_ES } from "@learning-routes/core/copy/ui";
 import { BRAND, isLocale } from "@learning-routes/core/locales";
 import geist from "@learning-routes/design-tokens/fonts/Geist-latin.woff2?url";
 import { useEffect } from "react";
@@ -114,7 +114,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         brand={BRAND}
         brandHref={root?.platformOrigin ?? "/"}
         navLabel={BRAND}
-        theme={UI_COPY.es}
+        theme={UI_ES}
       >
         {null}
       </SiteHeader>

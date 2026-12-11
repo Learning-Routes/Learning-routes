@@ -1,11 +1,11 @@
 import { COMMUNITY_TEXT } from "@learning-routes/core/copy/community";
 import { HUB_TEXT } from "@learning-routes/core/copy/hub";
-import { SHELL_TEXT } from "@learning-routes/core/copy/shell";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import type { FeedItem } from "@learning-routes/core/repos/community-ports";
 import { redirect } from "react-router";
 import { runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
+import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
 import { ago, Face } from "../community/post";
 import { ownList } from "../shell.server";
 import { filled, inLocale } from "../storefront/words";
@@ -37,14 +37,16 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? SHELL_TEXT[loaderData.locale].community : "";
+export function meta({ loaderData, matches }: Route.MetaArgs) {
+  const frame = frameWordsOf(matches);
+  const title = loaderData && frame ? frame.shell.community : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
 }
 
 export default function Comunidad({ loaderData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   const { enrollments, teaches, feed, now, locale } = loaderData;
-  const words = { ...COMMUNITY_TEXT[locale], ...SHELL_TEXT[locale], ...HUB_TEXT[locale] };
+  const words = { ...COMMUNITY_TEXT[locale], ...frame.shell, ...HUB_TEXT[locale] };
   const kinds = { question: words.kindQuestion, win: words.kindWin, note: words.kindNote };
   return (
     <div className="desk">

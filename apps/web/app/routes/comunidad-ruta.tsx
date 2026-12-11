@@ -1,4 +1,3 @@
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { COMMUNITY_TEXT } from "@learning-routes/core/copy/community";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import type { PostKind, ReportReason } from "@learning-routes/core/repos/community-ports";
@@ -8,6 +7,7 @@ import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
 import "../community/community.css";
+import { useFrameWords } from "../app-pages/frame-words";
 import { type Post, PostCard } from "../community/post";
 import { inLocale } from "../storefront/words";
 import { Notice } from "../ui/parts";
@@ -138,6 +138,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 }
 
 export default function Comunidad({ loaderData, actionData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   const { enrollment, thread, teaches, me, nameless, now, locale } = loaderData;
   // A second press while the first is on its way would write the same thing twice.
   const isSending = useNavigation().state !== "idle";
@@ -241,7 +242,7 @@ export default function Comunidad({ loaderData, actionData }: Route.ComponentPro
           </ol>
         )}
         <a className="text-link" href={base}>
-          {APP_PAGES_TEXT[locale].continue}
+          {frame.appPages.continue}
         </a>
       </main>
     </div>

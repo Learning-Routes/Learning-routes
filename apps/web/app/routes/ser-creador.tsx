@@ -1,11 +1,11 @@
 import { APPLY_TEXT, type ApplyText } from "@learning-routes/core/copy/apply";
-import { UI_COPY } from "@learning-routes/core/copy/ui";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useRouteLoaderData } from "react-router";
 import { sendApplication } from "../api";
 import { askCreatorAccess } from "../app-api.server";
 import "../app-pages/app-pages.css";
+import { useFrameWords } from "../app-pages/frame-words";
 import { TeachCost } from "../app-pages/teach-cost";
 import { pageContext } from "../context";
 import { filled } from "../storefront/words";
@@ -226,6 +226,7 @@ function ApplicationForm({
 }
 
 export default function QuieroEnsenar({ loaderData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   const { locale, siteKey, platformOrigin, creatorAccess } = loaderData;
   const words = APPLY_TEXT[locale];
   const [sent, setSent] = useState<{ email: string; teaches: string } | null>(null);
@@ -234,8 +235,8 @@ export default function QuieroEnsenar({ loaderData }: Route.ComponentProps) {
       <SiteHeader
         brand={BRAND}
         brandHref={`${platformOrigin}/${locale}`}
-        navLabel={UI_COPY[locale].primaryNav}
-        theme={UI_COPY[locale]}
+        navLabel={frame.ui.primaryNav}
+        theme={frame.ui}
       >
         {null}
       </SiteHeader>

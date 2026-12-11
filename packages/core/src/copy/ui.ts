@@ -4,15 +4,19 @@ import type { LocaleCode } from "../locales";
 // Data only, so browser code can load it: a locale missing a key fails the type here
 // and the copy check in test/copy.test.ts.
 
+/** Spanish on its own, for code that only ever shows Spanish (the error page), so it never ships
+ * the other languages. */
+export const UI_ES = {
+  home: "Ir al inicio",
+  primaryNav: "Principal",
+  toDark: "Cambiar a modo oscuro",
+  toLight: "Cambiar a modo claro",
+  loading: "Cargando",
+  optional: "opcional",
+} as const;
+
 export const UI_COPY = {
-  es: {
-    home: "Ir al inicio",
-    primaryNav: "Principal",
-    toDark: "Cambiar a modo oscuro",
-    toLight: "Cambiar a modo claro",
-    loading: "Cargando",
-    optional: "opcional",
-  },
+  es: UI_ES,
   en: {
     home: "Go to the home page",
     primaryNav: "Main",

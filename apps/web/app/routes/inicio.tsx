@@ -1,14 +1,12 @@
-import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { COMMUNITY_TEXT } from "@learning-routes/core/copy/community";
 import { HUB_TEXT } from "@learning-routes/core/copy/hub";
-import { MY_ROUTES_TEXT } from "@learning-routes/core/copy/my-routes";
-import { SHELL_TEXT } from "@learning-routes/core/copy/shell";
 import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
 import type { CommunityItem } from "@learning-routes/core/repos/community-ports";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { redirect } from "react-router";
 import { runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
+import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
 import { NoticeList } from "../community/notice-list";
 import { ago, Face } from "../community/post";
 import { pageContext } from "../context";
@@ -59,8 +57,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? SHELL_TEXT[loaderData.locale].home : "";
+export function meta({ loaderData, matches }: Route.MetaArgs) {
+  const frame = frameWordsOf(matches);
+  const title = loaderData && frame ? frame.shell.home : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
 }
 
@@ -68,7 +67,8 @@ const totalOf = (enrollment: OwnEnrollment) =>
   enrollment.lessonsPerModule.reduce((sum, count) => sum + count, 0);
 
 function CarryOn({ enrollment, locale }: { enrollment: OwnEnrollment; locale: LocaleCode }) {
-  const words = { ...MY_ROUTES_TEXT[locale], ...SHELL_TEXT[locale], ...HUB_TEXT[locale] };
+  const frame = useFrameWords();
+  const words = { ...frame.myRoutes, ...frame.shell, ...HUB_TEXT[locale] };
   const route = inLocale(enrollment.title, locale, enrollment.sourceLocale);
   return (
     <section className="hub-hero" aria-labelledby="hub-hero-title">
@@ -80,7 +80,7 @@ function CarryOn({ enrollment, locale }: { enrollment: OwnEnrollment; locale: Lo
         </h2>
         <p>{filled(words.topicOf, { n: enrollment.place.number, total: totalOf(enrollment) })}</p>
         <ButtonLink href={`/mis-rutas/${enrollment.enrollmentId}/tema/${enrollment.place.number}`}>
-          {APP_PAGES_TEXT[locale].continue}
+          {frame.appPages.continue}
         </ButtonLink>
       </div>
     </section>
@@ -98,7 +98,8 @@ function Questions({
   locale: LocaleCode;
   now: number;
 }) {
-  const words = { ...COMMUNITY_TEXT[locale], ...SHELL_TEXT[locale], ...HUB_TEXT[locale] };
+  const frame = useFrameWords();
+  const words = { ...COMMUNITY_TEXT[locale], ...frame.shell, ...HUB_TEXT[locale] };
   const community = `/comunidad/${enrollment.enrollmentId}`;
   return (
     <section className="hub-card" aria-labelledby="hub-questions">
@@ -145,13 +146,14 @@ function Tile({ enrollment, locale }: { enrollment: OwnEnrollment; locale: Local
 }
 
 export default function Inicio({ loaderData }: Route.ComponentProps) {
+  const frame = useFrameWords();
   usePreloadRoute("routes/tema");
   const { enrollments, name, teaches, notices, questions, now, locale, platformOrigin } =
     loaderData;
   const words = {
-    ...APP_PAGES_TEXT[locale],
-    ...MY_ROUTES_TEXT[locale],
-    ...SHELL_TEXT[locale],
+    ...frame.appPages,
+    ...frame.myRoutes,
+    ...frame.shell,
     ...HUB_TEXT[locale],
   };
   const next = nextOf(enrollments);
