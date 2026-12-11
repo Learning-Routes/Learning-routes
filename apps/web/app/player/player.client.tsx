@@ -1,12 +1,11 @@
 import type { AnswerResult, PlayView } from "@learning-routes/core/actions/player";
-import { PLAYER_TEXT } from "@learning-routes/core/copy/player";
-import { PRACTICE_TEXT } from "@learning-routes/core/copy/practice";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
 import { callAction } from "../api";
 import { Beat } from "./beat";
 import { firstOpen } from "./first-open";
 import { Outline, Sheet, Summary, TopBar, Tutor } from "./parts";
+import type { PlayerWords } from "./player-words.server";
 import { Icon, makeCtx, PlayerContext, type Submission, usePlayer } from "./shared";
 import "./player.css";
 import "./beats.css";
@@ -37,6 +36,7 @@ interface PlayerProps {
   view: PlayView;
   enrollmentId: string;
   locale: LocaleCode;
+  words: PlayerWords;
   runner: string | null;
 }
 
@@ -147,12 +147,11 @@ function useFlow(view: PlayView, enrollmentId: string) {
   return { play, end, next, review, done: end.missing !== null, primary, failed };
 }
 
-export function Player({ view, enrollmentId, locale, runner }: PlayerProps) {
+export function Player({ view, enrollmentId, locale, words, runner }: PlayerProps) {
   useReadingFace();
   const ctx = useMemo(
-    () =>
-      makeCtx(locale, view.sourceLocale, PLAYER_TEXT[locale], PRACTICE_TEXT[locale].kinds, runner),
-    [locale, view.sourceLocale, runner],
+    () => makeCtx(locale, view.sourceLocale, words, runner),
+    [locale, view.sourceLocale, words, runner],
   );
   const { play, end, next, review, done, primary, failed } = useFlow(view, enrollmentId);
   const total = view.beats.length;

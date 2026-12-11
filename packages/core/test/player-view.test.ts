@@ -8,7 +8,7 @@ import {
   itemKey,
   shuffled,
 } from "../src/content/player-view";
-import { fill } from "../src/copy/player";
+import { fill } from "../src/copy/fill";
 import {
   detailOf,
   explanationOf,

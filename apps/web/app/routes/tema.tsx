@@ -1,5 +1,4 @@
 import type { PlayView } from "@learning-routes/core/actions/player";
-import { PRACTICE_TEXT } from "@learning-routes/core/copy/practice";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { useEffect, useState } from "react";
 import { data, redirect } from "react-router";
@@ -8,6 +7,7 @@ import { pageContext } from "../context";
 import { OwnHosts, ownHostsOf } from "../own-hosts";
 import { firstOpen } from "../player/first-open";
 import { Player } from "../player/player.client";
+import { playerWords } from "../player/player-words.server";
 import { inLocale } from "../storefront/words";
 import { lessonPage } from "../surface";
 import type { Route } from "./+types/tema";
@@ -40,11 +40,13 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     throw redirect(`/mis-rutas/${params.enrollmentId}?tema=${topic}`);
   }
   const { contentOrigin } = context.get(pageContext);
+  const locale = negotiateLocale(request.headers.get("accept-language"), "es");
   return {
     ownHosts: ownHostsOf(context.get(pageContext)),
     view,
     enrollmentId: params.enrollmentId,
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    locale,
+    words: playerWords(locale),
     runner: contentOrigin ? `${contentOrigin}/run/js` : null,
   };
 }
@@ -64,15 +66,21 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function Tema({ loaderData }: Route.ComponentProps) {
-  const { view, enrollmentId, locale, runner, ownHosts } = loaderData;
+  const { view, enrollmentId, locale, words, runner, ownHosts } = loaderData;
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) {
-    return <PlayerShell view={view} locale={locale} />;
+    return <PlayerShell view={view} locale={locale} opening={words.opening} />;
   }
   return (
     <OwnHosts value={ownHosts}>
-      <Player view={view} enrollmentId={enrollmentId} locale={locale} runner={runner} />
+      <Player
+        view={view}
+        enrollmentId={enrollmentId}
+        locale={locale}
+        words={words}
+        runner={runner}
+      />
     </OwnHosts>
   );
 }
@@ -85,9 +93,11 @@ export default function Tema({ loaderData }: Route.ComponentProps) {
 function PlayerShell({
   view,
   locale,
+  opening,
 }: {
   view: PlayView;
   locale: Route.ComponentProps["loaderData"]["locale"];
+  opening: string;
 }) {
   const say = (text: PlayView["title"]) => inLocale(text, locale, view.sourceLocale);
   // The same bar the player draws on its first frame, so nothing moves when it takes over. It
@@ -113,7 +123,7 @@ function PlayerShell({
         <main className="p-main">
           <div className="p-content">
             <h1 className="p-title">{say(view.title)}</h1>
-            <p className="p-sub">{PRACTICE_TEXT[locale].opening}</p>
+            <p className="p-sub">{opening}</p>
           </div>
         </main>
       </div>

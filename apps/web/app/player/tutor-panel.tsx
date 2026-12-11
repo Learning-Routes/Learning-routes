@@ -1,4 +1,3 @@
-import { TUTOR_PANEL_TEXT } from "@learning-routes/core/copy/tutor-panel";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Icon, usePlayer } from "./shared";
 import "./tutor-panel.css";
@@ -60,8 +59,7 @@ export default function TutorPanel({
   beat: number | null;
   onClose: () => void;
 }) {
-  const { locale } = usePlayer();
-  const words = TUTOR_PANEL_TEXT[locale];
+  const { tutor: words } = usePlayer();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [isBusy, setIsBusy] = useState(false);

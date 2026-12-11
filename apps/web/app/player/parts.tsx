@@ -1,6 +1,5 @@
 import type { AnswerResult, PlayView } from "@learning-routes/core/actions/player";
-import { fill } from "@learning-routes/core/copy/player";
-import { UI_COPY } from "@learning-routes/core/copy/ui";
+import { fill } from "@learning-routes/core/copy/fill";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "../ui/theme-toggle";
 import { Icon, usePlayer } from "./shared";
@@ -23,8 +22,7 @@ export function TopBar({
   xp: number;
   onTutor: () => void;
 }) {
-  const { words, locale } = usePlayer();
-  const ui = UI_COPY[locale];
+  const { words, ui } = usePlayer();
   return (
     <div className="p-topbar">
       <a className="p-icon-btn" href={exit} aria-label={words.close}>

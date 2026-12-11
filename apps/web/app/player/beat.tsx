@@ -1,4 +1,4 @@
-import { fill } from "@learning-routes/core/copy/player";
+import { fill } from "@learning-routes/core/copy/fill";
 import type { ReactNode } from "react";
 import { BlockView } from "../app-pages/lesson-blocks";
 import { Diagram } from "./diagrams";

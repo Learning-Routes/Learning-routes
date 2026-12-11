@@ -1,4 +1,4 @@
-import { fill } from "@learning-routes/core/copy/player";
+import { fill } from "@learning-routes/core/copy/fill";
 import { useEffect, useRef, useState } from "react";
 import { type BeatProps, list, obj, toneOf, usePlayer } from "./shared";
 

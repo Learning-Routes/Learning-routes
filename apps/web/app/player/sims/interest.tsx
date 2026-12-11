@@ -1,5 +1,5 @@
 import { futureValue } from "@learning-routes/core/blocks/sim-numbers";
-import { fill } from "@learning-routes/core/copy/player";
+import { fill } from "@learning-routes/core/copy/fill";
 import { useEffect, useState } from "react";
 import { usePlayer } from "../shared";
 import type { SimProps } from "./sim-props";
