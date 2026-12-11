@@ -8,6 +8,7 @@ test.use({ locale: "es-ES" });
 
 const FIRST_READING = /\/mis-rutas\/[^/]+\/tema\/1$/;
 const LIVE = /is-live/;
+const A_MAP = /\/mis-rutas\/[^/]+\/mapa$/;
 const camera = (page: import("@playwright/test").Page) =>
   page.locator(".jm-world").evaluate((world) => (world as HTMLElement).style.transform);
 
@@ -80,6 +81,6 @@ test("each route on the shelf opens its own map", async ({ page }) => {
   await SCREENS["my-routes"]?.(page);
   const card = page.locator(".my-route", { hasText: "Portugués para viajar" });
   await card.getByRole("link", { name: "Mapa: Portugués para viajar" }).click();
-  await expect(page).toHaveURL(/\/mis-rutas\/[^/]+\/mapa$/);
+  await expect(page).toHaveURL(A_MAP);
   await expect(page.locator(".jm-node--current")).toHaveCount(1);
 });
