@@ -2,6 +2,7 @@ import type { AnswerResult, PlayView } from "@learning-routes/core/actions/playe
 import type { LocaleCode } from "@learning-routes/core/locales";
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
 import { callAction } from "../api";
+import { LessonWordsContext } from "../app-pages/lesson-context";
 import { Beat } from "./beat";
 import { firstOpen } from "./first-open";
 import { Outline, Sheet, Summary, TopBar, Tutor } from "./parts";
@@ -164,63 +165,65 @@ export function Player({ view, enrollmentId, locale, words, runner }: PlayerProp
   const graded = view.beats.filter((b) => b.gradable).length;
   return (
     <PlayerContext.Provider value={ctx}>
-      <div className="player" style={brand}>
-        <TopBar
-          route={ctx.t(view.routeTitle)}
-          exit={exit}
-          at={done ? total : play.index}
-          total={total}
-          xp={view.xp.topic + play.xp.gained}
-          onTutor={() => setTutorOpen(true)}
-        />
-        <div className="p-body">
-          <Outline view={view} hrefOf={hrefOf} />
-          <main className="p-main">
-            <div className="p-content" key={done ? "end" : play.beat?.id}>
-              {done ? (
-                <Summary
-                  view={view}
-                  xp={play.xp.gained}
-                  routeXp={play.xp.route}
-                  firstTry={play.firstTry}
-                  graded={graded}
-                  missing={end.missing?.length ?? 0}
-                  nextHref={view.next ? hrefOf(view.next.number) : null}
-                  exit={exit}
-                  onReview={review}
-                />
-              ) : play.beat ? (
-                <Beat
-                  props={{
-                    beat: play.beat,
-                    result: play.result,
-                    setSubmission: play.setSubmission,
-                  }}
-                  index={play.index}
-                  total={total}
+      <LessonWordsContext.Provider value={words.lesson}>
+        <div className="player" style={brand}>
+          <TopBar
+            route={ctx.t(view.routeTitle)}
+            exit={exit}
+            at={done ? total : play.index}
+            total={total}
+            xp={view.xp.topic + play.xp.gained}
+            onTutor={() => setTutorOpen(true)}
+          />
+          <div className="p-body">
+            <Outline view={view} hrefOf={hrefOf} />
+            <main className="p-main">
+              <div className="p-content" key={done ? "end" : play.beat?.id}>
+                {done ? (
+                  <Summary
+                    view={view}
+                    xp={play.xp.gained}
+                    routeXp={play.xp.route}
+                    firstTry={play.firstTry}
+                    graded={graded}
+                    missing={end.missing?.length ?? 0}
+                    nextHref={view.next ? hrefOf(view.next.number) : null}
+                    exit={exit}
+                    onReview={review}
+                  />
+                ) : play.beat ? (
+                  <Beat
+                    props={{
+                      beat: play.beat,
+                      result: play.result,
+                      setSubmission: play.setSubmission,
+                    }}
+                    index={play.index}
+                    total={total}
+                  />
+                ) : null}
+              </div>
+              {done || !play.beat || play.result ? null : (
+                <Footer primary={primary} failed={failed} />
+              )}
+              {play.result && !done ? (
+                <Sheet
+                  result={play.result}
+                  onContinue={next}
+                  onRetry={play.result.correct === false ? () => play.setResult(null) : null}
                 />
               ) : null}
-            </div>
-            {done || !play.beat || play.result ? null : (
-              <Footer primary={primary} failed={failed} />
-            )}
-            {play.result && !done ? (
-              <Sheet
-                result={play.result}
-                onContinue={next}
-                onRetry={play.result.correct === false ? () => play.setResult(null) : null}
-              />
-            ) : null}
-          </main>
-          <Tutor
-            enrollmentId={enrollmentId}
-            topic={view.topicNumber}
-            beat={play.index}
-            isOpen={tutorOpen}
-            onClose={() => setTutorOpen(false)}
-          />
+            </main>
+            <Tutor
+              enrollmentId={enrollmentId}
+              topic={view.topicNumber}
+              beat={play.index}
+              isOpen={tutorOpen}
+              onClose={() => setTutorOpen(false)}
+            />
+          </div>
         </div>
-      </div>
+      </LessonWordsContext.Provider>
     </PlayerContext.Provider>
   );
 }

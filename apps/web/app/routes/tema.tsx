@@ -70,7 +70,7 @@ export default function Tema({ loaderData }: Route.ComponentProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) {
-    return <PlayerShell view={view} locale={locale} opening={words.opening} />;
+    return <PlayerShell view={view} locale={locale} opening={words.lesson.practice.opening} />;
   }
   return (
     <OwnHosts value={ownHosts}>

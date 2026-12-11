@@ -38,14 +38,17 @@ export function usePlayer(): PlayerCtx {
 export function makeCtx(
   locale: LocaleCode,
   source: string,
-  words: Pick<PlayerCtx, "kinds" | "tutor" | "ui"> & { player: PlayerText },
+  words: Pick<PlayerCtx, "tutor" | "ui"> & {
+    player: PlayerText;
+    lesson: { practice: { kinds: Record<string, string> } };
+  },
   runner: string | null,
 ): PlayerCtx {
   return {
     locale,
     source,
     words: words.player,
-    kinds: words.kinds,
+    kinds: words.lesson.practice.kinds,
     tutor: words.tutor,
     ui: words.ui,
     runner,
