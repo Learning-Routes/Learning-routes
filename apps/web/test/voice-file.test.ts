@@ -89,6 +89,7 @@ describe("a phrase's recording", () => {
     const hash = "ef".repeat(32);
     const bytes = "0123456789";
     const files = {
+      head: async () => null,
       get: async (key: string, options?: { range: Headers }) => {
         if (key === `video/${hash}.vtt`) {
           return { body: new Response("WEBVTT").body as ReadableStream, size: 6 };
