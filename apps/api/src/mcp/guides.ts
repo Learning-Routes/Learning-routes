@@ -56,6 +56,15 @@ Para reemplazar un borrador, pasa route_id y el draft_revision que leíste con g
 - Cuando el estudiante la termina, la creación puede avisar con parent.postMessage({ type: "lr:done" }, "*"). La lección dice "Lo terminaste". Cualquier otro mensaje se ignora. Agrégalo solo si el creador lo pide: es la única línea que se puede sumar a su archivo.
 - Imágenes, sonido y video: upload_asset, en base64 o desde una dirección https. Usa la dirección que devuelve en image_url, audio_url o video_url, o dentro de una creación.
 
+## Videos explicativos
+
+Un bloque {"type": "motion", "scene": "explainer", "data": {...}} es un video largo que la página dibuja y anima al ritmo de una voz grabada. Úsalo para explicar, no para decorar: capítulos de 1 a 3 minutos, cada uno con una pregunta al final.
+
+- data.chapters: de 1 a 8 capítulos, cada uno con title, goal, beats (2 a 14) y check (prompt, options de 2 a 4, answer contando desde 0, why).
+- Cada beat tiene una pieza en pantalla (piece) y lo que dice la voz (say), de hasta 45 palabras.
+- Piezas: title, phrase (words, sound, meaning), timeline (items), compare (a, b), dialogue (people, lines), mistake (wrong, context, right, why), pattern (rows de cells, short), list (items). Combina la mayoría en cada video.
+- Las palabras del idioma que se enseña van tal cual (words) y la voz las dice todas. [1], [2]… dentro de say marcan la palabra en la que la pieza muestra su siguiente parte.
+
 # How to write a route
 
 A route has modules, each module has lessons and each lesson has blocks. import_route takes the whole route in one document and writes all of it or nothing. It makes a draft nobody sees until someone publishes it with publish_route.
@@ -78,6 +87,15 @@ To replace a draft, pass route_id and the draft_revision you read with get_route
 - When the student finishes it, the creation can say so with parent.postMessage({ type: "lr:done" }, "*"). The lesson then shows "Lo terminaste". Any other message is ignored. Add it only if the creator asks: it is the one line their file may gain.
 - Images, sound and video: upload_asset, in base64 or from an https address. Use the address it returns in image_url, audio_url or video_url, or inside a creation.
 
+## Explainer videos
+
+A block {"type": "motion", "scene": "explainer", "data": {...}} is a long video the page draws and animates in time with a recorded voice. Use it to explain, not to decorate: chapters of 1 to 3 minutes, each ending in a question.
+
+- data.chapters: 1 to 8 chapters, each with title, goal, beats (2 to 14) and check (prompt, options 2 to 4, answer counting from 0, why).
+- Each beat has a piece on screen (piece) and what the voice says (say), up to 45 words.
+- Pieces: title, phrase (words, sound, meaning), timeline (items), compare (a, b), dialogue (people, lines), mistake (wrong, context, right, why), pattern (rows of cells, short), list (items). Combine most of them in each video.
+- Words in the language being taught are written as they are (words) and the voice says every one. [1], [2]… inside say mark the word where the piece shows its next part.
+
 # Example
 
 \`\`\`json
@@ -85,6 +103,13 @@ ${EXAMPLE}
 \`\`\`
 
 The full format is the JSON Schema at learning-routes://schemas/route-document.
+
+Un beat de un video explicativo / a beat of an explainer:
+
+\`\`\`json
+{ "piece": { "kind": "phrase", "words": "Good morning", "sound": "gud *MOR*-ning", "meaning": { "es": "Buenos días" } },
+  "say": { "es": "Por la mañana dices Good morning. [1]Se dice gud mórning. [2]Significa buenos días." } }
+\`\`\`
 `;
 
 /** The same guide, for a client that reads tools and not resources. */

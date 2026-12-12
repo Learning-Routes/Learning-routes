@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { Block } from "../blocks/schema";
+import { motionProblems } from "../content/explainer";
 import { positionAfter } from "../content/position";
 import { LocalizedText } from "../localized-text";
 import type { Ctx } from "./define";
@@ -33,9 +34,14 @@ function placed(
 }
 
 /** An interactive block points at a stored file, so only upload_creation makes one. */
-function onlyByUpload(type: string) {
-  if (type === "interactive") {
+/** What a draft refuses beyond the block schema: an upload-only kind, or an explainer that cannot play. */
+function writable(block: Block) {
+  if (block.type === "interactive") {
     throw new ActionError("invalid", "an interactive block comes only from upload_creation");
+  }
+  const problems = motionProblems(block);
+  if (problems.length > 0) {
+    throw new ActionError("invalid", `not a valid explainer: ${problems.join("; ")}`);
   }
 }
 
@@ -100,7 +106,7 @@ export const blockAdd = defineAction({
     if (!parsed.success) {
       throw new ActionError("invalid", "not a valid block");
     }
-    onlyByUpload(parsed.data.type);
+    writable(parsed.data);
     const draft = await draftOf(ctx, spaceId, input.routeId);
     if (!draft.lessons.some((lesson) => lesson.id === input.lessonId)) {
       throw new ActionError("not_found", "not found");
@@ -145,7 +151,7 @@ export const blockAddMany = defineAction({
       if (!parsed.success) {
         throw new ActionError("invalid", "not a valid block");
       }
-      onlyByUpload(parsed.data.type);
+      writable(parsed.data);
       const { id: _, type, ...data } = parsed.data;
       return { id, lessonId: input.lessonId, kind: type, data };
     });

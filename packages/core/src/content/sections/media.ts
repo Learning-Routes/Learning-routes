@@ -1,4 +1,5 @@
 import { asText, isBlank, presence, strip } from "../../v1-import/loose-json";
+import { EXPLAINER_SCENE, explainerProblems } from "../explainer";
 import { isKnownScene, validateScene } from "../motion-scenes";
 import { parseJson, splitJsonObject, stripClosingFence } from "../trailing-content";
 import type { Section } from "./types";
@@ -53,8 +54,9 @@ export function motion(sceneFromHeading: string, body: string): Section {
   const valid =
     isObject(payload) &&
     !isBlank(narration) &&
-    isKnownScene(scene) &&
-    validateScene(scene, payload.data).length === 0;
+    (scene === EXPLAINER_SCENE
+      ? explainerProblems(payload.data).length === 0
+      : isKnownScene(scene) && validateScene(scene, payload.data).length === 0);
 
   if (!valid) {
     return { type: "concept", title: null, body: presence(narration) ?? strip(body) };

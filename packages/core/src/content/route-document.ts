@@ -2,6 +2,7 @@ import * as z from "zod";
 import { blockSchemas } from "../blocks/schema";
 import { ROUTE_LEVELS, ROUTE_TOPICS } from "../copy/route-facts";
 import { Locale, LocalizedText } from "../localized-text";
+import { motionProblems } from "./explainer";
 
 // A whole route in one document (Platform STEP 5 §4), for import_route. It comes from a
 // stranger's model, so it is read as data: unknown fields go, every string is bounded, links
@@ -39,7 +40,12 @@ const DocLesson = z.strictObject({
     DocBlock.refine(
       (block) => block.type !== "interactive",
       "an interactive block comes only from upload_creation",
-    ),
+    ).superRefine((block, ctx) => {
+      // An explainer's own rules (Platform STEP 24), each problem at its path inside data.
+      for (const problem of motionProblems(block)) {
+        ctx.addIssue({ code: "custom", message: problem });
+      }
+    }),
   ),
 });
 const DocModule = z.strictObject({ title: LocalizedText, lessons: z.array(DocLesson) });
