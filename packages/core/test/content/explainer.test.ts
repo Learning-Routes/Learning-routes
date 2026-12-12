@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { explainerProblems, motionProblems, revealsOf } from "../../src/content/explainer";
+import { explainerProblems, motionProblems } from "../../src/content/explainer";
+import { revealsOf } from "../../src/content/explainer-pieces";
 import {
   type Alignment,
   chapterScript,

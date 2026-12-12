@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import pkg from "../package.json" with { type: "json" };
+import { version } from "../package.json";
 import { actionRoutes } from "./actions";
 import { applyRoutes } from "./apply";
 import { AUTH_PATH, createAuth } from "./auth/auth";
@@ -24,7 +24,7 @@ export interface AppDeps {
 export function createApp(deps: AppDeps) {
   const app = new Hono<{ Bindings: Env }>();
   app.use(requestLog);
-  app.get("/health", (c) => c.json({ ok: true, version: pkg.version }));
+  app.get("/health", (c) => c.json({ ok: true, version }));
   for (const path of ["/api/*", "/mcp/*"]) {
     app.use(path, appOriginOnly);
   }

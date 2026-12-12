@@ -8,6 +8,7 @@ import {
   SNAPSHOT_FORMAT,
   type Snapshot,
 } from "@learning-routes/core/content/snapshot";
+import { helloExplainer } from "@learning-routes/core/testing/explainer-hello";
 import pg from "pg";
 
 const LOCAL = "postgres://lr_migrator:local-only-migrator@localhost:54318/learning_routes";
@@ -171,8 +172,25 @@ function snapshotOf(routeId: string, route: Fixture["routes"][number]): Snapshot
     modules,
     lessons,
     prerequisites: [],
-    blocks: blocksFor(lessons),
+    blocks: [...blocksFor(lessons), ...explainerFor(route.slug, lessons[0])],
   };
+}
+
+// The route whose first topic opens with an explainer (Platform STEP 24): its browser tests read it.
+const EXPLAINED = "portugues-para-el-trabajo";
+
+function explainerFor(slug: string, lesson: { id: string } | undefined) {
+  return slug === EXPLAINED && lesson
+    ? [
+        {
+          id: uuidFrom(`${lesson.id}-explainer`),
+          lessonId: lesson.id,
+          position: "V1V",
+          kind: "motion" as const,
+          data: { type: "motion", scene: "explainer", data: helloExplainer },
+        },
+      ]
+    : [];
 }
 
 /** Something to read and one question in every topic: invented, for the lesson screen. */

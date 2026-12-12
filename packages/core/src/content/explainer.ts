@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { type Locale, LocalizedText } from "../localized-text";
-import { chapterScript, chapterTimes, markerCount, says, spokenText } from "./explainer-timing";
+import { revealsOf, wordsShown } from "./explainer-pieces";
+import { ESTIMATED_PACE, markerCount, says, spokenText } from "./explainer-timing";
 
 // A long explanatory video the page draws (Platform STEP 24): chapters of beats, each beat one
 // piece on screen and what the voice says over it, each chapter ending in a question. It is the
@@ -103,46 +104,6 @@ export type Explainer = z.infer<typeof Explainer>;
 export type ExplainerChapter = z.infer<typeof Chapter>;
 export type ExplainerBeat = z.infer<typeof Beat>;
 
-/** How many parts a piece can show one after another: the most markers its narration may carry. */
-export function revealsOf(piece: Piece): number {
-  switch (piece.kind) {
-    case "title":
-      return piece.line ? 1 : 0;
-    case "phrase":
-      return (piece.sound ? 1 : 0) + 1;
-    case "timeline":
-    case "list":
-      return piece.items.length;
-    case "compare":
-      return 2;
-    case "dialogue":
-      return piece.lines.length;
-    case "mistake":
-      return 3;
-    case "pattern":
-      return piece.rows.length + (piece.short ? 1 : 0);
-  }
-}
-
-/** The words a piece shows in the language being taught: the voice has to say each of them. */
-export function wordsShown(piece: Piece): string[] {
-  switch (piece.kind) {
-    case "phrase":
-      return [piece.words];
-    case "timeline":
-    case "list":
-      return piece.items.map((item) => item.words);
-    case "compare":
-      return [piece.a.words, piece.b.words];
-    case "dialogue":
-      return piece.lines.map((line) => line.words);
-    case "mistake":
-      return [piece.wrong, piece.right];
-    default:
-      return [];
-  }
-}
-
 const SPACES = /\s+/;
 const wordCount = (text: string) => text.split(SPACES).filter(Boolean).length;
 const localesOf = (text: LocalizedText) => Object.keys(text) as Locale[];
@@ -181,6 +142,14 @@ function beatProblems(beat: ExplainerBeat, locales: Locale[], at: string): strin
   return found;
 }
 
+const BREATHS = /[.?!:,;]/g;
+
+/** About how long a chapter takes, at the player's estimated pace with its breaths (explainer-timing). */
+function estimatedSeconds(says: string[]): number {
+  const text = says.map(spokenText).join(" ");
+  return text.length / ESTIMATED_PACE + (text.match(BREATHS)?.length ?? 0) * 0.25;
+}
+
 function chapterProblems(chapter: ExplainerChapter, at: string): string[] {
   const locales = localesOf(chapter.title);
   const found = chapter.beats.flatMap((beat, index) =>
@@ -190,8 +159,7 @@ function chapterProblems(chapter: ExplainerChapter, at: string): string[] {
     found.push(`${at}.check.answer: the number of one of its options, counting from 0`);
   }
   for (const locale of locales) {
-    const narration = chapter.beats.map((beat) => beat.say[locale] ?? "");
-    const { duration } = chapterTimes(chapterScript(narration));
+    const duration = estimatedSeconds(chapter.beats.map((beat) => beat.say[locale] ?? ""));
     if (duration > EXPLAINER_LIMITS.longestChapterSeconds) {
       found.push(
         `${at}: about ${Math.round(duration)} s in ${locale}; a chapter lasts at most 3 minutes, so split it`,
