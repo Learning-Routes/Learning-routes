@@ -1,6 +1,7 @@
 import type { BlockTypeName } from "@learning-routes/core/blocks/types";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import type { ReactNode } from "react";
+import { asExplainer, ExplainerBlock } from "../explainer/explainer";
 import { inLocale } from "../storefront/words";
 import { useLessonWords, type ViewContext } from "./lesson-context";
 import { Creation } from "./lesson-creation";
@@ -40,6 +41,33 @@ function Listening({ context, url }: { context: ViewContext; url: unknown }) {
           <p>{transcript}</p>
         </details>
       ) : null}
+    </section>
+  );
+}
+
+/** A scene: an explainer plays (Platform STEP 24); the scenes before it show their narration. */
+function Motion({ context }: { context: ViewContext }) {
+  const { block, md, text, locale, source } = context;
+  const { explainer: words } = useLessonWords();
+  const explainer = block.data.scene === "explainer" ? asExplainer(block.data.data) : null;
+  if (explainer) {
+    return (
+      <ExplainerBlock
+        explainer={explainer}
+        id={block.id}
+        locale={locale}
+        source={source}
+        words={words}
+        text={text}
+      />
+    );
+  }
+  return (
+    <section className="lesson-aside settle-2">
+      <div className="lesson-prose">
+        <Markdown nodes={md("body")} />
+      </div>
+      <p>{text(block.data.narration)}</p>
     </section>
   );
 }
@@ -169,14 +197,7 @@ export const BLOCK_VIEWS = {
   ),
   cards: Cards,
   visual: (context) => <Figure context={context} />,
-  motion: ({ block, md, text }) => (
-    <section className="lesson-aside settle-2">
-      <div className="lesson-prose">
-        <Markdown nodes={md("body")} />
-      </div>
-      <p>{text(block.data.narration)}</p>
-    </section>
-  ),
+  motion: (context) => <Motion context={context} />,
   audio: (context) => <Listening context={context} url={context.block.data.audio_url} />,
   audio_explainer: (context) => <Listening context={context} url={context.block.data.audio_url} />,
   video: (context) => <Video context={context} />,

@@ -1,0 +1,34 @@
+/* An explainer before its player runs (Platform STEP 24 §4): the poster in the stage's shape. The
+   transcript wears the lesson's aside; the player's styles come with its chunk. */
+.xp-poster {
+  display: grid;
+  align-content: center;
+  aspect-ratio: 16 / 9;
+  padding: 0 8%;
+  border-radius: var(--radius-card);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  container-type: inline-size;
+}
+.xp-poster p {
+  margin: 0;
+  font-size: max(0.875rem, 2.6cqw);
+}
+.xp-poster .xp-poster-title {
+  margin: 1cqw 0;
+  font-size: max(1.5rem, 6.4cqw);
+  line-height: 1.05;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.xp-transcript summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.xp-transcript h4 {
+  margin-top: var(--space-5);
+}
+.xp-transcript p {
+  margin-bottom: var(--space-2);
+}

@@ -1,5 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import pkg from "../../package.json" with { type: "json" };
+import { version } from "../../package.json";
 import type { Database } from "../db/with-db";
 import { type Caller, callTool } from "./call-tool";
 import { registerGuides } from "./guides";
@@ -25,7 +25,7 @@ const INSTRUCTIONS =
 
 export function createServer(env: Env, db: Database, caller: Caller): McpServer {
   const server = new McpServer(
-    { name: "learning-routes", version: pkg.version },
+    { name: "learning-routes", version },
     {
       instructions: INSTRUCTIONS,
       cacheHints: {

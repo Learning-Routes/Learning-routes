@@ -64,6 +64,7 @@ export default [
       `!${CLIENT}/assets/lesson-*.css`,
       `!${CLIENT}/assets/asistente-*.css`,
       `!${CLIENT}/assets/tema-*.css`,
+      `!${CLIENT}/assets/explainer-player-*.css`,
       `!${CLIENT}/assets/mis-rutas-*.css`,
       `!${CLIENT}/assets/perfil-*.css`,
       `!${CLIENT}/assets/mapa-*.css`,
@@ -227,6 +228,16 @@ export default [
       .filter((file) => file.startsWith("tutor-panel-"))
       .map((file) => `${CLIENT}/assets/${file}`),
     limit: "4 KB",
+    gzip: true,
+  },
+  {
+    // An explainer's player, its eight pieces and its styles (Platform STEP 24): fetched only by a
+    // topic that has one, after the poster and the transcript are on screen.
+    name: "explainer player",
+    path: readdirSync(`${CLIENT}/assets`)
+      .filter((file) => file.startsWith("explainer-player-"))
+      .map((file) => `${CLIENT}/assets/${file}`),
+    limit: "12 KB",
     gzip: true,
   },
   // Each simulator is its own chunk, fetched when a topic reaches it (Platform STEP 12).

@@ -1,5 +1,6 @@
 import type { LessonBlock } from "@learning-routes/core/content/lesson-view";
 import type { MdNode } from "@learning-routes/core/content/markdown";
+import type { ExplainerText } from "@learning-routes/core/copy/explainer";
 import type { LessonText } from "@learning-routes/core/copy/lesson";
 import type { PracticeText } from "@learning-routes/core/copy/practice";
 import type { LocaleCode } from "@learning-routes/core/locales";
@@ -25,6 +26,7 @@ export interface ViewContext {
 export interface LessonWords {
   lesson: LessonText;
   practice: PracticeText;
+  explainer: ExplainerText;
 }
 
 export const LessonWordsContext = createContext<LessonWords | null>(null);

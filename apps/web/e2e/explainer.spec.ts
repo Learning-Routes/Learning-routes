@@ -1,0 +1,129 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import { openReading } from "./reading";
+import { creatorHost } from "./screens";
+import { newAddress, signInContext } from "./session";
+
+// An explainer in a topic (Platform STEP 24): the page draws the video in time with its voice,
+// stops at the end of each chapter for its question, and without JavaScript is still a transcript
+// with every question. The seeded route's first topic carries "Hello y goodbye".
+
+test.use({ locale: "es-ES" });
+
+const QUESTION = /Llegas a una fiesta/;
+const AT_THE_START = /^0:00 /;
+const SECOND_CHAPTER = /Presentarte/;
+const THIRD_CHAPTER = /Despedirte/;
+const BACK = /Retroceder/;
+const CAPTIONS = /Subtítulos/;
+
+async function onTheExplainer(page: Page) {
+  await signInContext(page.context(), newAddress("xp"));
+  await page.goto(`${creatorHost("mariana-ortega")}/portugues-para-el-trabajo`);
+  await page.getByRole("link", { name: "Empezar gratis" }).click();
+  await openReading(page);
+  await page.locator(".xp-player").waitFor();
+}
+
+const range = (page: Page) => page.getByRole("slider", { name: "Posición en el capítulo" });
+
+async function toTheQuestion(page: Page) {
+  const slider = range(page);
+  await slider.fill(String(Number(await slider.getAttribute("max")) - 5));
+  await page.getByRole("button", { name: "Reproducir" }).click();
+  await expect(page.getByRole("heading", { name: QUESTION })).toBeFocused();
+}
+
+test("plays in time with its words, with captions and the chapters beside it", async ({ page }) => {
+  await onTheExplainer(page);
+  await expect(page.getByText("Saludar en inglés").first()).toBeVisible();
+  await page.getByRole("button", { name: "Reproducir" }).click();
+  await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible();
+  await expect(page.locator(".xp-caption")).toContainText("En este capítulo");
+  await expect(page.locator(".xp-time")).not.toHaveText(AT_THE_START, { timeout: 4000 });
+  await expect(page.getByRole("navigation", { name: "Capítulos" }).getByRole("button")).toHaveCount(
+    4,
+  );
+});
+
+test("stops for the chapter's question: a wrong answer explains, a right one opens the next chapter", async ({
+  page,
+}) => {
+  await onTheExplainer(page);
+  await toTheQuestion(page);
+  await page.getByRole("button", { name: "Good night!" }).click();
+  await expect(page.getByText("Todavía no.")).toBeVisible();
+  await page.getByRole("button", { name: "Intentar de nuevo" }).click();
+  await page.getByRole("button", { name: "Good evening!" }).click();
+  await expect(page.getByText("Correcto.")).toBeVisible();
+  await page.getByRole("button", { name: "Siguiente capítulo" }).click();
+  await expect(page.getByRole("button", { name: SECOND_CHAPTER })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible();
+});
+
+test("answers the keyboard: chapters with brackets, captions with C", async ({ page }) => {
+  await onTheExplainer(page);
+  await page.getByRole("button", { name: "Reproducir" }).focus();
+  await page.keyboard.press("]");
+  await expect(page.getByRole("button", { name: SECOND_CHAPTER })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await page.getByRole("button", { name: BACK }).focus();
+  await page.keyboard.press("c");
+  await expect(page.getByRole("button", { name: CAPTIONS })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});
+
+test("keeps the place where the learner left it", async ({ page }) => {
+  await onTheExplainer(page);
+  await page.getByRole("button", { name: THIRD_CHAPTER }).click();
+  await page.reload();
+  await page.locator(".xp-player").waitFor();
+  await expect(page.getByRole("button", { name: THIRD_CHAPTER })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+});
+
+test("moves nothing under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await onTheExplainer(page);
+  await page.getByRole("button", { name: "Reproducir" }).click();
+  const moving = await page
+    .locator(".xp-scene")
+    .evaluate((scene) => getComputedStyle(scene).animationName);
+  expect(moving).toBe("none");
+});
+
+test("without its scripts, the topic still holds every word and question", async ({ page }) => {
+  await onTheExplainer(page);
+  await page.context().route("**/*.js", (route) => route.abort());
+  await page.reload();
+  await expect(page.locator(".xp-poster")).toContainText("4 capítulos");
+  await page.getByText("Transcripción").click();
+  await expect(page.getByText("Llegas a una fiesta a las nueve de la noche.")).toBeVisible();
+  await expect(page.getByText("Capítulo 4. Todo junto")).toBeVisible();
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`has no serious violation while playing and while asking, ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await onTheExplainer(page);
+    const serious = async () =>
+      (await new AxeBuilder({ page }).include(".xp").analyze()).violations.filter((violation) =>
+        ["serious", "critical"].includes(violation.impact ?? ""),
+      );
+    expect(await serious()).toEqual([]);
+    await toTheQuestion(page);
+    await page.getByRole("button", { name: "Good night!" }).click();
+    expect(await serious()).toEqual([]);
+  });
+}

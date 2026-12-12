@@ -1,0 +1,314 @@
+/* The player's controls (Platform STEP 24 §4): captions on the stage, the bar, the chapters and
+   the question that closes a chapter. Touch targets are 44 px; focus is always visible. */
+.xp-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 2.6cqw;
+  z-index: 2;
+  width: max-content;
+  max-width: 86%;
+  margin: 0;
+  padding: 0.7cqw 1.8cqw;
+  border-radius: 1.2cqw;
+  transform: translateX(-50%);
+  background: rgb(22 12 30 / 0.82);
+  color: #fff;
+  font-size: max(0.875rem, 2.5cqw);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.xp-caption .now {
+  color: #f8c66b;
+}
+
+.xp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.xp-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-faint);
+  color: var(--color-txt);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease;
+}
+.xp-btn:active,
+.xp-pill:active,
+.xp-option:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.xp-btn-main {
+  min-width: 52px;
+  height: 52px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: none;
+}
+.xp-btn.is-pressed {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.xp-glyph {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.xp-glyph-back,
+.xp-glyph-forward {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.xp-range {
+  flex: 1 1 180px;
+  min-height: 44px;
+  accent-color: var(--color-highlight);
+  cursor: pointer;
+}
+.xp-time {
+  min-width: 7.5ch;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-sub);
+}
+.xp-speed select {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-faint);
+  color: var(--color-txt);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.xp-player :focus-visible {
+  outline: 3px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+
+.xp-chapters ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xp-chapters button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-field, 12px);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-faint);
+  color: var(--color-txt);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow 150ms ease;
+}
+.xp-chapters button[aria-current] {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.xp-chapter-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.xp-chapters .is-done .xp-chapter-n {
+  background: var(--color-positive);
+  color: #fff;
+}
+.xp-chapter-title {
+  font-weight: 500;
+  line-height: 1.25;
+}
+.xp-chapter-time {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+.xp-keys {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.xp-check {
+  position: relative;
+  z-index: 3;
+  grid-area: 1 / 1;
+  min-height: 100%;
+  display: grid;
+  align-content: safe center;
+  gap: var(--space-3);
+  overflow: auto;
+  padding: var(--space-5) clamp(var(--space-4), 7%, var(--space-12));
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-bg));
+  animation: xp-enter 300ms var(--xp-ease) both;
+}
+.xp-check-kind {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.xp-check h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  line-height: 1.15;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.xp-check h3:focus {
+  outline: none;
+}
+.xp-options {
+  display: grid;
+  gap: var(--space-2);
+}
+.xp-option {
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-field, 12px);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-faint);
+  color: var(--color-txt);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease;
+}
+.xp-option:disabled {
+  cursor: default;
+}
+.xp-option.is-right {
+  box-shadow: inset 0 0 0 2px var(--color-positive);
+  background: var(--color-positive-bg);
+}
+.xp-option.is-wrong {
+  box-shadow: inset 0 0 0 2px var(--color-negative);
+  background: var(--color-negative-bg);
+}
+.xp-verdict p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-sub);
+}
+.xp-verdict.is-right b {
+  color: var(--color-positive);
+}
+.xp-verdict.is-wrong b {
+  color: var(--color-negative);
+}
+.xp-verdict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.xp-pill {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--color-faint);
+  color: var(--color-txt);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+.xp-pill-main {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: none;
+}
+
+/* A phone: a taller stage, so every piece has room, and the question below it, not on it. */
+@media (max-width: 600px) {
+  .xp-stage {
+    aspect-ratio: 4 / 5;
+  }
+  .xp-piece {
+    padding-inline: 6cqw;
+    gap: 3cqw;
+  }
+  .xp-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xp-side {
+    min-height: 0;
+  }
+  .xp-rows {
+    grid-auto-flow: row;
+  }
+  .xp-row {
+    grid-template-columns: 26cqw 18cqw minmax(0, 1fr);
+  }
+  .xp-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6cqw;
+  }
+  .xp-check {
+    grid-area: auto;
+    margin-top: var(--space-3);
+  }
+  .xp-keys {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-scene,
+  .xp-check {
+    animation: none;
+  }
+  .xp-piece .is-off,
+  .xp-piece .is-on,
+  .xp-sun,
+  .xp-said .w,
+  .xp-wrong s::after {
+    transition: none;
+  }
+  .xp-piece .is-off,
+  .xp-piece .is-off > * {
+    transform: none;
+  }
+  .xp-piece .is-on > * {
+    transition: none;
+  }
+}
