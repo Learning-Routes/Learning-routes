@@ -1,4 +1,4 @@
-import { PROFILE_TEXT, type ProfileText } from "@learning-routes/core/copy/profile";
+import type { ProfileText } from "@learning-routes/core/copy/profile";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import type { ConnectionRecord, OwnSpace } from "@learning-routes/core/repos/connection-ports";
 import { Form, redirect, useNavigation } from "react-router";
@@ -9,6 +9,8 @@ import "../app-pages/profile.css";
 import { useFrameWords } from "../app-pages/frame-words";
 import { practiceOf, RouteProgress, Teaching, topicsOf } from "../app-pages/profile-parts";
 import { pageContext } from "../context";
+import { usePageWords } from "../page-words";
+import { pageWords } from "../page-words.server";
 import { ownList } from "../shell.server";
 import { filled, inLocale } from "../storefront/words";
 import { Button, ButtonLink } from "../ui/button";
@@ -36,6 +38,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   // Written here, once: a date written again in the browser could land on another day.
   const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
   return {
+    pageWords: pageWords(locale, "profile", "catalog", "routeMap", "connect"),
     enrollments: list.enrollments,
     name: list.name,
     spaces: (spaces.body?.output ?? []).map((space) => ({
@@ -72,7 +75,7 @@ export async function action({ request, context }: Route.ActionArgs) {
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData ? PROFILE_TEXT[loaderData.locale].title : "";
+  const title = loaderData ? loaderData?.pageWords?.profile.title : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
 }
 
@@ -109,10 +112,10 @@ function NameForm({
 const RING = 2 * Math.PI * 46;
 
 export default function Perfil({ loaderData, actionData }: Route.ComponentProps) {
+  const words = usePageWords("profile");
   const frame = useFrameWords();
   const { enrollments, name, spaces, clients, assistantAddress, platformOrigin, locale } =
     loaderData;
-  const words = PROFILE_TEXT[locale];
   const isSending = useNavigation().state !== "idle";
   const done = enrollments.reduce((sum, enrollment) => sum + enrollment.completedLessons, 0);
   const total = enrollments.reduce((sum, enrollment) => sum + topicsOf(enrollment), 0);
@@ -199,13 +202,7 @@ export default function Perfil({ loaderData, actionData }: Route.ComponentProps)
         </section>
         <div className="pf-side">
           {spaces.length ? (
-            <Teaching
-              spaces={spaces}
-              clients={clients}
-              address={assistantAddress}
-              words={words}
-              locale={locale}
-            />
+            <Teaching spaces={spaces} clients={clients} address={assistantAddress} words={words} />
           ) : (
             <section className="pf-card pf-invite">
               <p className="app-copy">{words.wantToTeach}</p>

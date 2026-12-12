@@ -1,9 +1,8 @@
-import { COMMUNITY_TEXT } from "@learning-routes/core/copy/community";
-import { HUB_TEXT } from "@learning-routes/core/copy/hub";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { CommunityNotification } from "@learning-routes/core/repos/community-ports";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { useFrameWords } from "../app-pages/frame-words";
+import { usePageWords } from "../page-words";
 import { filled, inLocale } from "../storefront/words";
 import { ago } from "./post";
 
@@ -21,8 +20,10 @@ export function NoticeList({
   locale: LocaleCode;
   now: number;
 }) {
+  const communityWords = usePageWords("community");
+  const hubWords = usePageWords("hub");
   const frame = useFrameWords();
-  const words = { ...frame.shell, ...HUB_TEXT[locale] };
+  const words = { ...frame.shell, ...hubWords };
   const said = { reply: words.noticeReply, answer: words.noticeAnswer, pinned: words.noticePinned };
   if (notices.length === 0) {
     return <p className="hub-quiet">{words.noNotices}</p>;
@@ -40,7 +41,7 @@ export function NoticeList({
           <>
             <b>{said[notice.kind]}</b>
             <span>
-              {`${route ? `${route}, ` : ""}${ago(notice.createdAt, now, locale, COMMUNITY_TEXT[locale].now)}`}
+              {`${route ? `${route}, ` : ""}${ago(notice.createdAt, now, locale, communityWords.now)}`}
             </span>
           </>
         );

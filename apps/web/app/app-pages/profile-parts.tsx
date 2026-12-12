@@ -1,9 +1,7 @@
-import { CATALOG_TEXT } from "@learning-routes/core/copy/catalog";
-import { CONNECT_TEXT } from "@learning-routes/core/copy/connect";
 import type { ProfileText } from "@learning-routes/core/copy/profile";
-import { ROUTE_MAP_TEXT } from "@learning-routes/core/copy/route-map";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { OwnEnrollment } from "@learning-routes/core/repos/own-enrollment";
+import { usePageWords } from "../page-words";
 import { filled, inLocale } from "../storefront/words";
 import { ButtonLink } from "../ui/button";
 import { TextLink } from "../ui/parts";
@@ -32,6 +30,8 @@ export function RouteProgress({
   words: ProfileText;
   locale: LocaleCode;
 }) {
+  const catalogWords = usePageWords("catalog");
+  const routeMapWords = usePageWords("routeMap");
   const total = topicsOf(enrollment);
   const { place, sourceLocale } = enrollment;
   const here = place.number - 1;
@@ -43,7 +43,7 @@ export function RouteProgress({
       <div className="pf-route-head">
         <h3 className="pf-route-title">{inLocale(enrollment.title, locale, sourceLocale)}</h3>
         <p className="pf-meta">
-          {filled(CATALOG_TEXT[locale].withCreator, {
+          {filled(catalogWords.withCreator, {
             creator: inLocale(enrollment.creator, locale),
           })}
         </p>
@@ -61,7 +61,7 @@ export function RouteProgress({
         <b>{count}</b>
         {place.finished || next === "" ? words.finished : filled(words.nextTopic, { topic: next })}{" "}
         <TextLink href={`/mis-rutas/${enrollment.enrollmentId}/mapa`}>
-          {ROUTE_MAP_TEXT[locale].seeMap}
+          {routeMapWords.seeMap}
         </TextLink>
       </p>
       {place.finished || place.title === null ? null : (
@@ -89,15 +89,14 @@ export function Teaching({
   clients,
   address,
   words,
-  locale,
 }: {
   spaces: ProfileSpace[];
   clients: ProfileClient[];
   address: string;
   words: ProfileText;
-  locale: LocaleCode;
 }) {
-  const connect = CONNECT_TEXT[locale];
+  const connectWords = usePageWords("connect");
+  const connect = connectWords;
   return (
     <section className="pf-card pf-teach" aria-labelledby="pf-teach">
       <h2 id="pf-teach" className="pf-title">

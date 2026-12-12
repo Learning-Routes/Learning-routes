@@ -1,17 +1,17 @@
-import { CATALOG_TEXT } from "@learning-routes/core/copy/catalog";
-import { ROUTE_MAP_TEXT } from "@learning-routes/core/copy/route-map";
-import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { useEffect, useState } from "react";
 import { redirect } from "react-router";
 import { AppHeader } from "../app-pages/app-header";
-import { mapHref, practiceHref } from "../app-pages/enrollment-links";
+import { mapHref, practiceHref, shareDone, topicTotal } from "../app-pages/enrollment-links";
 import "../app-pages/app-pages.css";
 import "../app-pages/my-routes.css";
 import { isFromTheApp, runApiAction } from "../app-api.server";
 import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
 import { RouteUpdates } from "../app-pages/route-updates";
 import { pageContext } from "../context";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { ownList } from "../shell.server";
 import { filled, inLocale } from "../storefront/words";
 import { ButtonLink } from "../ui/button";
@@ -34,7 +34,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   return {
     ...list,
     newEnrollment: new URL(request.url).searchParams.get("nueva"),
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "routeMap", "catalog", "routeUpdates"),
     platformOrigin: context.get(pageContext).platformOrigin,
   };
 }
@@ -109,19 +109,6 @@ function EnrollmentLine({
   );
 }
 
-function topicTotal(enrollment: OwnEnrollment) {
-  return enrollment.lessonsPerModule.reduce((sum, count) => sum + count, 0);
-}
-
-/** The share of the route already done, from 0 to 1. */
-function shareDone(enrollment: OwnEnrollment) {
-  const total = topicTotal(enrollment);
-  if (enrollment.place.finished || total === 0) {
-    return enrollment.place.finished ? 1 : 0;
-  }
-  return (enrollment.place.number - 1) / total;
-}
-
 function CarryOn({
   enrollment,
   locale,
@@ -131,6 +118,7 @@ function CarryOn({
   locale: LocaleCode;
   isNew: boolean;
 }) {
+  const routeMapWords = usePageWords("routeMap");
   const frame = useFrameWords();
   const words = frame.myRoutes;
   const source = enrollment.sourceLocale;
@@ -163,7 +151,7 @@ function CarryOn({
           />
           <ButtonLink href={practiceHref(enrollment)}>{frame.appPages.continue}</ButtonLink>
           <ButtonLink href={mapHref(enrollment)} emphasis="secondary">
-            {ROUTE_MAP_TEXT[locale].map}
+            {routeMapWords.map}
           </ButtonLink>
         </div>
         <EnrollmentLine enrollment={enrollment} box={NEXT_BOX} isNew={isNew} />
@@ -181,11 +169,13 @@ function MyRoute({
   locale: LocaleCode;
   isNew: boolean;
 }) {
+  const catalogWords = usePageWords("catalog");
+  const routeMapWords = usePageWords("routeMap");
   const frame = useFrameWords();
   const words = { ...frame.appPages, ...frame.myRoutes };
   const title = inLocale(enrollment.title, locale, enrollment.sourceLocale);
   const { finished, number, title: topic } = enrollment.place;
-  const creator = filled(CATALOG_TEXT[locale].withCreator, {
+  const creator = filled(catalogWords.withCreator, {
     creator: inLocale(enrollment.creator, locale),
   });
   return (
@@ -217,9 +207,9 @@ function MyRoute({
           href={mapHref(enrollment)}
           emphasis="secondary"
           size="small"
-          aria-label={`${ROUTE_MAP_TEXT[locale].map}: ${title}`}
+          aria-label={`${routeMapWords.map}: ${title}`}
         >
-          {ROUTE_MAP_TEXT[locale].map}
+          {routeMapWords.map}
         </ButtonLink>
       </div>
       <EnrollmentLine enrollment={enrollment} box={ITEM_BOX} isNew={isNew} />

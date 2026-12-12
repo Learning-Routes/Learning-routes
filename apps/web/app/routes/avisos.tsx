@@ -1,10 +1,11 @@
-import { HUB_TEXT } from "@learning-routes/core/copy/hub";
-import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { BRAND } from "@learning-routes/core/locales";
 import { Form, redirect } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
 import { NoticeList } from "../community/notice-list";
+import { usePageWords } from "../page-words";
+import { localeAndWords } from "../page-words.server";
 import { ownList, ownNotices } from "../shell.server";
 import type { Route } from "./+types/avisos";
 
@@ -23,7 +24,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     teaches: list.teaches,
     notices,
     now: Date.now(),
-    locale: negotiateLocale(request.headers.get("accept-language"), "es"),
+    ...localeAndWords(request, "hub", "community"),
   };
 }
 
@@ -44,9 +45,10 @@ export function meta({ loaderData, matches }: Route.MetaArgs) {
 }
 
 export default function Avisos({ loaderData }: Route.ComponentProps) {
+  const hubWords = usePageWords("hub");
   const frame = useFrameWords();
   const { enrollments, teaches, notices, now, locale } = loaderData;
-  const words = { ...frame.shell, ...HUB_TEXT[locale] };
+  const words = { ...frame.shell, ...hubWords };
   return (
     <div className="desk">
       <AppHeader locale={locale} place="notices" teaches={teaches} />

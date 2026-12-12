@@ -43,6 +43,28 @@ module.exports = {
       },
     },
     {
+      name: "browser-parts-take-their-words-from-the-page",
+      comment:
+        "A word table holds every language. Components get their words from the page's loader (page-words, frame-words, lesson-words, player-words, sign-in-words), so the browser downloads one language. Route files are left to the size budgets, since their loaders may read the tables on the server. fill, the player's text type and the list of assistants hold no table to ship; types are free.",
+      severity: "error",
+      from: {
+        path: "^apps/web/app/",
+        pathNot: [
+          "^apps/web/app/routes/",
+          "^apps/web/app/(storefront|landing|enhance)/",
+          "\\.server\\.tsx?$",
+          "^apps/web/app/entry\\.server\\.tsx$",
+          // The error page, in Spanish alone: it takes UI_ES, which leaves the rest of ui.ts behind.
+          "^apps/web/app/root\\.tsx$",
+        ],
+      },
+      to: {
+        path: "^packages/core/src/copy/",
+        pathNot: "^packages/core/src/copy/(fill|player-text|connect-client-list)\\.ts$",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
+    {
       name: "browser-subpaths-pull-no-zod",
       severity: "error",
       from: { path: CORE_FOR_BROWSERS },

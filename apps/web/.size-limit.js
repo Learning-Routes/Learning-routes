@@ -201,6 +201,26 @@ export default [
     gzip: true,
   },
   {
+    // Mis rutas, profile and community take their words from their loaders in one language
+    // since 11 Dec 2026: 128.6, 128.7 and 126.4 KB, from 132.2, 135.6 and 129.8.
+    name: "app entry + Mis rutas",
+    path: pageScripts(["root", "routes/mis-rutas"]),
+    limit: "131 KB",
+    gzip: true,
+  },
+  {
+    name: "app entry + profile",
+    path: pageScripts(["root", "routes/perfil"]),
+    limit: "131 KB",
+    gzip: true,
+  },
+  {
+    name: "app entry + community",
+    path: pageScripts(["root", "routes/comunidad"]),
+    limit: "129 KB",
+    gzip: true,
+  },
+  {
     // The tutor's panel, its words and its styles: fetched after the lesson is on screen.
     name: "tutor panel",
     path: readdirSync(`${CLIENT}/assets`)

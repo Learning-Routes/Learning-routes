@@ -22,7 +22,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw redirect("/sign-in");
   }
   return {
-    ...localeAndWords(request, "connect"),
+    ...localeAndWords(request, "connect", "connectClients"),
     address: `${context.get(pageContext).appOrigin}/mcp`,
     teaches: who.body?.ok === true && who.body.output?.teaches === true,
   };
@@ -50,7 +50,7 @@ export default function Conecta({ loaderData }: Route.ComponentProps) {
         {teaches ? (
           <>
             <p className="app-copy">{words.connectIntro}</p>
-            <ConnectTabs locale={locale} address={address} />
+            <ConnectTabs address={address} />
             <TextLink href="/creador/conexiones">{words.seeConnections}</TextLink>
           </>
         ) : (
