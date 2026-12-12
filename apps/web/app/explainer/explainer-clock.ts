@@ -1,5 +1,6 @@
 import type { ExplainerChapter } from "@learning-routes/core/content/explainer";
 import { chapterScript, chapterTimes } from "@learning-routes/core/content/explainer-timing";
+import { narrationOf } from "@learning-routes/core/content/explainer-voice";
 
 // The one clock an explainer's picture follows (Platform STEP 24 §4): the chapter's recording when
 // there is one, otherwise a timer at the estimated pace, so a draft plays before it has a voice.
@@ -11,19 +12,13 @@ export interface ChapterPlan {
   audio: string | null;
 }
 
-const said = (chapter: ExplainerChapter, locale: string, source: string) =>
-  chapter.beats.map((beat) => {
-    const say = beat.say as Record<string, string | undefined>;
-    return say[locale] ?? say[source] ?? Object.values(say)[0] ?? "";
-  });
-
 /** A chapter timed by its estimate: what the player shows before any recording is found. */
 export function estimatedPlan(
   chapter: ExplainerChapter,
   locale: string,
   source: string,
 ): ChapterPlan {
-  const says = said(chapter, locale, source);
+  const { says } = narrationOf(chapter, locale, source);
   return { says, times: chapterTimes(chapterScript(says)), audio: null };
 }
 

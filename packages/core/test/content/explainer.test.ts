@@ -9,6 +9,7 @@ import {
   findSaid,
   spokenText,
 } from "../../src/content/explainer-timing";
+import { explainerNarrations, narrationOf } from "../../src/content/explainer-voice";
 import { parseLesson } from "../../src/content/parser";
 import { problemsIn } from "../../src/content/route-document";
 import { helloExplainer } from "../explainer-hello";
@@ -184,5 +185,28 @@ describe("where explainers come in", () => {
       `## Motion: explainer\n\n${JSON.stringify({ narration: "Saludos en inglés.", data })}\n`;
     expect(parseLesson(lesson(helloExplainer), { locale: "es" })[0]?.type).toBe("motion");
     expect(parseLesson(lesson({ chapters: [] }), { locale: "es" })[0]?.type).toBe("concept");
+  });
+});
+
+describe("what a chapter's recording says (STEP 24 §3)", () => {
+  it("tells a chapter in the reader's language when every beat has it, else in the route's", () => {
+    const chapter = helloExplainer.chapters[0] as (typeof helloExplainer.chapters)[number];
+    expect(narrationOf(chapter, "en", "es").lang).toBe("es");
+    const told = narrationOf(chapter, "es", "es");
+    expect(told.text.startsWith("En este capítulo vas a aprender")).toBe(true);
+    expect(told.text).not.toContain("[1]");
+    expect(told.text).toBe(chapterScript(told.says).text);
+  });
+
+  it("lists every chapter of a route's explainers once, and nothing for other blocks", () => {
+    const blocks = [
+      { kind: "motion", data: { scene: "explainer", data: helloExplainer } },
+      { kind: "motion", data: { scene: "explainer", data: helloExplainer } },
+      { kind: "motion", data: { scene: "agreement", data: {} } },
+      { kind: "concept", data: {} },
+    ];
+    const narrations = explainerNarrations(blocks);
+    expect(narrations).toHaveLength(4);
+    expect(narrations.every((narration) => narration.lang === "es")).toBe(true);
   });
 });

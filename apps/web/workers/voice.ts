@@ -10,11 +10,18 @@ import { VOICE_FILE } from "@learning-routes/core/voice";
 // browser logs a missing file for every route that has no picture yet.
 // A lesson's video and its captions are addressed by the hash of the video's bytes. A video
 // answers a part of itself when asked for one: Safari plays nothing it cannot ask for in parts.
+// An explainer chapter's recording has its alignment beside it, the same hash with .json: when each
+// character is said (Platform STEP 24 §3). /voz/grabadas?h=… says which of up to 16 chapters are
+// recorded, so a player asks once and the browser logs no missing file for a chapter not yet voiced.
 
 const YEAR = "public, max-age=31536000, immutable";
 const HOUR = "public, max-age=3600, stale-while-revalidate=86400";
 const MISSING = "public, max-age=300";
 const PICTURE_FILE = /^\/imagen\/([a-f0-9]{64})\.webp$/;
+const ALIGNMENT_FILE = /^\/voz\/([a-f0-9]{64})\.json$/;
+const RECORDED = "/voz/grabadas";
+const HASH = /^[a-f0-9]{64}$/;
+const MOST_ASKED = 16;
 const VIDEO_FILE = /^\/video\/([a-f0-9]{64})\.(mp4|vtt)$/;
 const COVER_FILE =
   /^\/portada\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.webp$/;
@@ -33,6 +40,7 @@ interface Part {
 }
 
 interface Bucket {
+  head(key: string): Promise<object | null>;
   get(
     key: string,
     options?: { range: Headers },
@@ -52,6 +60,10 @@ function keptAt(pathname: string): Kept | null {
   if (voice) {
     return { key: `${voice[1]}.mp3`, type: "audio/mpeg", cache: YEAR };
   }
+  const alignment = ALIGNMENT_FILE.exec(pathname);
+  if (alignment) {
+    return { key: `${alignment[1]}.json`, type: "application/json", cache: YEAR };
+  }
   const picture = PICTURE_FILE.exec(pathname);
   if (picture) {
     return { key: `img/${picture[1]}.webp`, type: "image/webp", cache: YEAR };
@@ -70,9 +82,28 @@ function keptAt(pathname: string): Kept | null {
   return cover ? { key: `cover/${cover[1]}.webp`, type: "image/webp", cache: HOUR } : null;
 }
 
+/** Which of the recordings asked for, by hash, the bucket holds. */
+async function recordedOf(url: URL, bucket: Bucket): Promise<Response> {
+  const asked = (url.searchParams.get("h") ?? "")
+    .split(",")
+    .filter((hash) => HASH.test(hash))
+    .slice(0, MOST_ASKED);
+  const held = await Promise.all(asked.map((hash) => bucket.head(`${hash}.json`)));
+  return Response.json(
+    { recorded: asked.filter((_, index) => held[index] !== null) },
+    { headers: { "cache-control": MISSING } },
+  );
+}
+
 /** The file a request asks for, or null when the request is for something else. */
 export async function voiceFile(request: Request, bucket: Bucket): Promise<Response | null> {
-  const kept = keptAt(new URL(request.url).pathname);
+  const url = new URL(request.url);
+  if (url.pathname === RECORDED) {
+    return request.method === "GET"
+      ? recordedOf(url, bucket)
+      : new Response(null, { status: 405, headers: { allow: "GET" } });
+  }
+  const kept = keptAt(url.pathname);
   if (!kept) {
     return null;
   }

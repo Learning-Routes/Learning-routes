@@ -4,9 +4,10 @@ const BROWSER = "^apps/web/app/(?!entry\\.server\\.tsx$)";
 // The only parts of core browser code may load at runtime: no zod, no server code. studio/session
 // is the assistant's protocol (Platform STEP 10): pure types and a reducer, with no imports.
 // blocks/sim-numbers is what the player's simulators share with their graders (Platform STEP 12).
-// content/explainer-timing and -pieces time and count an explainer for its player (Platform STEP 24).
+// content/explainer-timing, -pieces and -voice time, count and find the voice of an explainer
+// for its player (Platform STEP 24).
 const CORE_FOR_BROWSERS =
-  "^packages/core/src/(locales|copy/[a-z-]+|actions/names|studio/session|blocks/sim-numbers|voice|content/explainer-(timing|pieces))\\.ts$";
+  "^packages/core/src/(locales|copy/[a-z-]+|actions/names|studio/session|blocks/sim-numbers|voice|content/explainer-(timing|pieces|voice))\\.ts$";
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -70,7 +71,7 @@ module.exports = {
       severity: "error",
       from: { path: CORE_FOR_BROWSERS },
       to: {
-        path: "(^|/)node_modules/zod/|^packages/core/src/(?!locales|copy/|actions/names|studio/session|blocks/sim-numbers|voice|content/explainer-(timing|pieces)\\.ts)",
+        path: "(^|/)node_modules/zod/|^packages/core/src/(?!locales|copy/|actions/names|studio/session|blocks/sim-numbers|voice|content/explainer-(timing|pieces|voice)\\.ts)",
         reachable: true,
       },
     },
