@@ -6,9 +6,6 @@ import type { LocaleCode } from "../locales";
 
 import type { ConnectClient } from "./connect-client-list";
 
-export type { ConnectClient } from "./connect-client-list";
-export { CLIENT_COMMANDS, CLIENT_NAMES, CONNECT_CLIENTS } from "./connect-client-list";
-
 export interface ConnectClientsText {
   tabsLabel: string;
   copyCommand: string;
