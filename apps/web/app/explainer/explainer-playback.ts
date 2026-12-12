@@ -1,8 +1,9 @@
 import type { ExplainerBeat, ExplainerChapter } from "@learning-routes/core/content/explainer";
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { type ChapterPlan, type Clock, estimatedPlan } from "./explainer-clock";
 import { type Frame, frameAt, sameFrame } from "./explainer-frame";
 import { clockText } from "./explainer-text";
+import { recordedPlans } from "./explainer-voice";
 
 // The player's moving parts as hooks: the chapters' timings, the stage's frame, the tick that
 // follows the clock, and where the learner left off.
@@ -31,16 +32,28 @@ export function savePlace(key: string, value: Saved) {
   }
 }
 
-/** Every chapter's timing, from its estimate until its recording is known. */
+/** Every chapter's timing: estimated at once, then from its recording when the bucket has one. */
 export function usePlans(
   chapters: ExplainerChapter[],
   locale: string,
   source: string,
 ): ChapterPlan[] {
-  return useMemo(
-    () => chapters.map((chapter) => estimatedPlan(chapter, locale, source)),
-    [chapters, locale, source],
+  const [plans, setPlans] = useState(() =>
+    chapters.map((chapter) => estimatedPlan(chapter, locale, source)),
   );
+  useEffect(() => {
+    let live = true;
+    const estimated = chapters.map((chapter) => estimatedPlan(chapter, locale, source));
+    void recordedPlans(chapters, estimated, locale, source).then((found) => {
+      if (live) {
+        setPlans(found);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [chapters, locale, source]);
+  return plans;
 }
 
 export interface Stage {

@@ -1,6 +1,7 @@
-// Records the phrases a published route says aloud (core's voice.ts) and puts each recording in
-// the voice bucket under the hash of what it says. A phrase already recorded is skipped, so a run
-// costs only what is new; a route recorded twice costs nothing the second time.
+// Records what a published route says aloud and puts each recording in the voice bucket under the
+// hash of what it says: the phrases its lessons speak (core's voice.ts), and every chapter of its
+// explainers with the time of each character beside it (Platform STEP 24 §3). Whatever is already
+// recorded is skipped, so a run costs only what is new; a route recorded twice costs nothing.
 //
 //   pnpm voice:record <space-slug>/<route-slug>            what it would record, and how many characters
 //   ELEVENLABS_API_KEY=… ELEVENLABS_VOICE_ID=… pnpm voice:record <space-slug>/<route-slug> --apply
@@ -11,20 +12,32 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Voiced, voicedPhrases, voicePath } from "@learning-routes/core/voice";
+import { explainerNarrations } from "@learning-routes/core/content/explainer-voice";
+import { voicedPhrases, voicePath } from "@learning-routes/core/voice";
 import pg from "pg";
 
 const LOCAL = "postgres://lr_migrator:local-only-migrator@localhost:54318/learning_routes";
 const BUCKET = "learning-routes-voice";
 const MODEL = "eleven_multilingual_v2";
+const API = "https://api.elevenlabs.io/v1/text-to-speech";
 
-async function phrasesOf(name: string): Promise<Voiced[]> {
+type Blocks = Parameters<typeof voicedPhrases>[0];
+
+/** One thing to record: a phrase as sound alone, or a chapter with its alignment. */
+interface Take {
+  lang: string;
+  text: string;
+  path: string;
+  timed: boolean;
+}
+
+async function blocksOf(name: string): Promise<Blocks> {
   const [spaceSlug = "", routeSlug = ""] = name.split("/");
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL_MIGRATOR ?? LOCAL });
   await client.connect();
   try {
     await client.query("set default_transaction_read_only = on");
-    const { rows } = await client.query<{ blocks: Parameters<typeof voicedPhrases>[0] }>(
+    const { rows } = await client.query<{ blocks: Blocks }>(
       `select version.snapshot -> 'blocks' as blocks
          from routes
          join spaces on spaces.id = routes.space_id
@@ -37,7 +50,7 @@ async function phrasesOf(name: string): Promise<Voiced[]> {
     if (blocks === undefined) {
       throw new Error(`no published route named ${name}`);
     }
-    return voicedPhrases(blocks);
+    return blocks;
   } finally {
     await client.end();
   }
@@ -48,23 +61,87 @@ async function recorded(origin: string, path: string): Promise<boolean> {
   return answer.ok;
 }
 
-async function record(phrase: Voiced, key: string, voiceId: string): Promise<Uint8Array> {
-  const answer = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
-    {
-      method: "POST",
-      headers: { "xi-api-key": key, "content-type": "application/json" },
-      body: JSON.stringify({
-        text: phrase.text,
-        model_id: MODEL,
-        language_code: phrase.lang.slice(0, 2).toLowerCase(),
-      }),
-    },
-  );
+/** A phrase as sound, in its language. */
+async function record(take: Take, key: string, voiceId: string): Promise<Uint8Array> {
+  const answer = await fetch(`${API}/${voiceId}?output_format=mp3_44100_128`, {
+    method: "POST",
+    headers: { "xi-api-key": key, "content-type": "application/json" },
+    body: JSON.stringify({
+      text: take.text,
+      model_id: MODEL,
+      language_code: take.lang.slice(0, 2).toLowerCase(),
+    }),
+  });
   if (!answer.ok) {
-    throw new Error(`the voice service answered ${answer.status} for "${phrase.text}"`);
+    throw new Error(`the voice service answered ${answer.status} for "${take.text}"`);
   }
   return new Uint8Array(await answer.arrayBuffer());
+}
+
+/**
+ * A chapter as sound and the time of each character. No language is forced: a chapter is told in
+ * the reader's language with the words it teaches inside, and each should sound like itself.
+ */
+async function recordTimed(
+  take: Take,
+  key: string,
+  voiceId: string,
+): Promise<{ audio: Uint8Array; alignment: unknown }> {
+  const answer = await fetch(`${API}/${voiceId}/with-timestamps?output_format=mp3_44100_128`, {
+    method: "POST",
+    headers: { "xi-api-key": key, "content-type": "application/json" },
+    body: JSON.stringify({ text: take.text, model_id: MODEL }),
+  });
+  if (!answer.ok) {
+    throw new Error(`the voice service answered ${answer.status} for a chapter of ${take.lang}`);
+  }
+  const body = (await answer.json()) as {
+    audio_base64: string;
+    alignment: { characters: string[] } | null;
+  };
+  if (body.alignment?.characters.join("") !== take.text) {
+    // The player times from an alignment only when it spells the chapter's words exactly.
+    console.log(JSON.stringify({ warning: "alignment differs from the text", lang: take.lang }));
+  }
+  return { audio: Buffer.from(body.audio_base64, "base64"), alignment: body.alignment };
+}
+
+function put(folder: string, path: string, bytes: Uint8Array | string, type: string) {
+  const name = path.replace("/voz/", "");
+  const file = join(folder, name);
+  writeFileSync(file, bytes);
+  execFileSync(
+    "pnpm",
+    [
+      "exec",
+      "wrangler",
+      "r2",
+      "object",
+      "put",
+      `${BUCKET}/${name}`,
+      "--file",
+      file,
+      "--content-type",
+      type,
+      "--remote",
+    ],
+    { stdio: "ignore" },
+  );
+}
+
+async function takesOf(blocks: Blocks): Promise<Take[]> {
+  const phrases = voicedPhrases(blocks).map((phrase) => ({ ...phrase, timed: false }));
+  const chapters = explainerNarrations(blocks).map(({ lang, text }) => ({
+    lang,
+    text,
+    timed: true,
+  }));
+  return Promise.all(
+    [...phrases, ...chapters].map(async (take) => ({
+      ...take,
+      path: await voicePath(take.lang, take.text),
+    })),
+  );
 }
 
 const words = process.argv.slice(2);
@@ -73,16 +150,22 @@ if (!name.includes("/")) {
   throw new Error("usage: voice:record <space-slug>/<route-slug> [--apply] [--again]");
 }
 const origin = process.env.VOICE_ORIGIN ?? "https://learningroutes.com";
-const phrases = await phrasesOf(name);
-const todo: { phrase: Voiced; path: string }[] = [];
-for (const phrase of phrases) {
-  const path = await voicePath(phrase.lang, phrase.text);
-  if (words.includes("--again") || !(await recorded(origin, path))) {
-    todo.push({ phrase, path });
+const takes = await takesOf(await blocksOf(name));
+const todo: Take[] = [];
+for (const take of takes) {
+  // A chapter counts as recorded once its alignment is there: the sound alone cannot be timed.
+  const marker = take.timed ? take.path.replace(".mp3", ".json") : take.path;
+  if (words.includes("--again") || !(await recorded(origin, marker))) {
+    todo.push(take);
   }
 }
-const characters = todo.reduce((sum, { phrase }) => sum + phrase.text.length, 0);
-const summary = { route: name, phrases: phrases.length, to_record: todo.length, characters };
+const summary = {
+  route: name,
+  phrases: takes.filter((take) => !take.timed).length,
+  chapters: takes.filter((take) => take.timed).length,
+  to_record: todo.length,
+  characters: todo.reduce((sum, take) => sum + take.text.length, 0),
+};
 if (!words.includes("--apply")) {
   console.log(JSON.stringify({ message: "rehearsal", ...summary }));
 } else {
@@ -93,27 +176,22 @@ if (!words.includes("--apply")) {
   }
   const folder = mkdtempSync(join(tmpdir(), "voice-"));
   try {
-    for (const { phrase, path } of todo) {
-      const file = join(folder, path.replace("/voz/", ""));
-      writeFileSync(file, await record(phrase, key, voiceId));
-      execFileSync(
-        "pnpm",
-        [
-          "exec",
-          "wrangler",
-          "r2",
-          "object",
-          "put",
-          `${BUCKET}/${path.replace("/voz/", "")}`,
-          "--file",
-          file,
-          "--content-type",
-          "audio/mpeg",
-          "--remote",
-        ],
-        { stdio: "ignore" },
+    for (const take of todo) {
+      if (take.timed) {
+        const { audio, alignment } = await recordTimed(take, key, voiceId);
+        put(folder, take.path, audio, "audio/mpeg");
+        put(
+          folder,
+          take.path.replace(".mp3", ".json"),
+          JSON.stringify(alignment),
+          "application/json",
+        );
+      } else {
+        put(folder, take.path, await record(take, key, voiceId), "audio/mpeg");
+      }
+      console.log(
+        JSON.stringify({ recorded: take.timed ? `a chapter in ${take.lang}` : take.text }),
       );
-      console.log(JSON.stringify({ recorded: phrase.text }));
     }
   } finally {
     rmSync(folder, { recursive: true, force: true });

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { voiceFile } from "../workers/voice";
 
 const bucket = (files: Record<string, string>) => ({
+  head: async (key: string) => (files[key] === undefined ? null : {}),
   get: async (key: string) => {
     const words = files[key];
     return words === undefined
@@ -123,5 +124,45 @@ describe("a phrase's recording", () => {
       files,
     );
     expect(none?.status).toBe(404);
+  });
+});
+
+describe("an explainer chapter's recording (Platform STEP 24 §3)", () => {
+  const hash = (n: number) => String(n).repeat(64).slice(0, 64);
+
+  it("serves the alignment beside the sound, for a year", async () => {
+    const answer = await voiceFile(
+      new Request(`https://learningroutes.com/voz/${hash(1)}.json`),
+      bucket({ [`${hash(1)}.json`]: '{"characters":[]}' }),
+    );
+    expect(answer?.status).toBe(200);
+    expect(answer?.headers.get("content-type")).toBe("application/json");
+    expect(answer?.headers.get("cache-control")).toContain("immutable");
+  });
+
+  it("says in one answer which chapters are recorded, ignoring what is no hash, at most 16", async () => {
+    const files = bucket({ [`${hash(1)}.json`]: "{}", [`${hash(3)}.json`]: "{}" });
+    const asked = [hash(1), hash(2), hash(3), "nope", "../x"].join(",");
+    const answer = await voiceFile(
+      new Request(`https://learningroutes.com/voz/grabadas?h=${asked}`),
+      files,
+    );
+    expect(await answer?.json()).toEqual({ recorded: [hash(1), hash(3)] });
+    expect(answer?.headers.get("cache-control")).toBe("public, max-age=300");
+    const many = Array.from({ length: 20 }, () => hash(1)).join(",");
+    const capped = await voiceFile(
+      new Request(`https://learningroutes.com/voz/grabadas?h=${many}`),
+      files,
+    );
+    const body = (await capped?.json()) as { recorded: string[] } | undefined;
+    expect(body?.recorded).toHaveLength(16);
+  });
+
+  it("refuses to be written to", async () => {
+    const answer = await voiceFile(
+      new Request("https://learningroutes.com/voz/grabadas", { method: "POST" }),
+      bucket({}),
+    );
+    expect(answer?.status).toBe(405);
   });
 });
