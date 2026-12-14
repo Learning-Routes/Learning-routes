@@ -53,6 +53,7 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
   "route.preview": STAFF,
   "blocks.add": EDITORS,
   "block.remove": EDITORS,
+  "block.replace": EDITORS,
   "connection.list": { student: ["ui"] },
   "connection.grant": { student: ["ui"] },
   "connection.revoke": { student: ["ui"] },

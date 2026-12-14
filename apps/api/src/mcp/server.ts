@@ -16,7 +16,8 @@ const INSTRUCTIONS =
   "Routes here are courses, made of modules, lessons and blocks, inside a creator's space. " +
   "You build them for the creator: this is how routes get made here. Call list_spaces first. " +
   "To write a new route, call get_route_format, then import_route with the whole route, or build it " +
-  "step by step with create_route, add_module, add_lesson and add_blocks. " +
+  "step by step with create_route, add_module, add_lesson and add_blocks. To fix a block, use " +
+  "replace_block, or remove_block to take it out: never add a corrected copy beside it. " +
   "When the creator already has the course written, use upload_document with their words as they " +
   "are. An interactive creation they made, like a piano or a game in one HTML file, goes in " +
   "with upload_creation exactly as it is: never offer to rebuild it. Their images, sound and " +

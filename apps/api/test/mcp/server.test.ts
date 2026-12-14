@@ -150,6 +150,8 @@ describe("the protocol", () => {
       "list_routes",
       "list_spaces",
       "publish_route",
+      "remove_block",
+      "replace_block",
       "update_route_details",
       "upload_asset",
       "upload_creation",

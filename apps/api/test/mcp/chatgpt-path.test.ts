@@ -122,9 +122,35 @@ describe("the way ChatGPT connects", () => {
     expect(imported.isError ?? false).toBe(false);
     const made = imported.structuredContent as { route_id: string; draft_revision: number };
 
+    // A model fixes a block in place, then takes one out, each at the revision it last read.
+    const read = (
+      await client.callTool({ name: "get_route", arguments: { route_id: made.route_id } })
+    ).structuredContent as { blocks: { id: string; kind: string }[] };
+    const [first, second] = read.blocks;
+    const fixed = await client.callTool({
+      name: "replace_block",
+      arguments: {
+        route_id: made.route_id,
+        draft_revision: made.draft_revision,
+        block_id: first?.id,
+        block: { type: "concept", body: { es: "Corregido" } },
+      },
+    });
+    expect(fixed.isError ?? false).toBe(false);
+    const removed = await client.callTool({
+      name: "remove_block",
+      arguments: {
+        route_id: made.route_id,
+        draft_revision: (fixed.structuredContent as { draft_revision: number }).draft_revision,
+        block_id: second?.id,
+      },
+    });
+    expect(removed.isError ?? false).toBe(false);
+    const revision = (removed.structuredContent as { draft_revision: number }).draft_revision;
+
     const published = await client.callTool({
       name: "publish_route",
-      arguments: { route_id: made.route_id, draft_revision: made.draft_revision },
+      arguments: { route_id: made.route_id, draft_revision: revision },
     });
     expect(published.isError ?? false).toBe(false);
     expect((published.structuredContent as { public_url: string }).public_url).toContain(slug);
