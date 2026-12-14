@@ -1,6 +1,7 @@
 import type { ExplainerChapter } from "@learning-routes/core/content/explainer";
 import type { ExplainerText } from "@learning-routes/core/copy/explainer";
 import type { Ref } from "react";
+import type { Progress } from "./explainer-progress";
 import { clockText, optionText } from "./explainer-text";
 
 // The player's controls: the bar under the stage, the chapter list, and the question that closes
@@ -108,7 +109,7 @@ export function Bar({
 export function Chapters({
   chapters,
   at,
-  done,
+  progress,
   minutes,
   words,
   text,
@@ -116,7 +117,7 @@ export function Chapters({
 }: {
   chapters: ExplainerChapter[];
   at: number;
-  done: ReadonlySet<number>;
+  progress: Pick<Progress, "isOpen" | "isPassed">;
   minutes: number[];
   words: ExplainerText;
   text: (value: unknown) => string;
@@ -130,11 +131,15 @@ export function Chapters({
             <button
               type="button"
               aria-current={index === at ? "step" : undefined}
-              className={done.has(index) ? "is-done" : ""}
+              className={progress.isPassed(index) ? "is-done" : ""}
+              disabled={!progress.isOpen(index)}
               onClick={() => onPick(index)}
             >
               <span className="xp-chapter-n">{index + 1}</span>
-              <span className="xp-chapter-title">{text(chapter.title)}</span>
+              <span className="xp-chapter-title">
+                {text(chapter.title)}
+                {progress.isOpen(index) ? null : <span className="xp-hidden"> {words.locked}</span>}
+              </span>
               <span className="xp-chapter-time">{clockText(minutes[index] ?? 0)}</span>
             </button>
           </li>

@@ -26,6 +26,8 @@ export interface ExplainerText {
   next: string;
   finished: string;
   watchAgain: string;
+  /** Read after a chapter that is not open yet. */
+  locked: string;
   keys: string;
 }
 
@@ -52,7 +54,8 @@ export const EXPLAINER_TEXT: Record<LocaleCode, ExplainerText> = {
     next: "Siguiente capítulo",
     finished: "Terminaste el video.",
     watchAgain: "Verlo desde el principio",
-    keys: "Espacio reproduce o pausa. Las flechas mueven 5 segundos. [ y ] cambian de capítulo. C muestra u oculta los subtítulos.",
+    locked: "Se abre al responder bien el capítulo anterior.",
+    keys: "Espacio reproduce o pausa. Las flechas mueven 5 segundos hacia lo que ya oíste. [ y ] cambian entre los capítulos abiertos. C muestra u oculta los subtítulos.",
   },
   en: {
     video: "Explainer video",
@@ -76,7 +79,8 @@ export const EXPLAINER_TEXT: Record<LocaleCode, ExplainerText> = {
     next: "Next chapter",
     finished: "You finished the video.",
     watchAgain: "Watch it from the start",
-    keys: "Space plays or pauses. The arrows move 5 seconds. [ and ] change chapter. C shows or hides captions.",
+    locked: "Opens once the chapter before it is answered right.",
+    keys: "Space plays or pauses. The arrows move 5 seconds within what you have heard. [ and ] move between open chapters. C shows or hides captions.",
   },
   pt: {
     video: "Vídeo explicativo",
@@ -100,7 +104,8 @@ export const EXPLAINER_TEXT: Record<LocaleCode, ExplainerText> = {
     next: "Próximo capítulo",
     finished: "Você terminou o vídeo.",
     watchAgain: "Ver desde o início",
-    keys: "Espaço reproduz ou pausa. As setas movem 5 segundos. [ e ] mudam de capítulo. C mostra ou oculta as legendas.",
+    locked: "Abre quando o capítulo anterior for respondido certo.",
+    keys: "Espaço reproduz ou pausa. As setas movem 5 segundos dentro do que você já ouviu. [ e ] mudam entre os capítulos abertos. C mostra ou oculta as legendas.",
   },
   fr: {
     video: "Vidéo explicative",
@@ -124,7 +129,8 @@ export const EXPLAINER_TEXT: Record<LocaleCode, ExplainerText> = {
     next: "Chapitre suivant",
     finished: "Vous avez terminé la vidéo.",
     watchAgain: "La revoir depuis le début",
-    keys: "Espace lit ou met en pause. Les flèches déplacent de 5 secondes. [ et ] changent de chapitre. C affiche ou masque les sous-titres.",
+    locked: "S’ouvre une fois le chapitre précédent bien répondu.",
+    keys: "Espace lit ou met en pause. Les flèches déplacent de 5 secondes dans ce que vous avez entendu. [ et ] passent d’un chapitre ouvert à l’autre. C affiche ou masque les sous-titres.",
   },
   it: {
     video: "Video esplicativo",
@@ -148,6 +154,7 @@ export const EXPLAINER_TEXT: Record<LocaleCode, ExplainerText> = {
     next: "Capitolo successivo",
     finished: "Hai finito il video.",
     watchAgain: "Rivedilo dall'inizio",
-    keys: "Spazio avvia o mette in pausa. Le frecce spostano di 5 secondi. [ e ] cambiano capitolo. C mostra o nasconde i sottotitoli.",
+    locked: "Si apre dopo aver risposto bene al capitolo precedente.",
+    keys: "Spazio avvia o mette in pausa. Le frecce spostano di 5 secondi dentro ciò che hai ascoltato. [ e ] passano tra i capitoli aperti. C mostra o nasconde i sottotitoli.",
   },
 };

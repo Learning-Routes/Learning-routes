@@ -130,6 +130,17 @@
   cursor: pointer;
   transition: box-shadow 150ms ease;
 }
+.xp-chapters button:disabled {
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--color-muted);
+  box-shadow: inset 0 0 0 1px var(--color-faint);
+}
+.xp-chapters button:disabled .xp-chapter-n {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-faint);
+  color: var(--color-muted);
+}
 .xp-chapters button[aria-current] {
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }

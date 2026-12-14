@@ -6,18 +6,22 @@ import { newAddress, signInContext } from "./session";
 
 // An explainer in a topic (Platform STEP 24): the page draws the video in time with its voice,
 // stops at the end of each chapter for its question, and without JavaScript is still a transcript
-// with every question. The seeded route's first topic carries "Hello y goodbye".
+// with every question. The seeded route's first topic carries "Hello y goodbye". The chapters go in
+// order: a chapter opens on a right answer to the one before, and nothing is skipped ahead of what
+// was heard, so the tests move the page's clock to reach a question instead of dragging the bar.
 
 test.use({ locale: "es-ES" });
 
 const QUESTION = /Llegas a una fiesta/;
 const AT_THE_START = /^0:00 /;
+const FIRST_CHAPTER = /Saludar según la hora/;
 const SECOND_CHAPTER = /Presentarte/;
 const THIRD_CHAPTER = /Despedirte/;
 const BACK = /Retroceder/;
 const CAPTIONS = /Subtítulos/;
 
 async function onTheExplainer(page: Page) {
+  await page.clock.install();
   await signInContext(page.context(), newAddress("xp"));
   await page.goto(`${creatorHost("mariana-ortega")}/portugues-para-el-trabajo`);
   await page.getByRole("link", { name: "Empezar gratis" }).click();
@@ -28,9 +32,8 @@ async function onTheExplainer(page: Page) {
 const range = (page: Page) => page.getByRole("slider", { name: "Posición en el capítulo" });
 
 async function toTheQuestion(page: Page) {
-  const slider = range(page);
-  await slider.fill(String(Number(await slider.getAttribute("max")) - 5));
   await page.getByRole("button", { name: "Reproducir" }).click();
+  await page.clock.fastForward("03:00");
   await expect(page.getByRole("heading", { name: QUESTION })).toBeFocused();
 }
 
@@ -64,11 +67,17 @@ test("stops for the chapter's question: a wrong answer explains, a right one ope
   await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible();
 });
 
-test("answers the keyboard: chapters with brackets, captions with C", async ({ page }) => {
+test("goes in order: a closed chapter, a bar that does not skip ahead, brackets that stay", async ({
+  page,
+}) => {
   await onTheExplainer(page);
+  await expect(page.getByRole("button", { name: SECOND_CHAPTER })).toBeDisabled();
+  const slider = range(page);
+  await slider.fill(String(Number(await slider.getAttribute("max")) - 5));
+  await expect(page.locator(".xp-time")).toHaveText(AT_THE_START);
   await page.getByRole("button", { name: "Reproducir" }).focus();
   await page.keyboard.press("]");
-  await expect(page.getByRole("button", { name: SECOND_CHAPTER })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: FIRST_CHAPTER })).toHaveAttribute(
     "aria-current",
     "step",
   );
@@ -80,15 +89,19 @@ test("answers the keyboard: chapters with brackets, captions with C", async ({ p
   );
 });
 
-test("keeps the place where the learner left it", async ({ page }) => {
+test("keeps the place and what was passed where the learner left it", async ({ page }) => {
   await onTheExplainer(page);
-  await page.getByRole("button", { name: THIRD_CHAPTER }).click();
+  await toTheQuestion(page);
+  await page.getByRole("button", { name: "Good evening!" }).click();
+  await page.getByRole("button", { name: "Siguiente capítulo" }).click();
   await page.reload();
   await page.locator(".xp-player").waitFor();
-  await expect(page.getByRole("button", { name: THIRD_CHAPTER })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: SECOND_CHAPTER })).toHaveAttribute(
     "aria-current",
     "step",
   );
+  await expect(page.getByRole("button", { name: FIRST_CHAPTER })).toBeEnabled();
+  await expect(page.getByRole("button", { name: THIRD_CHAPTER })).toBeDisabled();
 });
 
 test("moves nothing under reduced motion", async ({ page }) => {
