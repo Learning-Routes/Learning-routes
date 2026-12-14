@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { type LessonBlock, lessonView } from "../content/lesson-view";
+import { lessonView } from "../content/lesson-view";
 import { fromLearner, gates } from "../content/player-view";
 import type { Snapshot } from "../content/snapshot";
 import { fsrsRating, newAttempt, recordSubmission } from "../learning/attempt";
