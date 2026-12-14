@@ -35,7 +35,14 @@ import {
 } from "./community-self";
 import { connectionGrant, connectionList, connectionRevoke } from "./connections";
 import type { ActionDef, ActionResult } from "./define";
-import { blockAdd, blockAddMany, blockRemove, lessonAdd, moduleAdd } from "./drafting";
+import {
+  blockAdd,
+  blockAddMany,
+  blockRemove,
+  blockReplace,
+  lessonAdd,
+  moduleAdd,
+} from "./drafting";
 import { enrollmentCreate, enrollmentList, enrollmentUpgrade, lessonRead } from "./enrollments";
 import { routeImport, routePreview, routeUpload } from "./imports";
 import type { ActionName } from "./names";
@@ -69,6 +76,7 @@ export const ACTIONS = {
   "block.add": blockAdd,
   "blocks.add": blockAddMany,
   "block.remove": blockRemove,
+  "block.replace": blockReplace,
   "route.update": routeUpdate,
   "route.set_price": routeSetPrice,
   "route.import": routeImport,

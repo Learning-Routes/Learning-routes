@@ -14,6 +14,7 @@ export const ACTION_NAMES = [
   "block.add",
   "blocks.add",
   "block.remove",
+  "block.replace",
   "route.update",
   "route.set_price",
   "route.import",

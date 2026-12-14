@@ -198,3 +198,49 @@ export const blockRemove = defineAction({
     );
   },
 });
+
+/**
+ * Rewrites a block of the draft in place: same id, lesson and place, new content.
+ * Its type stays, so a block becomes another kind only by removing it and adding one.
+ */
+export const blockReplace = defineAction({
+  name: "block.replace",
+  kind: "mutation",
+  description: "Rewrite a block of a route's draft in place. Published versions keep the old one.",
+  input: z.strictObject({
+    routeId: z.uuid(),
+    expectedRevision: z.int().nonnegative(),
+    blockId: z.uuid(),
+    block: z.record(z.string(), z.unknown()),
+  }),
+  target: (input) => ({ kind: "route", id: input.routeId }),
+  async run(ctx, input, given) {
+    const { spaceId } = inSpace(given);
+    const parsed = Block.safeParse({ ...input.block, id: input.blockId });
+    if (!parsed.success) {
+      throw new ActionError("invalid", "not a valid block");
+    }
+    writable(parsed.data);
+    const draft = await draftOf(ctx, spaceId, input.routeId);
+    const current = draft.blocks.find((block) => block.id === input.blockId);
+    if (!current) {
+      throw new ActionError("not_found", "not found");
+    }
+    const { id: _, type, ...data } = parsed.data;
+    if (type !== current.kind) {
+      throw new ActionError(
+        "invalid",
+        `a ${current.kind} block stays one: remove it and add a new one`,
+      );
+    }
+    return unwrap(
+      await ctx.repos.routeDrafts.setBlockData(
+        spaceId,
+        input.routeId,
+        input.expectedRevision,
+        input.blockId,
+        data,
+      ),
+    );
+  },
+});

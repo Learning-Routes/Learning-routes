@@ -132,6 +132,12 @@ describe("two tenants, through every action", () => {
           blocks: [{ type: "concept", body: { es: "Ajeno" } }],
         },
         "block.remove": { routeId: routeB, expectedRevision: 0, blockId: crypto.randomUUID() },
+        "block.replace": {
+          routeId: routeB,
+          expectedRevision: 0,
+          blockId: crypto.randomUUID(),
+          block: { type: "concept", body: { es: "Ajeno" } },
+        },
         "route.publish": { routeId: routeB, expectedRevision: 0 },
         "creation.upload": {
           routeId: routeB,

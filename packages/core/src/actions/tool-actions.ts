@@ -1,5 +1,5 @@
 import type { ActionDef } from "./define";
-import { blockAddMany, lessonAdd, moduleAdd } from "./drafting";
+import { blockAddMany, blockRemove, blockReplace, lessonAdd, moduleAdd } from "./drafting";
 import { routeImport, routeUpload } from "./imports";
 import type { ActionName } from "./names";
 import { routeCreate, routeGet, routeList, routePublish, routeUpdate } from "./routes";
@@ -18,6 +18,8 @@ export const TOOL_ACTIONS = {
   "module.add": moduleAdd,
   "lesson.add": lessonAdd,
   "blocks.add": blockAddMany,
+  "block.replace": blockReplace,
+  "block.remove": blockRemove,
   "route.upload": routeUpload,
   "route.import": routeImport,
   "route.publish": routePublish,

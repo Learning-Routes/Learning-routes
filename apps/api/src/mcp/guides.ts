@@ -47,6 +47,8 @@ Una ruta tiene módulos, cada módulo tiene lecciones y cada lección tiene bloq
 
 Para reemplazar un borrador, pasa route_id y el draft_revision que leíste con get_route.
 
+Para corregir un solo bloque, usa replace_block con el bloque entero y el mismo tipo; para quitarlo, remove_block. No añadas una copia corregida al lado.
+
 ## Lo que el creador ya hizo llega tal cual
 
 - Un curso escrito: upload_document, con sus palabras tal cual.
@@ -77,6 +79,8 @@ A route has modules, each module has lessons and each lesson has blocks. import_
 - If anything is wrong, nothing is written, and the answer names each problem with its path, like modules[1].lessons[3].blocks[0].
 
 To replace a draft, pass route_id and the draft_revision you read with get_route.
+
+To fix one block, use replace_block with the whole block and the same type; to take it out, remove_block. Never add a corrected copy beside it.
 
 ## What the creator already made arrives as it is
 

@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { EDIT_TOOLS } from "./edit-tools";
 import { GENERATE_IMAGE } from "./generate-image";
 import { routeFormat } from "./guides";
 import { RouteId, type Tool, tool } from "./tool";
@@ -126,6 +127,7 @@ export const TOOLS: Tool[] = [
     toOutput: (output: unknown) => output,
   }),
   ...WRITE_TOOLS,
+  ...EDIT_TOOLS,
   ...UPLOAD_TOOLS,
   GENERATE_IMAGE,
 ];

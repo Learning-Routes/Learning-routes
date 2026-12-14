@@ -56,6 +56,7 @@ export const PERMISSIONS = {
   "block.add": EDITORS,
   "blocks.add": EDITORS,
   "block.remove": EDITORS,
+  "block.replace": EDITORS,
   "route.publish": EDITORS,
   "creation.upload": EDITORS,
   "asset.upload": EDITORS,
