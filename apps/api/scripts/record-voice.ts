@@ -6,6 +6,8 @@
 //   pnpm voice:record <space-slug>/<route-slug>            what it would record, and how many characters
 //   ELEVENLABS_API_KEY=… ELEVENLABS_VOICE_ID=… pnpm voice:record <space-slug>/<route-slug> --apply
 //   … --apply --again                                      record again what is already there
+//   … --draft                                              what the draft says, so a preview is heard
+//                                                          before it is published
 //
 // The key is read from the environment, never an argument, so it stays out of shell history.
 import { execFileSync } from "node:child_process";
@@ -31,24 +33,34 @@ interface Take {
   timed: boolean;
 }
 
-async function blocksOf(name: string): Promise<Blocks> {
+const PUBLISHED = `select version.snapshot -> 'blocks' as blocks
+     from routes
+     join spaces on spaces.id = routes.space_id
+     join route_versions as version
+       on version.route_id = routes.id and version.version = routes.latest_published_version
+    where spaces.slug = $1 and routes.slug = $2 and routes.archived_at is null`;
+
+// The draft's live blocks, in the snapshot's shape: kind and data.
+const DRAFT = `select coalesce(jsonb_agg(jsonb_build_object('kind', blocks.kind, 'data', blocks.data)), '[]') as blocks
+     from blocks
+     join lessons on lessons.id = blocks.lesson_id and lessons.archived_at is null
+     join routes on routes.id = lessons.route_id and routes.archived_at is null
+     join spaces on spaces.id = routes.space_id
+    where spaces.slug = $1 and routes.slug = $2 and blocks.archived_at is null`;
+
+async function blocksOf(name: string, draft: boolean): Promise<Blocks> {
   const [spaceSlug = "", routeSlug = ""] = name.split("/");
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL_MIGRATOR ?? LOCAL });
   await client.connect();
   try {
     await client.query("set default_transaction_read_only = on");
-    const { rows } = await client.query<{ blocks: Blocks }>(
-      `select version.snapshot -> 'blocks' as blocks
-         from routes
-         join spaces on spaces.id = routes.space_id
-         join route_versions as version
-           on version.route_id = routes.id and version.version = routes.latest_published_version
-        where spaces.slug = $1 and routes.slug = $2 and routes.archived_at is null`,
-      [spaceSlug, routeSlug],
-    );
+    const { rows } = await client.query<{ blocks: Blocks }>(draft ? DRAFT : PUBLISHED, [
+      spaceSlug,
+      routeSlug,
+    ]);
     const blocks = rows[0]?.blocks;
-    if (blocks === undefined) {
-      throw new Error(`no published route named ${name}`);
+    if (blocks === undefined || (draft && blocks.length === 0)) {
+      throw new Error(`no ${draft ? "draft" : "published"} route named ${name}`);
     }
     return blocks;
   } finally {
@@ -147,10 +159,10 @@ async function takesOf(blocks: Blocks): Promise<Take[]> {
 const words = process.argv.slice(2);
 const name = words.find((word) => !word.startsWith("--")) ?? "";
 if (!name.includes("/")) {
-  throw new Error("usage: voice:record <space-slug>/<route-slug> [--apply] [--again]");
+  throw new Error("usage: voice:record <space-slug>/<route-slug> [--draft] [--apply] [--again]");
 }
 const origin = process.env.VOICE_ORIGIN ?? "https://learningroutes.com";
-const takes = await takesOf(await blocksOf(name));
+const takes = await takesOf(await blocksOf(name, words.includes("--draft")));
 const todo: Take[] = [];
 for (const take of takes) {
   // A chapter counts as recorded once its alignment is there: the sound alone cannot be timed.
