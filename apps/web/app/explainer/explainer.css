@@ -1,7 +1,11 @@
 /* The explainer player (Platform STEP 24 §4). The stage is sized in container units, so a piece
    reads the same at any width; type has floors so a phone never gets tiny words. Saffron marks
    what is being said and nothing else. Parts come in with opacity and a short rise. */
+/* Its own type wherever it sits, the player's reading face included. */
 .xp-player {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
   --xp-stage-bg: var(--color-bg-2);
   --xp-ease: cubic-bezier(0.23, 1, 0.32, 1);
   display: grid;
