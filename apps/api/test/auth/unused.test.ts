@@ -7,6 +7,7 @@ import { parseJsonc } from "../jsonc";
 
 // The three Workers build without Better Auth's telemetry and in-memory database
 // (src/auth/unused). That holds only while telemetry stays off and a database is always given.
+// (The same alias also swaps in core's smaller table of named references; markdown.test.ts covers it.)
 
 const ALIAS = {
   "@better-auth/telemetry": "./src/auth/unused/telemetry.ts",
@@ -22,7 +23,19 @@ describe("Better Auth modules the Workers never run", () => {
       ) as {
         alias?: unknown;
       };
-      expect(config.alias).toEqual(ALIAS);
+      expect(config.alias).toMatchObject(ALIAS);
+    },
+  );
+
+  it.each(["wrangler.jsonc", "wrangler.agent.jsonc", "wrangler.mcp.jsonc"])(
+    "%s decodes Markdown with core's named references",
+    (file) => {
+      const config = parseJsonc(
+        readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"),
+      ) as { alias?: Record<string, string> };
+      expect(config.alias?.["character-entities"]).toBe(
+        "../../packages/core/src/content/entities.ts",
+      );
     },
   );
 

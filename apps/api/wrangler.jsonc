@@ -26,7 +26,9 @@
   // Better Auth modules these Workers never run (src/auth/unused): about 6.7 KiB gzip.
   "alias": {
     "@better-auth/telemetry": "./src/auth/unused/telemetry.ts",
-    "@better-auth/memory-adapter": "./src/auth/unused/memory-adapter.ts"
+    "@better-auth/memory-adapter": "./src/auth/unused/memory-adapter.ts",
+    // HTML 4's named references instead of all of HTML 5's: about 12 KiB gzip (content/entities.ts).
+    "character-entities": "../../packages/core/src/content/entities.ts"
   },
   "vars": {
     "APP_ORIGIN": "https://learningroutes.com",

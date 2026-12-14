@@ -34,6 +34,16 @@ describe("the Markdown a creator writes", () => {
     ]);
   });
 
+  it("decodes the named references people type, and leaves an unknown one as written", () => {
+    const said = texts(
+      markdownTree("Caf&eacute; &mdash; 3 &times; 4 &ne; 11 &copy; &alpha; &rarr; &check;"),
+    );
+    expect(said).toBe("Café — 3 × 4 ≠ 11 © α → ✓");
+    expect(texts(markdownTree("&CounterClockwiseContourIntegral; y &#233; y &#x2014;"))).toBe(
+      "&CounterClockwiseContourIntegral; y é y —",
+    );
+  });
+
   it("keeps a list a list, with its items apart", () => {
     const [unordered] = markdownTree("- uno\n- dos\n- tres");
     expect(unordered?.t).toBe("ul");
