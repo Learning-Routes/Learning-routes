@@ -22,6 +22,7 @@ export interface CreatorHubText {
   previewBand: string;
   previewOutline: string;
   previewEmpty: string;
+  previewPractice: string;
   preview: string;
   publish: string;
   /** On a route already out: puts its latest changes on the public page. */
@@ -67,6 +68,7 @@ export const CREATOR_HUB_TEXT: Record<LocaleCode, CreatorHubText> = {
     previewBand: "Vista previa del borrador",
     previewOutline: "Temas de la ruta",
     previewEmpty: "Este borrador todavía no tiene temas.",
+    previewPractice: "Probar la práctica como alumno",
     preview: "Vista previa",
     publish: "Publicar",
     republish: "Publicar cambios",
@@ -114,6 +116,7 @@ export const CREATOR_HUB_TEXT: Record<LocaleCode, CreatorHubText> = {
     previewBand: "Draft preview",
     previewOutline: "The route's topics",
     previewEmpty: "This draft has no topics yet.",
+    previewPractice: "Try the practice as a student",
     preview: "Preview",
     publish: "Publish",
     republish: "Publish changes",
@@ -161,6 +164,7 @@ export const CREATOR_HUB_TEXT: Record<LocaleCode, CreatorHubText> = {
     previewBand: "Prévia do rascunho",
     previewOutline: "Temas da rota",
     previewEmpty: "Este rascunho ainda não tem temas.",
+    previewPractice: "Testar a prática como aluno",
     preview: "Prévia",
     publish: "Publicar",
     republish: "Publicar alterações",
@@ -208,6 +212,7 @@ export const CREATOR_HUB_TEXT: Record<LocaleCode, CreatorHubText> = {
     previewBand: "Aperçu du brouillon",
     previewOutline: "Sujets du parcours",
     previewEmpty: "Ce brouillon n'a pas encore de sujets.",
+    previewPractice: "Essayer la pratique comme un élève",
     preview: "Aperçu",
     publish: "Publier",
     republish: "Publier les modifications",
@@ -257,6 +262,7 @@ export const CREATOR_HUB_TEXT: Record<LocaleCode, CreatorHubText> = {
     previewBand: "Anteprima della bozza",
     previewOutline: "Argomenti del percorso",
     previewEmpty: "Questa bozza non ha ancora argomenti.",
+    previewPractice: "Prova la pratica come uno studente",
     preview: "Anteprima",
     publish: "Pubblica",
     republish: "Pubblica le modifiche",

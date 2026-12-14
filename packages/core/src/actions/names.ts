@@ -20,6 +20,8 @@ export const ACTION_NAMES = [
   "route.import",
   "route.upload",
   "route.preview",
+  "route.practice",
+  "route.practice_answer",
   "route.publish",
   "creation.upload",
   "asset.upload",

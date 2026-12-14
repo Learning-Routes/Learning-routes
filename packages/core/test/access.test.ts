@@ -51,6 +51,8 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
   "creation.upload": EDITORS,
   "asset.upload": EDITORS,
   "route.preview": STAFF,
+  "route.practice": STAFF,
+  "route.practice_answer": STAFF,
   "blocks.add": EDITORS,
   "block.remove": EDITORS,
   "block.replace": EDITORS,

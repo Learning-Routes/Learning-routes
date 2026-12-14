@@ -47,6 +47,7 @@ import { enrollmentCreate, enrollmentList, enrollmentUpgrade, lessonRead } from 
 import { routeImport, routePreview, routeUpload } from "./imports";
 import type { ActionName } from "./names";
 import { lessonAnswer, lessonFinish, lessonPlay } from "./player";
+import { routePractice, routePracticeAnswer } from "./practice-draft";
 import { reviewSubmit } from "./review";
 import { enrollmentMap } from "./route-map";
 import {
@@ -82,6 +83,8 @@ export const ACTIONS = {
   "route.import": routeImport,
   "route.upload": routeUpload,
   "route.preview": routePreview,
+  "route.practice": routePractice,
+  "route.practice_answer": routePracticeAnswer,
   "route.publish": routePublish,
   "creation.upload": creationUpload,
   "asset.upload": assetUpload,

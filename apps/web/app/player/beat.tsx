@@ -42,10 +42,11 @@ const TITLE_FIELD: Record<string, string> = {
   worked_example: "problem",
 };
 
-/** A simulator is named by what it simulates; every other beat by its kind. */
+/** A simulator is named by what it simulates, an explainer as a video; every other beat by its kind. */
 function kindName(beat: BeatProps["beat"], kinds: Record<string, string>) {
   const sim = beat.kind === "sim" ? String(obj(beat.data.sim).kind) : "";
-  return kinds[sim] ?? kinds[beat.kind] ?? beat.kind;
+  const scene = beat.kind === "motion" && beat.data.scene === "explainer" ? "explainer" : "";
+  return kinds[sim] ?? kinds[scene] ?? kinds[beat.kind] ?? beat.kind;
 }
 
 function BeatHead({

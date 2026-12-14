@@ -1,6 +1,6 @@
 import * as z from "zod";
-import { type LessonBlock, lessonView } from "../content/lesson-view";
-import { forLearner, fromLearner, gates } from "../content/player-view";
+import { lessonView } from "../content/lesson-view";
+import { fromLearner, gates } from "../content/player-view";
 import type { Snapshot } from "../content/snapshot";
 import { fsrsRating, newAttempt, recordSubmission } from "../learning/attempt";
 import { answerable, grade } from "../learning/grader";
@@ -10,25 +10,12 @@ import type { ProgressRecord } from "../repos/ports";
 import { milestoneAfter } from "./community-milestone";
 import { defineAction, inSpace } from "./define";
 import { ownReading } from "./enrollments";
+import { lessonAt, type PlayBeat, playBeat } from "./play-beat";
 import { fromState, recordFor, schedule, sumXp, toState, xpOf } from "./player-progress";
 import { refused, unwrap } from "./results";
 
 // The lesson player (Platform STEP 12): a topic as beats without their answers, one answer at a
 // time graded on the server, and the topic finished once its gates are passed.
-
-export interface PlayBeat {
-  id: string;
-  kind: string;
-  data: Record<string, unknown>;
-  /** The Markdown fields as trees by locale, parsed on the server like the reading page's. */
-  md: LessonBlock["md"];
-  gradable: boolean;
-  gating: boolean;
-  /** An interactive block's creation on the content host, as a path the API makes whole. */
-  frame?: string;
-  /** What the learner already did here: null when they have not answered. */
-  state: { correct: boolean | null; attempts: number; done: boolean } | null;
-}
 
 export interface PlayView {
   routeTitle: LocalizedText;
@@ -59,7 +46,7 @@ async function place(ctx: Ctx, spaceId: string, enrollmentId: string) {
   return { ...own, records };
 }
 
-function outlineOf(
+export function outlineOf(
   snapshot: Snapshot,
   records: ProgressRecord[],
   current: number,
@@ -101,23 +88,14 @@ export const lessonPlay = defineAction({
     const lessonId = lessonAt(snapshot, view.topicNumber);
     const record = records.find((r) => r.lessonId === lessonId);
     const states = new Map((record?.blocks ?? []).map((b) => [b.blockId, b]));
-    const beats: PlayBeat[] = view.blocks.map((block) => {
+    const beats = view.blocks.map((block) => {
       const state = states.get(block.id);
-      const role = {
-        gradable: gradableBlock(block.kind, block.data),
-        gating: gates(block.kind) && answerable({ type: block.kind, ...block.data }),
-      };
-      return {
-        id: block.id,
-        kind: block.kind,
-        data: forLearner(block.id, block.kind, block.data),
-        md: block.md,
-        ...(block.frame ? { frame: block.frame } : {}),
-        ...role,
-        state: state
+      return playBeat(
+        block,
+        state
           ? { correct: state.correct, attempts: state.attempts, done: state.completedAt !== null }
           : null,
-      };
+      );
     });
     const moduleIndex = view.moduleNumber - 1;
     return {
@@ -141,10 +119,6 @@ export const lessonPlay = defineAction({
     };
   },
 });
-
-function gradableBlock(kind: string, data: Record<string, unknown>): boolean {
-  return grade({ type: kind, ...data }, {}).gradable;
-}
 
 export interface AnswerResult {
   correct: boolean | null;
@@ -284,11 +258,4 @@ export const lessonFinish = defineAction({
 
 function lessonModule(snapshot: Snapshot, lessonId: string) {
   return snapshot.lessons.find((l) => l.id === lessonId)?.moduleId;
-}
-
-function lessonAt(snapshot: Snapshot, number: number) {
-  const ordered = snapshot.modules.flatMap((m) =>
-    snapshot.lessons.filter((l) => l.moduleId === m.id),
-  );
-  return ordered[number - 1]?.id;
 }

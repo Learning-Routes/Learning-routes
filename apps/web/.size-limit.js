@@ -63,7 +63,7 @@ export default [
       `${CLIENT}/assets/*.css`,
       `!${CLIENT}/assets/lesson-*.css`,
       `!${CLIENT}/assets/asistente-*.css`,
-      `!${CLIENT}/assets/tema-*.css`,
+      `!${CLIENT}/assets/player-shell-*.css`,
       `!${CLIENT}/assets/explainer-player-*.css`,
       `!${CLIENT}/assets/mis-rutas-*.css`,
       `!${CLIENT}/assets/perfil-*.css`,
@@ -131,7 +131,7 @@ export default [
     // The lesson player's stylesheet (Platform STEP 12), its simulators included, loaded only by
     // the player.
     name: "player CSS",
-    path: [`${CLIENT}/assets/tema-*.css`],
+    path: [`${CLIENT}/assets/player-shell-*.css`],
     limit: "10 KB",
     gzip: true,
   },

@@ -149,6 +149,12 @@ test("an assistant imports and publishes a route, until it is disconnected", asy
   await page.frameLocator(".lesson-creation-frame").getByRole("button", { name: "Listo" }).click();
   await expect(page.getByText("Lo terminaste.")).toBeVisible();
 
+  // The same topic in the student's player, on the draft: graded the same, kept nowhere.
+  await page.getByRole("link", { name: "Probar la práctica como alumno" }).click();
+  await expect(page).toHaveURL(`${DEV}/creador/rutas/${routeId}/practica/1`);
+  await expect(page.getByText("Harina, agua y una semana.")).toBeVisible();
+  await expect(page.locator(".p-tutor-btn")).toHaveCount(0);
+
   const published = (await client.callTool({
     name: "publish_route",
     arguments: {

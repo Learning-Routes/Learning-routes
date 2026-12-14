@@ -49,6 +49,8 @@ export const PERMISSIONS = {
   "route.import": EDITORS,
   "route.upload": EDITORS,
   "route.preview": STAFF,
+  "route.practice": STAFF,
+  "route.practice_answer": STAFF,
   "route.get": STAFF,
   "route.list": STAFF,
   "module.add": EDITORS,

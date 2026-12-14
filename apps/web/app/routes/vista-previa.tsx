@@ -104,6 +104,14 @@ export default function VistaPrevia({ loaderData }: Route.ComponentProps) {
             {view ? (
               <article className="lesson">
                 <h2 className="lesson-title">{inLocale(view.title, locale, source)}</h2>
+                <p className="preview-practice">
+                  <a
+                    className="button button-primary button-small"
+                    href={`/creador/rutas/${routeId}/practica/${current}`}
+                  >
+                    <span className="button-label">{words.previewPractice}</span>
+                  </a>
+                </p>
                 <LessonBlocks
                   blocks={view.blocks}
                   locale={locale}
