@@ -8,6 +8,11 @@
 //   … --apply --again                                      record again what is already there
 //   … --draft                                              what the draft says, so a preview is heard
 //                                                          before it is published
+//   … --phrases or --chapters                              only that part, with --again too
+//
+// ELEVENLABS_PHRASE_VOICE_ID, when set, says the phrases a learner repeats in their own language's
+// voice (a native speaker of the language being learned), while ELEVENLABS_VOICE_ID tells the
+// explainers in the learner's language.
 //
 // The key is read from the environment, never an argument, so it stays out of shell history.
 import { execFileSync } from "node:child_process";
@@ -159,10 +164,15 @@ async function takesOf(blocks: Blocks): Promise<Take[]> {
 const words = process.argv.slice(2);
 const name = words.find((word) => !word.startsWith("--")) ?? "";
 if (!name.includes("/")) {
-  throw new Error("usage: voice:record <space-slug>/<route-slug> [--draft] [--apply] [--again]");
+  throw new Error(
+    "usage: voice:record <space-slug>/<route-slug> [--draft] [--apply] [--again] [--phrases|--chapters]",
+  );
 }
 const origin = process.env.VOICE_ORIGIN ?? "https://learningroutes.com";
-const takes = await takesOf(await blocksOf(name, words.includes("--draft")));
+const part = words.includes("--phrases") ? false : words.includes("--chapters") ? true : null;
+const takes = (await takesOf(await blocksOf(name, words.includes("--draft")))).filter(
+  (take) => part === null || take.timed === part,
+);
 const todo: Take[] = [];
 for (const take of takes) {
   // A chapter counts as recorded once its alignment is there: the sound alone cannot be timed.
@@ -186,6 +196,7 @@ if (!words.includes("--apply")) {
   if (key === "" || voiceId === "") {
     throw new Error("set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID");
   }
+  const phraseVoiceId = process.env.ELEVENLABS_PHRASE_VOICE_ID || voiceId;
   const folder = mkdtempSync(join(tmpdir(), "voice-"));
   try {
     for (const take of todo) {
@@ -199,7 +210,7 @@ if (!words.includes("--apply")) {
           "application/json",
         );
       } else {
-        put(folder, take.path, await record(take, key, voiceId), "audio/mpeg");
+        put(folder, take.path, await record(take, key, phraseVoiceId), "audio/mpeg");
       }
       console.log(
         JSON.stringify({ recorded: take.timed ? `a chapter in ${take.lang}` : take.text }),
