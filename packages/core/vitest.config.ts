@@ -1,7 +1,13 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // The Workers decode Markdown with HTML 4's named references (src/content/entities.ts); so do the tests.
+  resolve: {
+    alias: { "character-entities": new URL("./src/content/entities.ts", import.meta.url).pathname },
+  },
   test: {
+    // Transformed, so the alias reaches the import inside it.
+    server: { deps: { inline: [/decode-named-character-reference/, /micromark/, /mdast-util/] } },
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
