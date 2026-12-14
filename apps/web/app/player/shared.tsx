@@ -1,4 +1,5 @@
-import type { AnswerResult, PlayBeat } from "@learning-routes/core/actions/player";
+import type { PlayBeat } from "@learning-routes/core/actions/play-beat";
+import type { AnswerResult } from "@learning-routes/core/actions/player";
 import type { MdNode } from "@learning-routes/core/content/markdown";
 import type { PlayerText } from "@learning-routes/core/copy/player";
 import type { TutorPanelText } from "@learning-routes/core/copy/tutor-panel";

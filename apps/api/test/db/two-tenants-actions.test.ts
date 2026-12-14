@@ -108,6 +108,13 @@ describe("two tenants, through every action", () => {
           currency: "USD",
         },
         "route.preview": { routeId: routeB },
+        "route.practice": { routeId: routeB, topic: 1 },
+        "route.practice_answer": {
+          routeId: routeB,
+          blockId: crypto.randomUUID(),
+          tried: 0,
+          submission: {},
+        },
         "route.upload": { spaceId: spaceB, document: "# Robada", format: "markdown" },
         "route.list": { spaceId: spaceB },
         "module.add": { routeId: routeB, expectedRevision: 0, title: { en: "M" } },

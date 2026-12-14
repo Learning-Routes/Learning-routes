@@ -1,13 +1,12 @@
-import type { AnswerResult, PlayView } from "@learning-routes/core/actions/player";
+import type { PlayView } from "@learning-routes/core/actions/player";
 import type { LocaleCode } from "@learning-routes/core/locales";
-import { type CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
-import { callAction } from "../api";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { LessonWordsContext } from "../app-pages/lesson-context";
 import { Beat } from "./beat";
-import { firstOpen } from "./first-open";
 import { Outline, Sheet, Summary, TopBar, Tutor } from "./parts";
+import { type PlaySource, type Primary, placesOf, useFlow } from "./player-flow";
 import type { PlayerWords } from "./player-words.server";
-import { Icon, makeCtx, PlayerContext, type Submission, usePlayer } from "./shared";
+import { Icon, makeCtx, PlayerContext, usePlayer } from "./shared";
 import "./player.css";
 import "./beats.css";
 import "./player-v2.css";
@@ -35,130 +34,22 @@ function useReadingFace() {
 
 interface PlayerProps {
   view: PlayView;
-  enrollmentId: string;
+  source: PlaySource;
   locale: LocaleCode;
   words: PlayerWords;
   runner: string | null;
 }
 
-function useBeats(view: PlayView, enrollmentId: string) {
-  const [index, setIndex] = useState(() => firstOpen(view));
-  const [submission, setSubmission] = useState<Submission | null>(null);
-  const [result, setResult] = useState<AnswerResult | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [xp, setXp] = useState({ gained: 0, route: view.xp.route });
-  const [firstTry, setFirstTry] = useState(0);
-  const beat = view.beats[index];
-
-  const go = useCallback((to: number) => {
-    setIndex(to);
-    setResult(null);
-    setSubmission(null);
-    setFailed(false);
-    window.scrollTo({ top: 0 });
-  }, []);
-
-  const answer = async () => {
-    if (!beat || !submission || busy) {
-      return null;
-    }
-    setBusy(true);
-    setFailed(false);
-    try {
-      const answered = await callAction("lesson.answer", {
-        enrollmentId,
-        blockId: beat.id,
-        submission,
-      });
-      if (!answered.ok) {
-        setFailed(true);
-        return null;
-      }
-      const out = answered.output;
-      setXp((now) => ({ gained: now.gained + out.xp.gained, route: out.xp.route }));
-      if (out.correct === true && out.attempts === 1) {
-        setFirstTry((n) => n + 1);
-      }
-      setResult(out);
-      return out;
-    } catch {
-      setFailed(true);
-      return null;
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return {
-    index,
-    beat,
-    go,
-    submission,
-    setSubmission,
-    result,
-    setResult,
-    busy,
-    failed,
-    xp,
-    firstTry,
-    answer,
-  };
-}
-
-function useFinish(view: PlayView, enrollmentId: string) {
-  const [missing, setMissing] = useState<string[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  // Only a saved finish shows the summary; a failed one stays on the last beat to try again.
-  const finish = async () => {
-    setFailed(false);
-    try {
-      const answered = await callAction("lesson.finish", { enrollmentId, topic: view.topicNumber });
-      if (answered.ok) {
-        setMissing(answered.output.missing);
-      } else {
-        setFailed(true);
-      }
-    } catch {
-      setFailed(true);
-    }
-  };
-  return { missing, setMissing, failed, finish };
-}
-
-/** The beats, the end of the topic, and how one leads to the other. */
-function useFlow(view: PlayView, enrollmentId: string) {
-  const play = useBeats(view, enrollmentId);
-  const end = useFinish(view, enrollmentId);
-  const next = () => {
-    if (play.index + 1 < view.beats.length) {
-      play.go(play.index + 1);
-    } else {
-      end.finish().catch(() => undefined);
-    }
-  };
-  const primary = usePrimary(play, next);
-  useEnterKey(primary);
-  const review = () => {
-    const at = view.beats.findIndex((b) => end.missing?.includes(b.id));
-    end.setMissing(null);
-    play.go(Math.max(0, at));
-  };
-  const failed = play.failed || end.failed;
-  return { play, end, next, review, done: end.missing !== null, primary, failed };
-}
-
-export function Player({ view, enrollmentId, locale, words, runner }: PlayerProps) {
+export function Player({ view, source, locale, words, runner }: PlayerProps) {
   useReadingFace();
   const ctx = useMemo(
     () => makeCtx(locale, view.sourceLocale, words, runner),
     [locale, view.sourceLocale, words, runner],
   );
-  const { play, end, next, review, done, primary, failed } = useFlow(view, enrollmentId);
+  const { play, end, next, review, done, primary, failed } = useFlow(view, source);
   const total = view.beats.length;
   const [tutorOpen, setTutorOpen] = useState(false);
-  const exit = `/mis-rutas/${enrollmentId}?tema=${view.topicNumber}`;
-  const hrefOf = (n: number) => `/mis-rutas/${enrollmentId}/tema/${n}`;
+  const { exit, hrefOf } = placesOf(source, view.topicNumber);
   const brand: CSSProperties = view.brandColor
     ? ({ "--brand": view.brandColor } as CSSProperties)
     : {};
@@ -173,7 +64,7 @@ export function Player({ view, enrollmentId, locale, words, runner }: PlayerProp
             at={done ? total : play.index}
             total={total}
             xp={view.xp.topic + play.xp.gained}
-            onTutor={() => setTutorOpen(true)}
+            {...tutorButton(source, () => setTutorOpen(true))}
           />
           <div className="p-body">
             <Outline view={view} hrefOf={hrefOf} />
@@ -214,8 +105,8 @@ export function Player({ view, enrollmentId, locale, words, runner }: PlayerProp
                 />
               ) : null}
             </main>
-            <Tutor
-              enrollmentId={enrollmentId}
+            <TutorOf
+              source={source}
               topic={view.topicNumber}
               beat={play.index}
               isOpen={tutorOpen}
@@ -228,47 +119,26 @@ export function Player({ view, enrollmentId, locale, words, runner }: PlayerProp
   );
 }
 
-type Play = ReturnType<typeof useBeats>;
+/** The tutor answers about a student's own enrollment; a draft's practice has none. */
+const tutorButton = (source: PlaySource, open: () => void) =>
+  source.kind === "enrollment" ? { onTutor: open } : {};
 
-/** Enter does what the bottom button does, unless the focus is on something Enter already uses. */
-function useEnterKey(primary: ReturnType<typeof usePrimary>) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
-      if (event.key !== "Enter" || target.closest("textarea, button, a, input[type=range]")) {
-        return;
-      }
-      if (!primary.disabled) {
-        event.preventDefault();
-        primary.run();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+function TutorOf({
+  source,
+  ...rest
+}: {
+  source: PlaySource;
+  topic: number;
+  beat: number;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  return source.kind === "enrollment" ? (
+    <Tutor enrollmentId={source.enrollmentId} {...rest} />
+  ) : null;
 }
 
-/** The one button at the bottom: check what is asked, or move on. */
-function usePrimary(play: Play, next: () => void) {
-  const { beat, submission, result, busy } = play;
-  const asks = beat ? beat.gradable || beat.gating || beat.kind === "open_answer" : false;
-  if (!(beat && asks && !result)) {
-    return { label: "continue", disabled: busy, run: next } as const;
-  }
-  return {
-    label: beat.gradable ? "check" : beat.kind === "open_answer" ? "send" : "continue",
-    disabled: busy || submission === null,
-    run: () => {
-      // What is not graded is kept, then the player moves on; a graded answer opens the sheet.
-      play
-        .answer()
-        .then((out) => out && !beat.gradable && next())
-        .catch(() => undefined);
-    },
-  } as const;
-}
-
-function Footer({ primary, failed }: { primary: ReturnType<typeof usePrimary>; failed: boolean }) {
+function Footer({ primary, failed }: { primary: Primary; failed: boolean }) {
   const { words } = usePlayer();
   const label =
     primary.label === "check"

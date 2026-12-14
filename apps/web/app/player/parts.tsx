@@ -20,7 +20,8 @@ export function TopBar({
   at: number;
   total: number;
   xp: number;
-  onTutor: () => void;
+  /** Left out where there is no tutor, as on a draft's practice. */
+  onTutor?: () => void;
 }) {
   const { words, ui } = usePlayer();
   return (
@@ -42,14 +43,16 @@ export function TopBar({
         ))}
       </div>
       <XpBadge xp={xp} />
-      <button
-        type="button"
-        className="p-icon-btn p-tutor-btn"
-        aria-label={words.askTutor}
-        onClick={onTutor}
-      >
-        <Icon name="chat" size={18} />
-      </button>
+      {onTutor ? (
+        <button
+          type="button"
+          className="p-icon-btn p-tutor-btn"
+          aria-label={words.askTutor}
+          onClick={onTutor}
+        >
+          <Icon name="chat" size={18} />
+        </button>
+      ) : null}
       <div className="p-theme">
         <ThemeToggle toDark={ui.toDark} toLight={ui.toLight} />
       </div>

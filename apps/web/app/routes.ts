@@ -25,6 +25,8 @@ export default [
   ]),
   route("studio/_design", "routes/design.tsx"),
   route("mis-rutas/:enrollmentId/tema/:n", "routes/tema.tsx"),
+  // A draft's topic in the student's player, to try before publishing.
+  route("creador/rutas/:routeId/practica/:n", "routes/practica.tsx"),
   // The map is a place of its own, full screen, like a lesson.
   route("mis-rutas/:enrollmentId/mapa", "routes/mapa.tsx"),
   route("invitacion", "routes/invitacion.tsx"),
