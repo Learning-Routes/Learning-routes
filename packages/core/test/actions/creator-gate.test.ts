@@ -51,6 +51,7 @@ describe("the creator gate", () => {
       "asset.upload",
       "block.add",
       "block.remove",
+      "block.replace",
       "blocks.add",
       "catalog.request",
       "catalog.withdraw",
