@@ -51,6 +51,9 @@
   // the public views and nothing else. Everything with a session goes through the API.
   // Recorded voice for the phrases lessons say aloud, kept by the hash of what each says.
   "r2_buckets": [{ "binding": "VOICE", "bucket_name": "learning-routes-voice" }],
+  // Which deploy is running: part of the storefront cache's key, so a deploy never serves pages
+  // that name the previous build's files (workers/edge-cache.ts).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "hyperdrive": [
     {
       "binding": "DB_PUBLIC",

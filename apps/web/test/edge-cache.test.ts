@@ -55,6 +55,17 @@ describe("the storefront's edge cache", () => {
     expect(key.headers.get("accept-language")).toBeNull();
   });
 
+  it("starts over with each deploy, so no kept page names files a deploy took away", async () => {
+    const cache = fakeCache();
+    const ctx = fakeCtx();
+    const render = page();
+    await servedFromEdge(new Request(PAGE_URL), ctx, cache, render, "v1");
+    await Promise.all(ctx.pending);
+    await servedFromEdge(new Request(PAGE_URL), ctx, cache, render, "v1");
+    await servedFromEdge(new Request(PAGE_URL), ctx, cache, render, "v2");
+    expect(render).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps each host's page apart", async () => {
     const cache = fakeCache();
     const ctx = fakeCtx();

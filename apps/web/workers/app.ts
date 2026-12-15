@@ -106,6 +106,7 @@ function answer(request: Request, env: Env, ctx: ExecutionContext): Promise<Resp
       });
       return timed(timing, () => requestHandler(rendered, context));
     },
+    env.CF_VERSION_METADATA.id,
   );
 }
 
