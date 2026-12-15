@@ -1,4 +1,5 @@
 import { blockRole } from "../blocks/types";
+import { answerable } from "../learning/grader";
 import { asArray, asObject } from "../v1-import/loose-json";
 
 // What the player sends a learner (Platform STEP 12): each block without its answer. The server
@@ -171,4 +172,15 @@ export function fromLearner(
 /** Whether a block must be passed before its topic counts as done. */
 export function gates(kind: string): boolean {
   return blockRole(kind).gating;
+}
+
+/**
+ * What a learner must do before a topic counts as done: answer a question that can be answered,
+ * or hear an explainer to its end (its chapters open one after another on right answers).
+ */
+export function required(kind: string, data: Record<string, unknown>): boolean {
+  if (kind === "motion") {
+    return data.scene === "explainer";
+  }
+  return gates(kind) && answerable({ type: kind, ...data });
 }

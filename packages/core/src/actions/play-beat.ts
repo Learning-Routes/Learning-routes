@@ -1,7 +1,7 @@
 import type { LessonBlock } from "../content/lesson-view";
-import { forLearner, gates } from "../content/player-view";
+import { forLearner, required } from "../content/player-view";
 import type { Snapshot } from "../content/snapshot";
-import { answerable, grade } from "../learning/grader";
+import { grade } from "../learning/grader";
 
 // What the player and the draft's practice share: a block as a beat, and a topic's lesson by number.
 
@@ -28,7 +28,7 @@ export function playBeat(block: LessonBlock, state: PlayBeat["state"]): PlayBeat
     md: block.md,
     ...(block.frame ? { frame: block.frame } : {}),
     gradable: grade({ type: block.kind, ...block.data }, {}).gradable,
-    gating: gates(block.kind) && answerable({ type: block.kind, ...block.data }),
+    gating: required(block.kind, block.data),
     state,
   };
 }

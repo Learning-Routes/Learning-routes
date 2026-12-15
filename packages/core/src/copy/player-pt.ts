@@ -5,6 +5,8 @@ import type { PlayerText } from "./player-text";
 
 export const pt: PlayerText = {
   ...en,
+  finishVideo:
+    "Termine o vídeo para continuar: cada capítulo abre quando o anterior é respondido certo.",
   close: "Fechar a lição",
   askTutor: "Pergunte ao tutor",
   check: "Verificar",

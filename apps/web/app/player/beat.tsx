@@ -1,6 +1,7 @@
 import { fill } from "@learning-routes/core/copy/fill";
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback } from "react";
 import { BlockView } from "../app-pages/lesson-blocks";
+import { HEARD } from "../explainer/explainer-text";
 import { Diagram } from "./diagrams";
 import { CodeCheck, OpenAnswer, WorkedExample } from "./practice";
 import { Cards, Check, Scenario } from "./questions-choose";
@@ -78,16 +79,47 @@ function BeatHead({
   );
 }
 
+/**
+ * A beat that is read or watched. An explainer is heard to its end before the topic goes on: the
+ * player under it says so, and its passing every chapter is the answer the player sends.
+ */
+function Reading({ props, children }: { props: BeatProps; children: ReactNode }) {
+  const { words } = usePlayer();
+  const { beat, setSubmission } = props;
+  const watched = beat.kind === "motion" && beat.data.scene === "explainer";
+  // Listened for from the moment the box is in the page, before the player's own effects run,
+  // so a video already passed in an earlier visit is heard too.
+  const listen = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (!(watched && element)) {
+        return;
+      }
+      const heard = () => setSubmission({ heard: true });
+      element.addEventListener(HEARD, heard);
+      return () => element.removeEventListener(HEARD, heard);
+    },
+    [watched, setSubmission],
+  );
+  return (
+    <div className="p-reading" ref={listen}>
+      {children}
+      {watched && beat.gating && !beat.state?.done ? (
+        <p className="p-note">{words.finishVideo}</p>
+      ) : null}
+    </div>
+  );
+}
+
 export function Beat({ props, index, total }: { props: BeatProps; index: number; total: number }) {
   const { locale, source } = usePlayer();
   const { beat } = props;
   const Asks = ASKS[beat.kind];
   if (!Asks) {
     return (
-      <div className="p-reading">
+      <Reading props={props}>
         <BeatHead props={props} index={index} total={total} titled={false} />
         <BlockView block={beat} locale={locale} source={source} question={() => null} creator="" />
-      </div>
+      </Reading>
     );
   }
   return (

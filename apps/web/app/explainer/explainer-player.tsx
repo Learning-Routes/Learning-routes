@@ -12,7 +12,7 @@ import { type Answer, Bar, Chapters, Check } from "./explainer-controls";
 import type { Frame } from "./explainer-frame";
 import { PieceView } from "./explainer-pieces";
 import { keyAction, loadPlace, usePlans, useStage, useTicker } from "./explainer-playback";
-import { type Progress, useProgress } from "./explainer-progress";
+import { type Progress, useHeardSignal, useProgress } from "./explainer-progress";
 import type { ExplainerProps } from "./explainer-text";
 import "./explainer.css";
 import "./explainer-ui.css";
@@ -239,9 +239,10 @@ export default function ExplainerPlayer(props: ExplainerProps) {
   const { chapters, plans, plan, at, run, flow, progress, captions, rate, question } = player;
   const { actions, onKey, changeRate } = player;
   const chapter = chapters[at];
+  const root = useHeardSignal(progress.reached >= chapters.length);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: the keys are shortcuts; every action is also a button
-    <div className="xp-player" onKeyDown={onKey}>
+    <div className="xp-player" onKeyDown={onKey} ref={root}>
       <div className="xp-frame">
         <Stage
           frame={run.stage.frame}

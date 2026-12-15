@@ -6,6 +6,8 @@ export interface PlayerText {
   askTutor: string;
   /** {n} is the beat's place, {total} how many the topic has. */
   beatOf: string;
+  /** Under an explainer in the player, until it is heard to its end. */
+  finishVideo: string;
   check: string;
   next: string;
   continue: string;

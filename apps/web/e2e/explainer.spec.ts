@@ -14,6 +14,7 @@ test.use({ locale: "es-ES" });
 
 const QUESTION = /Llegas a una fiesta/;
 const AT_THE_START = /^0:00 /;
+const CONTINUE = /Continuar/;
 const FIRST_CHAPTER = /Saludar según la hora/;
 const SECOND_CHAPTER = /Presentarte/;
 const THIRD_CHAPTER = /Despedirte/;
@@ -140,3 +141,36 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(await serious()).toEqual([]);
   });
 }
+
+test("in the student's player, the topic goes on only once the whole video was heard", async ({
+  page,
+}) => {
+  await onTheExplainer(page);
+  const enrollment = new URL(page.url()).pathname.split("/")[2];
+  await page.goto(new URL(`/mis-rutas/${enrollment}/tema/1`, page.url()).href);
+  await page.locator(".player .p-content").waitFor();
+  await page.locator(".p-primary").click();
+  await page.getByText("Por lo que vas a usar mañana.").click();
+  await page.locator(".p-primary").click();
+  await page.getByRole("button", { name: CONTINUE }).first().click();
+  await page.locator(".p-content .xp-player").waitFor();
+  await expect(page.getByText("Termina el video para seguir")).toBeVisible();
+  await expect(page.locator(".p-primary")).toBeDisabled();
+  const rights = [
+    "Good evening!",
+    "Nice to meet you too.",
+    "See you tomorrow!",
+    "Good morning, luego Nice to meet you, luego See you later",
+  ];
+  for (const [index, right] of rights.entries()) {
+    if (index === 0) {
+      await page.getByRole("button", { name: "Reproducir" }).click();
+    }
+    await page.clock.fastForward("03:00");
+    await page.getByRole("button", { name: right }).click();
+    if (index < rights.length - 1) {
+      await page.getByRole("button", { name: "Siguiente capítulo" }).click();
+    }
+  }
+  await expect(page.locator(".p-primary")).toBeEnabled();
+});
