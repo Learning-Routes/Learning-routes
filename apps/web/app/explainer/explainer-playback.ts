@@ -13,6 +13,10 @@ const SAVE_EVERY = 5;
 export interface Saved {
   chapter: number;
   at: number;
+  /** The furthest chapter open: the ones before it were answered right. */
+  reached?: number;
+  /** How far into that chapter the learner has heard, the limit of skipping ahead. */
+  furthest?: number;
 }
 
 export function loadPlace(key: string): Saved | null {
