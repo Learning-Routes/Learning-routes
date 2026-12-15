@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadPlace, savePlace } from "./explainer-playback";
+import { HEARD } from "./explainer-text";
 
 // The video goes in order: a chapter opens once the one before it was answered right, and inside
 // the chapter not yet passed the learner can go back but not skip ahead of what they have heard.
@@ -64,4 +65,15 @@ export function useProgress(key: string, count: number): Progress {
     }),
     [reached, heard, pass, write],
   );
+}
+
+/** Tells the page around the player, once, that every chapter was passed (see HEARD). */
+export function useHeardSignal(heard: boolean) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (heard) {
+      root.current?.dispatchEvent(new CustomEvent(HEARD, { bubbles: true }));
+    }
+  }, [heard]);
+  return root;
 }

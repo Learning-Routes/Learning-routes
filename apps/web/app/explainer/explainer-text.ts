@@ -3,6 +3,9 @@ import type { ExplainerText } from "@learning-routes/core/copy/explainer";
 
 // What the shell and the player both need: their props, and a few rules about an explainer's words.
 
+/** Sent up from the player once every chapter was passed, so a lesson player can let the learner on. */
+export const HEARD = "lr:explainer-heard";
+
 export interface ExplainerProps {
   explainer: Explainer;
   id: string;

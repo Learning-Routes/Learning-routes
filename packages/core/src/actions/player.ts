@@ -1,9 +1,9 @@
 import * as z from "zod";
 import { lessonView } from "../content/lesson-view";
-import { fromLearner, gates } from "../content/player-view";
+import { fromLearner, required } from "../content/player-view";
 import type { Snapshot } from "../content/snapshot";
 import { fsrsRating, newAttempt, recordSubmission } from "../learning/attempt";
-import { answerable, grade } from "../learning/grader";
+import { grade } from "../learning/grader";
 import { detailOf, explanationOf, revealsSolution, solutionOf } from "../learning/player-feedback";
 import type { LocalizedText } from "../localized-text";
 import type { ProgressRecord } from "../repos/ports";
@@ -234,9 +234,7 @@ export const lessonFinish = defineAction({
       const passed = new Set(
         record.blocks.filter((b) => b.completedAt !== null).map((b) => b.blockId),
       );
-      const missing = view.blocks.filter(
-        (b) => gates(b.kind) && answerable({ type: b.kind, ...b.data }) && !passed.has(b.id),
-      );
+      const missing = view.blocks.filter((b) => required(b.kind, b.data) && !passed.has(b.id));
       if (missing.length > 0) {
         return { done: false, missing: missing.map((b) => b.id) };
       }

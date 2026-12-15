@@ -6,6 +6,7 @@ export const es: PlayerText = {
   close: "Cerrar la lección",
   askTutor: "Pregúntale al tutor",
   beatOf: "{n} / {total}",
+  finishVideo: "Termina el video para seguir: cada capítulo se abre al responder bien el anterior.",
   check: "Comprobar",
   next: "Siguiente",
   continue: "Continuar",
