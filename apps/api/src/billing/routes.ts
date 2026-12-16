@@ -5,7 +5,7 @@ import type { EmailSender } from "../auth/email";
 import { recordPolarEvent } from "../db/repos/billing";
 import { withClient, withDb } from "../db/with-db";
 import { logEvent } from "../log";
-import { checkoutUrl, portalUrl, productsOf } from "./polar";
+import { checkoutUrl, offersOf, portalUrl, productsOf } from "./polar";
 import { grantOf, isGenuine } from "./webhook";
 
 // Paying (Platform STEP 26). /api/billing/* acts for the session's user only; /webhooks/polar is
@@ -28,6 +28,28 @@ export function billingRoutes(app: Hono<{ Bindings: Env }>, emailSender: Sender)
   app.post("/api/billing/checkout", (c) => checkout(c, emailSender));
   app.post("/api/billing/portal", (c) => portal(c, emailSender));
   app.post("/webhooks/polar", webhook);
+  app.get("/api/billing/offers", offers);
+}
+
+// The same for everyone and changed rarely, so an isolate keeps it ten minutes instead of asking
+// Polar on every locked lesson.
+const OFFERS_TTL_MS = 10 * 60 * 1000;
+let remembered: { at: number; offers: Awaited<ReturnType<typeof offersOf>> } | null = null;
+
+/** What is for sale and its price. */
+async function offers(c: Ctx) {
+  try {
+    if (remembered === null || Date.now() - remembered.at > OFFERS_TTL_MS) {
+      remembered = { at: Date.now(), offers: await offersOf(c.env) };
+    }
+    const listed = remembered.offers;
+    c.header("Cache-Control", "public, max-age=600");
+    return c.json({ ok: true, offers: listed });
+  } catch (error) {
+    logEvent({ message: "billing.offers failed", error: (error as Error).message });
+    c.header("Cache-Control", "no-store");
+    return c.json({ ok: false, code: "unavailable" }, 503);
+  }
 }
 
 const signedIn = (c: Ctx, emailSender: Sender) =>
