@@ -5,6 +5,7 @@ import config from "../../drizzle.config";
 // grows past the 300-line limit.
 const CONTEXTS = [
   "auth",
+  "billing",
   "catalog",
   "community",
   "content",

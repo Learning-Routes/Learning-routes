@@ -6,6 +6,7 @@ import { ENROLLMENT, ENROLLMENTS, ROUTE, SPACE, testCtx, testWorld } from "./tes
 
 const FIRST = "0192d3a0-0000-7000-8000-0000000000c1";
 const SECOND = "0192d3a0-0000-7000-8000-0000000000c2";
+const SECOND_MODULE = "0192d3a0-0000-7000-8000-0000000000d2";
 
 // The test world's published route, with two topics in its first module.
 function worldWithTopics() {
@@ -53,5 +54,26 @@ describe("enrollment.map", () => {
   it("does not exist for another student", async () => {
     const answer = await mapOf(worldWithTopics(), ENROLLMENTS["student-2"]);
     expect(answer).toMatchObject({ ok: false, code: "not_found" });
+  });
+
+  it("keeps a paid route's later modules locked until the student pays, or holds Plus", async () => {
+    for (const bought of ["route", "plus"] as const) {
+      const world = worldWithTopics();
+      const snapshot = world.versions.get(`${ROUTE}:1`)?.snapshot;
+      if (!snapshot) {
+        throw new Error("the test world has a published route");
+      }
+      snapshot.route.pricing = "paid";
+      snapshot.modules.push({
+        ...structuredClone(snapshot.modules[0] as (typeof snapshot.modules)[number]),
+        id: SECOND_MODULE,
+        position: "Z",
+      });
+      const locks = async () =>
+        ((await mapOf(world)) as { output: RouteMapView }).output.modules.map((m) => m.locked);
+      expect(await locks()).toEqual([false, true]);
+      world.paid.add(bought === "route" ? `student-1:${ROUTE}` : "student-1:plus");
+      expect(await locks()).toEqual([false, false]);
+    }
   });
 });

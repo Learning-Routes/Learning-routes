@@ -44,8 +44,11 @@ export function apexOf(url: URL, { creatorDomain }: Pick<Hosts, "creatorDomain">
 }
 
 const API_PATH = /^\/api(\/|$)/;
+/** Polar's payment events (Platform STEP 26): the API Worker answers them, on the app's host. */
+const WEBHOOK_PATH = /^\/webhooks\/polar$/;
 
-export const isApiPath = (url: URL) => API_PATH.test(url.pathname);
+export const isApiPath = (url: URL) =>
+  API_PATH.test(url.pathname) || WEBHOOK_PATH.test(url.pathname);
 
 /** What the MCP Worker answers (Platform STEP 5): the server, and the OAuth provider it holds. */
 const MCP_PATH =

@@ -4,6 +4,7 @@ import { query, URLS } from "./connect";
 // The second fence (Platform STEP 2 §3.4–§3.7): row-level security on every table
 // with space_id or user_id, Better Auth's apart.
 const TENANT_TABLES = [
+  "access_grants",
   "action_log",
   "blocks",
   "cards",

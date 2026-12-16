@@ -32,13 +32,18 @@ export const tutorAsk = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   async run(ctx, input, given) {
     const { spaceId } = inSpace(given);
-    const { snapshot, space } = await ownReading(
+    const { snapshot, space, paid } = await ownReading(
       ctx.repos,
       spaceId,
       input.enrollmentId,
       ctx.actor.userId,
     );
-    const view = lessonView(snapshot, input.topic, { spaceId, kind: "p", creator: space.name });
+    const view = lessonView(snapshot, input.topic, {
+      spaceId,
+      kind: "p",
+      creator: space.name,
+      paid,
+    });
     if (view === null || view.locked || (input.beat != null && input.beat >= view.blocks.length)) {
       throw refused("not_found");
     }

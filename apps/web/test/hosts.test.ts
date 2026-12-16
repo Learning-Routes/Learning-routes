@@ -5,6 +5,7 @@ import {
   creatorSlugOf,
   INTERNAL_PREFIX,
   internalRequest,
+  isApiPath,
   isAppPathElsewhere,
 } from "../workers/hosts";
 
@@ -124,5 +125,15 @@ describe("www", () => {
   it("leaves every other host alone", () => {
     expect(apexOf(new URL("https://learningroutes.com/"), hosts)).toBeNull();
     expect(apexOf(new URL("https://mariana.learningroutes.com/"), hosts)).toBeNull();
+  });
+});
+
+describe("what the API Worker answers", () => {
+  it("is /api/* and Polar's payment events, nothing else", () => {
+    const at = (path: string) => isApiPath(new URL(`https://learningroutes.com${path}`));
+    expect(at("/api/a/lesson.read")).toBe(true);
+    expect(at("/webhooks/polar")).toBe(true);
+    expect(at("/webhooks/other")).toBe(false);
+    expect(at("/es/rutas")).toBe(false);
   });
 });

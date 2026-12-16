@@ -5,6 +5,7 @@ import { defineConfig } from "drizzle-kit";
 // through Hyperdrive; locally the default is docker-compose.yml's.
 const CONTEXTS = [
   "auth",
+  "billing",
   "catalog",
   "community",
   "content",

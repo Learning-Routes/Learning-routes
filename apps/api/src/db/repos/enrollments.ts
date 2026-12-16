@@ -3,10 +3,20 @@ import { type Snapshot, upcastSnapshot } from "@learning-routes/core/content/sna
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import type { Enrollments, RepoResult } from "@learning-routes/core/repos/ports";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { accessGrants } from "../schema/billing";
 import { enrollments, progress } from "../schema/learning";
 import { memberships, spaces } from "../schema/tenancy";
 import { routeVersions } from "../schema/versions";
 import { attempt, type Db, fail, ok } from "./shared";
+
+// Whether the enrollment's person holds an open purchase of its route, or Plus (Platform STEP 26).
+// RLS shows a person only their own grants, and ownReading keeps only their own enrollment.
+const PAID = sql<boolean>`exists (
+  select 1 from ${accessGrants}
+   where ${accessGrants.userId} = ${enrollments.userId}
+     and (${accessGrants.routeId} = ${enrollments.routeId} or ${accessGrants.kind} = 'plus')
+     and (${accessGrants.status} = 'active'
+          or (${accessGrants.status} = 'canceled' and ${accessGrants.endsAt} > now())))`;
 
 // Enrollments on Postgres (Platform STEP 2 §4). Joining is app.enroll's: it acts
 // for the transaction's user, and only for them.
@@ -85,6 +95,45 @@ async function listOwn(db: Db, userId: string) {
   };
 }
 
+/** An enrollment with its version, space and whether it is paid for, in one query. */
+async function reading(db: Db, spaceId: string, enrollmentId: string) {
+  const [row] = await db
+    .select({
+      id: enrollments.id,
+      spaceId: enrollments.spaceId,
+      routeId: enrollments.routeId,
+      userId: enrollments.userId,
+      pinnedVersion: enrollments.pinnedVersion,
+      status: enrollments.status,
+      snapshot: routeVersions.snapshot,
+      snapshotFormat: routeVersions.snapshotFormat,
+      spaceName: spaces.name,
+      brandColor: spaces.brandColor,
+      paid: PAID,
+    })
+    .from(enrollments)
+    .innerJoin(
+      routeVersions,
+      and(
+        eq(routeVersions.routeId, enrollments.routeId),
+        eq(routeVersions.version, enrollments.pinnedVersion),
+        eq(routeVersions.spaceId, enrollments.spaceId),
+      ),
+    )
+    .innerJoin(spaces, eq(spaces.id, enrollments.spaceId))
+    .where(and(eq(enrollments.id, enrollmentId), eq(enrollments.spaceId, spaceId)));
+  if (row === undefined) {
+    return fail("not_found");
+  }
+  const { snapshot, snapshotFormat, spaceName, brandColor, paid, ...enrollment } = row;
+  return ok({
+    enrollment,
+    snapshot: upcastSnapshot(snapshotFormat, snapshot),
+    space: { name: spaceName, brandColor },
+    paid: paid === true,
+  });
+}
+
 export const enrollmentsRepo = (db: Db): Enrollments => ({
   listOwn: (userId) => listOwn(db, userId),
   async get(spaceId, enrollmentId) {
@@ -101,41 +150,7 @@ export const enrollmentsRepo = (db: Db): Enrollments => ({
       .where(and(eq(enrollments.id, enrollmentId), eq(enrollments.spaceId, spaceId)));
     return row === undefined ? fail("not_found") : ok(row);
   },
-  async reading(spaceId, enrollmentId) {
-    const [row] = await db
-      .select({
-        id: enrollments.id,
-        spaceId: enrollments.spaceId,
-        routeId: enrollments.routeId,
-        userId: enrollments.userId,
-        pinnedVersion: enrollments.pinnedVersion,
-        status: enrollments.status,
-        snapshot: routeVersions.snapshot,
-        snapshotFormat: routeVersions.snapshotFormat,
-        spaceName: spaces.name,
-        brandColor: spaces.brandColor,
-      })
-      .from(enrollments)
-      .innerJoin(
-        routeVersions,
-        and(
-          eq(routeVersions.routeId, enrollments.routeId),
-          eq(routeVersions.version, enrollments.pinnedVersion),
-          eq(routeVersions.spaceId, enrollments.spaceId),
-        ),
-      )
-      .innerJoin(spaces, eq(spaces.id, enrollments.spaceId))
-      .where(and(eq(enrollments.id, enrollmentId), eq(enrollments.spaceId, spaceId)));
-    if (row === undefined) {
-      return fail("not_found");
-    }
-    const { snapshot, snapshotFormat, spaceName, brandColor, ...enrollment } = row;
-    return ok({
-      enrollment,
-      snapshot: upcastSnapshot(snapshotFormat, snapshot),
-      space: { name: spaceName, brandColor },
-    });
-  },
+  reading: (spaceId, enrollmentId) => reading(db, spaceId, enrollmentId),
   enroll: (routeId) => enroll(db, routeId),
   // app.upgrade_enrollment acts only on the transaction user's own active enrollment.
   upgrade: (spaceId, enrollmentId) =>

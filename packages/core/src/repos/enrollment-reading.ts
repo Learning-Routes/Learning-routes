@@ -16,4 +16,6 @@ export interface EnrollmentReading {
   enrollment: EnrollmentRecord;
   snapshot: Snapshot;
   space: { name: LocalizedText; brandColor: string | null };
+  /** Whether the enrollment's person holds an open purchase of this route, or Plus (Platform STEP 26). */
+  paid: boolean;
 }

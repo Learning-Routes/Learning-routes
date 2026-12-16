@@ -9,6 +9,8 @@ export { TEST_SECRET };
 // Sent sign-in links are kept instead of mailed.
 
 export const APP = "https://app.example.test";
+/** Standard Webhooks form: whsec_ and a base64 key. Test-only. */
+export const POLAR_TEST_SECRET = `whsec_${btoa("test-only-polar-signing-key-0123456789")}`;
 
 export function harness() {
   const sent: MagicLinkMessage[] = [];
@@ -39,6 +41,12 @@ export function harness() {
     BETTER_AUTH_SECRET: TEST_SECRET,
     TURNSTILE_SECRET: "test-turnstile-secret",
     TURNSTILE_HOSTNAMES: "app.example.test",
+    // Payments (Platform STEP 26): a test-only signing secret and product ids; no token, so no
+    // test ever reaches Polar.
+    POLAR_WEBHOOK_SECRET: POLAR_TEST_SECRET,
+    POLAR_PLUS_MONTH: "prod-plus-month",
+    POLAR_PLUS_YEAR: "prod-plus-year",
+    POLAR_ROUTE_PRODUCTS: "{}",
     PURGE_QUEUE: { send: async (message: { tags: string[] }) => void purges.push(message) },
   } as unknown as Env;
   const ctx = {

@@ -6,6 +6,7 @@ import { AUTH_PATH, createAuth } from "./auth/auth";
 import { confirmRoutes } from "./auth/confirm";
 import type { EmailSender } from "./auth/email";
 import { handoffRoutes } from "./auth/handoff";
+import { billingRoutes } from "./billing/routes";
 import { withClient } from "./db/with-db";
 import { invitationRoutes } from "./invitations";
 import { requestLog } from "./log";
@@ -45,6 +46,7 @@ export function createApp(deps: AppDeps) {
   handoffRoutes(app, deps.emailSender);
   actionRoutes(app, deps.emailSender);
   startRoutes(app);
+  billingRoutes(app, deps.emailSender);
   invitationRoutes(app, deps.emailSender);
   applyRoutes(app, deps.emailSender, deps.siteverifyFetch ?? ((...args) => fetch(...args)));
   app.on(["GET", "POST"], `${AUTH_PATH}/*`, (c) =>

@@ -70,6 +70,7 @@ describe("the security definer functions", () => {
       "mark_published",
       "member_space_ids",
       "published_route_titles",
+      "record_polar_event",
       "set_enrollment_status",
       "upgrade_enrollment",
     ];
