@@ -1,6 +1,8 @@
 import { runAction } from "@learning-routes/core/actions/define";
 import { TOOL_ACTIONS } from "@learning-routes/core/actions/tool-actions";
 import { AGENT_TEXT } from "@learning-routes/core/copy/agent";
+import { isLocale } from "@learning-routes/core/locales";
+import { paths, routeRef } from "@learning-routes/core/paths";
 import type { RouteDraft } from "@learning-routes/core/repos/ports";
 import { writtenByAgent } from "@learning-routes/core/studio/check-order";
 import { builtOf, lessonPreviewOf, plannedOf } from "@learning-routes/core/studio/draft";
@@ -200,12 +202,17 @@ export class Effects {
       const space = await transactionAs(db, caller.userId, (tx) =>
         runAction(TOOL_ACTIONS, "space.get", { spaceId: caller.spaceId }, ctxFor(tx, caller)),
       );
-      return draft && space.ok ? { draft, slug: (space.output as { slug: string }).slug } : null;
+      return draft && space.ok
+        ? { draft, ...(space.output as { slug: string; defaultLocale: string }) }
+        : null;
     });
     if (!found) {
       return "There is no such route in this space.";
     }
-    const address = `${found.slug}.${this.env.CREATOR_DOMAIN}/${found.draft.route.slug}`;
+    // The route's own address, under the space's language (Platform STEP 25), as publishing answers.
+    const lang = isLocale(found.defaultLocale) ? found.defaultLocale : "es";
+    const path = paths.route(lang, routeRef(found.slug, found.draft.route.slug));
+    const address = `${new URL(this.env.APP_ORIGIN).host}${path}`;
     this.agent.setConversation(this.seat.conversationId, { pending_publish: routeId });
     this.emit({ type: "confirming", address, price: formatted(found.draft, this.seat.locale) });
     return "The publish button is shown. Wait: only the creator can press it.";

@@ -174,7 +174,11 @@ test("a creator builds and publishes with the assistant, and a student completes
     await expect(page.locator(".studio-confirm")).toContainText("12", TURN);
     expect(events().some((event) => event.type === "published")).toBe(false);
     await page.getByRole("button", { name: "Sí, publícala" }).click();
-    await expect(page.locator(".studio-toast")).toContainText(`Publicada en ${slug}.`, TURN);
+    // The route's own address, under its creator (Platform STEP 25).
+    await expect(page.locator(".studio-toast")).toContainText(
+      `/es/rutas/${slug}/fracciones-desde-cero`,
+      TURN,
+    );
   });
 
   await test.step("8. the public page shows the route, its first module free", async () => {
