@@ -439,7 +439,7 @@ describe("every table holds what core's domain schemas allow", () => {
                                'stored_files', 'community_posts', 'community_reactions',
                                'community_reports', 'community_follows', 'community_blocks',
                                'community_bans', 'notifications', 'tutor_questions',
-                               'image_generations')`,
+                               'image_generations', 'access_grants', 'polar_events')`,
       );
       expect(rows.map((row: { relname: string }) => row.relname).sort()).toEqual(
         [...TABLES].sort(),

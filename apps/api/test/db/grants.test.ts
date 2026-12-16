@@ -61,6 +61,8 @@ const EXPECTED: Record<string, string[]> = {
   community_blocks: ["DELETE", "INSERT", "SELECT"],
   community_bans: ["DELETE", "INSERT", "SELECT"],
   notifications: ["SELECT"],
+  // What was paid for (Platform STEP 26): read here, written only by app.record_polar_event.
+  access_grants: ["SELECT"],
   // The learner's tutor (Platform STEP 20): a question no model answered is given back.
   tutor_questions: ["DELETE", "INSERT", "SELECT"],
   // Route images (Platform STEP 20): an image no model made is given back.
@@ -189,6 +191,7 @@ const GRANTS_FILES = [
   "0041_community_grants",
   "0044_tutor_grants",
   "0047_images_grants",
+  "0050_billing_grants",
 ].map((tag) => new URL(`../../drizzle/${tag}.sql`, import.meta.url));
 const PRIVILEGES = `select coalesce(string_agg(entry, ',' order by entry), '')
                       as all
