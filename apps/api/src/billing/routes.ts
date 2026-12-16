@@ -31,18 +31,11 @@ export function billingRoutes(app: Hono<{ Bindings: Env }>, emailSender: Sender)
   app.get("/api/billing/offers", offers);
 }
 
-// The same for everyone and changed rarely, so an isolate keeps it ten minutes instead of asking
-// Polar on every locked lesson.
-const OFFERS_TTL_MS = 10 * 60 * 1000;
-let remembered: { at: number; offers: Awaited<ReturnType<typeof offersOf>> } | null = null;
-
 /** What is for sale and its price. */
 async function offers(c: Ctx) {
   try {
-    if (remembered === null || Date.now() - remembered.at > OFFERS_TTL_MS) {
-      remembered = { at: Date.now(), offers: await offersOf(c.env) };
-    }
-    const listed = remembered.offers;
+    // Read from Polar each time: only a locked topic asks, and the prices must be Polar's own.
+    const listed = await offersOf(c.env);
     c.header("Cache-Control", "public, max-age=600");
     return c.json({ ok: true, offers: listed });
   } catch (error) {
