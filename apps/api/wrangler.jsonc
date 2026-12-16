@@ -39,11 +39,11 @@
     "TURNSTILE_HOSTNAMES": "learningroutes.com",
     // Where an asset's address points: the content host (Platform STEP 9 §1).
     "CONTENT_ORIGIN": "https://lrusercontent.com",
-    // Payments (Platform STEP 26): Polar's sandbox until the owner says production. What each
+    // Payments (Platform STEP 26): Polar in production since the owner said so (16 Dec). What each
     // product opens; the prices live in Polar. No route is sold for good: access is Plus (16 Dec).
-    "POLAR_SERVER": "sandbox",
-    "POLAR_PLUS_MONTH": "55eb439c-e16b-4694-8565-4fa4f2f46d75",
-    "POLAR_PLUS_YEAR": "9d4c3c32-d438-49b1-b5ef-e7a0ec46d2b9",
+    "POLAR_SERVER": "production",
+    "POLAR_PLUS_MONTH": "b3700a2e-c9cc-44b2-9cd3-0d4c4adcc2ff",
+    "POLAR_PLUS_YEAR": "940705cc-369a-48b5-9039-74805ebe8ec6",
     "POLAR_ROUTE_PRODUCTS": "{}"
   },
   // Cloudflare Email Sending: sign-in links, from this one address only. The
