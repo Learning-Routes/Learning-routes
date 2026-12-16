@@ -83,7 +83,15 @@ function BeatHead({
  * A beat that is read or watched. An explainer is heard to its end before the topic goes on: the
  * player under it says so, and its passing every chapter is the answer the player sends.
  */
-function Reading({ props, children }: { props: BeatProps; children: ReactNode }) {
+function Reading({
+  props,
+  head,
+  children,
+}: {
+  props: BeatProps;
+  head: ReactNode;
+  children: ReactNode;
+}) {
   const { words } = usePlayer();
   const { beat, setSubmission } = props;
   const watched = beat.kind === "motion" && beat.data.scene === "explainer";
@@ -102,10 +110,12 @@ function Reading({ props, children }: { props: BeatProps; children: ReactNode })
   );
   return (
     <div className="p-reading" ref={listen}>
-      {children}
+      {head}
+      {/* Above the video, where it is seen before the button that waits for it. */}
       {watched && beat.gating && !beat.state?.done ? (
         <p className="p-note">{words.finishVideo}</p>
       ) : null}
+      {children}
     </div>
   );
 }
@@ -116,8 +126,10 @@ export function Beat({ props, index, total }: { props: BeatProps; index: number;
   const Asks = ASKS[beat.kind];
   if (!Asks) {
     return (
-      <Reading props={props}>
-        <BeatHead props={props} index={index} total={total} titled={false} />
+      <Reading
+        props={props}
+        head={<BeatHead props={props} index={index} total={total} titled={false} />}
+      >
         <BlockView block={beat} locale={locale} source={source} question={() => null} creator="" />
       </Reading>
     );
