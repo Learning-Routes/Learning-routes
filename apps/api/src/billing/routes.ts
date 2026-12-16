@@ -1,12 +1,12 @@
-import { sql } from "drizzle-orm";
 import type { Context, Hono } from "hono";
 import * as z from "zod";
 import { createAuth } from "../auth/auth";
 import type { EmailSender } from "../auth/email";
+import { recordPolarEvent } from "../db/repos/billing";
 import { withClient, withDb } from "../db/with-db";
 import { logEvent } from "../log";
 import { checkoutUrl, portalUrl, productsOf } from "./polar";
-import { type GrantChange, grantOf, isGenuine } from "./webhook";
+import { grantOf, isGenuine } from "./webhook";
 
 // Paying (Platform STEP 26). /api/billing/* acts for the session's user only; /webhooks/polar is
 // Polar's, outside /api/* since it carries no Origin, and trusted only once its signature checks.
@@ -102,7 +102,7 @@ async function webhook(c: Ctx) {
   try {
     const change = grantOf(type, event.data ?? {}, productsOf(c.env));
     await withDb(c.env, c.executionCtx, null, (tx) =>
-      tx.execute(recordEvent(delivery.id, type, change)),
+      recordPolarEvent(tx, delivery.id, type, change),
     );
   } catch (error) {
     // Polar retries a refused delivery and shows it in its dashboard.
@@ -110,12 +110,4 @@ async function webhook(c: Ctx) {
     return c.body(null, 422);
   }
   return c.body(null, 202);
-}
-
-/** The one write a verified event makes; drizzle binds every value. */
-function recordEvent(eventId: string, type: string, change: GrantChange | null) {
-  return sql`select app.record_polar_event(${eventId}, ${type}, ${change?.buyer ?? null}::uuid,
-    ${change?.kind ?? null}, ${change?.spaceId ?? null}::uuid, ${change?.routeId ?? null}::uuid,
-    ${change?.status ?? null}, ${change?.ref ?? null},
-    ${change?.endsAt?.toISOString() ?? null}::timestamptz)`;
 }
