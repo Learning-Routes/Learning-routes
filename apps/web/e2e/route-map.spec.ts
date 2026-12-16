@@ -6,9 +6,9 @@ import { SCREENS } from "./screens";
 
 test.use({ locale: "es-ES" });
 
-const FIRST_READING = /\/mis-rutas\/[^/]+\/tema\/1$/;
+const FIRST_READING = /\/rutas\/.+\/aprender\/1$/;
 const LIVE = /is-live/;
-const A_MAP = /\/mis-rutas\/[^/]+\/mapa$/;
+const A_MAP = /\/rutas\/.+\/aprender$/;
 const camera = (page: import("@playwright/test").Page) =>
   page.locator(".jm-world").evaluate((world) => (world as HTMLElement).style.transform);
 

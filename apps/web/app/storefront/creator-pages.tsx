@@ -1,5 +1,6 @@
 import { CREATOR_TEXT } from "@learning-routes/core/copy/creator";
 import type { LocaleCode } from "@learning-routes/core/locales";
+import { paths, routeRef } from "@learning-routes/core/paths";
 import type { PublicRoute, PublicSpace } from "@learning-routes/public-read/reads";
 import { braidShapes } from "@learning-routes/route-map/route-shape";
 import { ButtonLink } from "../ui/button";
@@ -50,11 +51,19 @@ export function CreatorWeave({ routes }: { routes: PublicRoute[] }) {
   );
 }
 
-function CreatorRoute({ route, locale }: { route: PublicRoute; locale: LocaleCode }) {
+function CreatorRoute({
+  route,
+  locale,
+  spaceSlug,
+}: {
+  route: PublicRoute;
+  locale: LocaleCode;
+  spaceSlug: string;
+}) {
   const words = CREATOR_TEXT[locale];
   return (
     <li>
-      <a className="creator-route" href={`/${route.slug}`}>
+      <a className="creator-route" href={paths.route(locale, routeRef(spaceSlug, route.slug))}>
         <div>
           <h3 className="creator-route-title">
             {inLocale(route.title, locale, route.sourceLocale)}
@@ -118,7 +127,12 @@ export function CreatorPage({
           ) : (
             <ul className="creator-route-list">
               {routes.map((route) => (
-                <CreatorRoute key={route.routeId} route={route} locale={locale} />
+                <CreatorRoute
+                  key={route.routeId}
+                  route={route}
+                  locale={locale}
+                  spaceSlug={space.slug}
+                />
               ))}
             </ul>
           )}

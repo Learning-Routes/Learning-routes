@@ -21,8 +21,8 @@ const PAGES = {
   // visitor without one, and this is the same page in software WebGL: too slow to hold to the
   // visitors' budget, so it only has a ceiling that catches a large regression.
   "landing, the map forced": `http://localhost:${PROXY_PORT}/es#mapa`,
-  catalog: `http://localhost:${PROXY_PORT}/es/explorar`,
-  "route page": `http://mariana-ortega.localhost:${PROXY_PORT}/portugues-para-viajar`,
+  catalog: `http://localhost:${PROXY_PORT}/es/rutas`,
+  "route page": `http://localhost:${PROXY_PORT}/es/rutas/mariana-ortega/portugues-para-viajar`,
 };
 const TEXT = /^(text\/|application\/(javascript|json)|image\/svg)/;
 const RUNS = 3;

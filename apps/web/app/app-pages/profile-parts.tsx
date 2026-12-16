@@ -8,6 +8,7 @@ import { TextLink } from "../ui/parts";
 import { ProgressRing, RouteCover } from "../ui/route-cover";
 import { RouteFigure } from "../ui/route-figure";
 import { CopyLine } from "./copy-line";
+import { mapHref, practiceHref } from "./enrollment-links";
 
 // The profile's two halves: how far one has come, drawn on each route's real shape, and, for
 // whoever teaches, the way in for their assistant.
@@ -15,8 +16,7 @@ import { CopyLine } from "./copy-line";
 export const topicsOf = (enrollment: OwnEnrollment) =>
   enrollment.lessonsPerModule.reduce((sum, count) => sum + count, 0);
 
-export const practiceOf = (enrollment: OwnEnrollment) =>
-  `/mis-rutas/${enrollment.enrollmentId}/tema/${enrollment.place.number}`;
+export const practiceOf = (enrollment: OwnEnrollment) => practiceHref(enrollment);
 
 // Narrower than the card is wide, so the stations draw large enough to read.
 const LINE_BOX = { width: 640, height: 84 };
@@ -60,9 +60,7 @@ export function RouteProgress({
       <p className="pf-meta pf-where">
         <b>{count}</b>
         {place.finished || next === "" ? words.finished : filled(words.nextTopic, { topic: next })}{" "}
-        <TextLink href={`/mis-rutas/${enrollment.enrollmentId}/mapa`}>
-          {routeMapWords.seeMap}
-        </TextLink>
+        <TextLink href={mapHref(enrollment)}>{routeMapWords.seeMap}</TextLink>
       </p>
       {place.finished || place.title === null ? null : (
         <ButtonLink size="small" href={practiceOf(enrollment)}>

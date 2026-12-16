@@ -1,11 +1,12 @@
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import { data } from "react-router";
 import { alternates } from "../../alternates";
 import { pageContext } from "../../context";
 import { storefrontHeaders } from "../../storefront/cache";
 import { CreatorPage } from "../../storefront/creator-pages";
 import "../../storefront/creator.css";
-import { pageLocale, withLang } from "../../storefront/page-locale";
+import { pageLocale } from "../../storefront/page-locale";
 import { publicReads } from "../../storefront/public-reads.server";
 import { inLocale } from "../../storefront/words";
 import { storefront } from "../../surface";
@@ -56,7 +57,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
     {
       tagName: "link",
       rel: "canonical",
-      href: `${origin}${withLang("/", locale, space)}`,
+      href: `${origin}${paths.creator(locale, space.slug)}`,
     },
     ...(space.brandColor
       ? [{ tagName: "link", rel: "stylesheet", href: `/_brand/${space.brandColor.slice(1)}.css` }]
@@ -65,7 +66,12 @@ export function meta({ loaderData }: Route.MetaArgs) {
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { property: "og:image", content: `${origin}/og-${locale}.png` },
-    ...alternates(origin, space.locales as LocaleCode[], (each) => withLang("/", each, space)),
+    ...alternates(
+      origin,
+      space.locales as LocaleCode[],
+      (each) => paths.creator(each, space.slug),
+      paths.creator(space.defaultLocale as LocaleCode, space.slug),
+    ),
   ];
 }
 

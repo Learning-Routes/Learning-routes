@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { creatorHost, DEV } from "./screens";
-import { newAddress, signInContext } from "./session";
+import { creatorPage, DEV } from "./screens";
+import { newAddress, onlyEnrollment, signInContext } from "./session";
 
 // The tutor's panel in the lesson (Platform STEP 20 §A). The model's answer is stood in for here:
 // what is under test is what the learner sees and what the page sends.
@@ -10,11 +10,10 @@ test.use({ locale: "es-ES" });
 /** Signs a new person in and enrolls them in the open route; their enrollment's id. */
 async function enrolled(page: Page, who: string): Promise<string> {
   await signInContext(page.context(), newAddress(who));
-  await page.goto(`${creatorHost("mariana-ortega")}/portugues-para-viajar`);
+  await page.goto(`${creatorPage("mariana-ortega")}/portugues-para-viajar`);
   await page.getByRole("link", { name: "Empezar gratis" }).click();
-  const seguir = page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first();
-  const href = (await seguir.getAttribute("href")) ?? "";
-  return href.split("/")[2] ?? "";
+  await page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first().waitFor();
+  return onlyEnrollment(page);
 }
 
 const ANSWER = "Piensa en qué palabra saluda por la mañana. ¿Cuál de las tres lo hace?";

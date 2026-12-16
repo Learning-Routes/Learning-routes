@@ -66,7 +66,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     `/mis-rutas/${enrollment}`,
     `/mis-rutas/${enrollment}/tema/${topic}`,
     "/creador",
-    "/es/explorar",
+    "/es/rutas",
   ];
   const results = [];
   for (const path of PAGES) {

@@ -7,6 +7,7 @@ import {
   internalRequest,
   isApiPath,
   isAppPathElsewhere,
+  movedFromCreatorHost,
 } from "../workers/hosts";
 
 // A creator's pages live on their own host (Platform STEP 4 §5): one Worker, so the host
@@ -52,41 +53,59 @@ describe("which host belongs to a creator", () => {
 describe("the request a page is rendered from", () => {
   const rewritten = (url: string) => new URL(internalRequest(new Request(url), HOSTS)?.url ?? "");
 
-  it("moves a creator's paths under the creator's slug, keeping the query", () => {
-    const url = rewritten("https://mariana.learningroutes.com/guitarra?lang=en");
-    expect(url.host).toBe("mariana.learningroutes.com");
-    expect(url.pathname).toBe(`${INTERNAL_PREFIX}/mariana/guitarra`);
-    expect(url.search).toBe("?lang=en");
-    expect(rewritten("https://mariana.learningroutes.com/").pathname).toBe(
-      `${INTERNAL_PREFIX}/mariana`,
+  it("renders a route's public address from its internal path, keeping the query", () => {
+    const own = rewritten("https://learningroutes.com/es/rutas/ingles-desde-cero?x=1");
+    expect(own.pathname).toBe("/_creador/es/english-unlimited/ingles-desde-cero");
+    expect(own.search).toBe("?x=1");
+    expect(rewritten("https://learningroutes.com/en/routes/mariana/guitarra").pathname).toBe(
+      "/_creador/en/mariana/guitarra",
     );
+    expect(rewritten("https://learningroutes.com/fr/parcours").pathname).toBe("/_catalogo/fr");
   });
 
-  it("leaves the creator's colour where it is, on their host too", () => {
-    expect(rewritten("https://mariana.learningroutes.com/_brand/127c76.css").pathname).toBe(
-      "/_brand/127c76.css",
-    );
-  });
-
-  it("leaves every other host's paths as they are", () => {
+  it("leaves every other path as it is, a route's map and topics among them", () => {
     expect(rewritten("https://learningroutes.com/sign-in").pathname).toBe("/sign-in");
+    expect(
+      rewritten("https://learningroutes.com/es/rutas/ingles-desde-cero/aprender/3").pathname,
+    ).toBe("/es/rutas/ingles-desde-cero/aprender/3");
   });
 
   it("gives nobody the internal paths directly", () => {
-    expect(
-      internalRequest(new Request(`https://learningroutes.com${INTERNAL_PREFIX}/a`), HOSTS),
-    ).toBeNull();
-    // On a creator's host they fall under that creator's slug, where no route matches.
-    expect(rewritten(`https://mariana.learningroutes.com${INTERNAL_PREFIX}/ana`).pathname).toBe(
-      `${INTERNAL_PREFIX}/mariana${INTERNAL_PREFIX}/ana`,
-    );
+    for (const path of [`${INTERNAL_PREFIX}/a`, "/_creador/a", "/_catalogo/es"]) {
+      expect(internalRequest(new Request(`https://learningroutes.com${path}`), HOSTS)).toBeNull();
+    }
   });
 
   it("keeps the request's method and headers", () => {
-    const request = new Request("https://mariana.learningroutes.com/", {
+    const request = new Request("https://learningroutes.com/es/rutas/mariana", {
       headers: { "accept-language": "fr" },
     });
     expect(internalRequest(request, HOSTS)?.headers.get("accept-language")).toBe("fr");
+  });
+});
+
+describe("a creator's old host", () => {
+  const moved = (url: string, language = "es") =>
+    movedFromCreatorHost(new Request(url, { headers: { "accept-language": language } }), HOSTS);
+
+  it("moves for good to the creator's address on the app's host, in the visitor's language", () => {
+    expect(moved("https://mariana.learningroutes.com/guitarra")).toBe(
+      "https://learningroutes.com/es/rutas/mariana/guitarra",
+    );
+    expect(moved("https://mariana.learningroutes.com/", "en")).toBe(
+      "https://learningroutes.com/en/routes/mariana",
+    );
+  });
+
+  it("names a route the platform provides without its space", () => {
+    expect(moved("https://english-unlimited.learningroutes.com/ingles-desde-cero")).toBe(
+      "https://learningroutes.com/es/rutas/ingles-desde-cero",
+    );
+  });
+
+  it("keeps serving the creator's colour, and leaves the app's host alone", () => {
+    expect(moved("https://mariana.learningroutes.com/_brand/127c76.css")).toBeNull();
+    expect(moved("https://learningroutes.com/es")).toBeNull();
   });
 });
 

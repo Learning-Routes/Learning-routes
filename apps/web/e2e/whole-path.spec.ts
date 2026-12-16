@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { DEV } from "./screens";
 import { clearLimits, linkFor, newAddress, signInContext } from "./session";
 
-const FIRST_TOPIC_URL = /\/mis-rutas\/[^/]+\/tema\/1$/;
+const FIRST_TOPIC_URL = /\/rutas\/.+\/aprender\/1$/;
 
 // The whole path, in the browser, against the real local API and database (Platform STEP 4
 // §7.3): landing, catalog, search, route page, "Empezar gratis", sign-in with the link from
@@ -16,7 +16,7 @@ const ROUTE_PAGE = /\/guitarra-desde-cero$/;
 async function toRoutePage(page: Page) {
   await page.goto(`${DEV}/es`);
   await page.getByRole("link", { name: "Explorar rutas" }).first().click();
-  await expect(page).toHaveURL(`${DEV}/es/explorar`);
+  await expect(page).toHaveURL(`${DEV}/es/rutas`);
   await page.getByLabel("Buscar rutas").fill("guitarra");
   await page.getByRole("button", { name: "Buscar" }).click();
   await page.getByRole("link", { name: TITLE }).click();

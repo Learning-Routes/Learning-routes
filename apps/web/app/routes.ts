@@ -1,4 +1,20 @@
+import { PATH_WORDS } from "@learning-routes/core/paths";
 import { index, layout, type RouteConfig, route } from "@react-router/dev/routes";
+
+// A route's map and topics live at its public address, /es/rutas/<route>/aprender[/n], in the
+// server and in the browser alike: these pages hydrate, so the browser's router must know the
+// same address the server rendered (Platform STEP 25). One set per pair of words: es and pt share
+// "aprender" but not "rutas". A route of the platform's own is named without its space.
+const learnPages = [
+  ...new Map(
+    Object.values(PATH_WORDS).map((words) => [`${words.routes}/${words.learn}`, words]),
+  ).values(),
+].flatMap(({ routes: at, learn }) => [
+  route(`:lang/${at}/:route/${learn}`, "routes/mapa.tsx", { id: `mapa-${at}` }),
+  route(`:lang/${at}/:route/${learn}/:n`, "routes/tema.tsx", { id: `tema-${at}` }),
+  route(`:lang/${at}/:space/:route/${learn}`, "routes/mapa.tsx", { id: `mapa-creador-${at}` }),
+  route(`:lang/${at}/:space/:route/${learn}/:n`, "routes/tema.tsx", { id: `tema-creador-${at}` }),
+]);
 
 export default [
   index("routes/locale-redirect.tsx"),
@@ -27,8 +43,10 @@ export default [
   route("mis-rutas/:enrollmentId/tema/:n", "routes/tema.tsx"),
   // A draft's topic in the student's player, to try before publishing.
   route("creador/rutas/:routeId/practica/:n", "routes/practica.tsx"),
-  // The map is a place of its own, full screen, like a lesson.
+  // Old addresses of a learner's route (Platform STEP 25): each answers 301 to the new one.
   route("mis-rutas/:enrollmentId/mapa", "routes/mapa.tsx"),
+  // The map is a place of its own, full screen, like a lesson.
+  ...learnPages,
   route("invitacion", "routes/invitacion.tsx"),
   route("salir", "routes/salir.ts"),
   // Addresses that moved: each one answers 301.
@@ -41,10 +59,11 @@ export default [
   route("explorar", "routes/catalog-redirect.tsx"),
   route("_brand/:file", "routes/brand-css.ts"),
   route("sitemap.xml", "routes/storefront/sitemap.ts", { id: "platform-sitemap" }),
-  // What a creator's host renders from (workers/hosts.ts); nobody asks for these directly.
-  route("_creador/:slug", "routes/storefront/creator-page.tsx"),
-  route("_creador/:slug/sitemap.xml", "routes/storefront/sitemap.ts", { id: "creator-sitemap" }),
-  route("_creador/:slug/:routeSlug", "routes/storefront/route-page.tsx"),
+  // What the public route addresses render from (workers/addresses.ts); nobody asks for these
+  // directly.
+  route("_catalogo/:lang", "routes/storefront/catalog.tsx"),
+  route("_creador/:lang/:slug", "routes/storefront/creator-page.tsx"),
+  route("_creador/:lang/:slug/:routeSlug", "routes/storefront/route-page.tsx"),
   route(":lang", "routes/storefront/home.tsx"),
-  route(":lang/explorar", "routes/storefront/catalog.tsx"),
+  route(":lang/explorar", "routes/moved.ts", { id: "moved-catalog" }),
 ] satisfies RouteConfig;

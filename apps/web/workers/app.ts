@@ -13,6 +13,7 @@ import {
   isApiPath,
   isAppPathElsewhere,
   isMcpPath,
+  movedFromCreatorHost,
 } from "./hosts";
 import { fromOldHost } from "./old-host";
 import { withSecurityHeaders } from "./security-headers";
@@ -65,10 +66,17 @@ export default {
 
 function answer(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> | Response {
   const url = new URL(request.url);
-  const hosts = { appOrigin: env.APP_ORIGIN, creatorDomain: env.CREATOR_DOMAIN };
+  const hosts = {
+    appOrigin: env.APP_ORIGIN,
+    creatorDomain: env.CREATOR_DOMAIN,
+  };
   const apex = apexOf(url, hosts);
   if (apex) {
     return Response.redirect(apex, 301);
+  }
+  const moved = movedFromCreatorHost(request, hosts);
+  if (moved) {
+    return Response.redirect(moved, 301);
   }
   if (isAppPathElsewhere(url, hosts) && creatorSlugOf(url.host, hosts) === null) {
     return new Response(null, { status: 404 });

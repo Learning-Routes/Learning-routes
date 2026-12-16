@@ -1,4 +1,7 @@
+import { negotiateLocale } from "@learning-routes/core/locales";
+import { PATH_WORDS, PLATFORM_ROUTES, paths } from "@learning-routes/core/paths";
 import { isReservedSlug } from "@learning-routes/core/reserved-slugs";
+import { INTERNAL_PREFIXES, internalPathOf } from "./addresses";
 
 // A creator's pages live on [slug].CREATOR_DOMAIN (Platform STEP 4 §0, §5). One Worker
 // serves every host, and React Router routes by path, so a creator's host renders from
@@ -61,14 +64,35 @@ export function isMcpPath(url: URL, { appOrigin }: Pick<Hosts, "appOrigin">): bo
 /** The request to render from, or null when the path is one nobody may ask for. */
 export function internalRequest(request: Request, hosts: Hosts): Request | null {
   const url = new URL(request.url);
-  const slug = creatorSlugOf(url.host, hosts);
-  if (slug === null) {
-    return url.pathname.startsWith(INTERNAL_PREFIX) ? null : request;
+  if (INTERNAL_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+    return null;
   }
-  // The creator's colour is served on every host, so their pages can link to it.
-  if (url.pathname.startsWith(SHARED_PREFIX)) {
+  const internal = internalPathOf(url.pathname);
+  if (internal === null) {
     return request;
   }
-  url.pathname = `${INTERNAL_PREFIX}/${slug}${url.pathname === "/" ? "" : url.pathname}`;
+  url.pathname = internal;
   return new Request(url, request);
+}
+
+/**
+ * Where a creator's old host moved (Platform STEP 25): everything lives on the app's host now,
+ * under the visitor's language. Null for any other host, and for the creator's colour, which
+ * pages already open still link to.
+ */
+export function movedFromCreatorHost(request: Request, hosts: Hosts): string | null {
+  const url = new URL(request.url);
+  const slug = creatorSlugOf(url.host, hosts);
+  if (slug === null || url.pathname.startsWith(SHARED_PREFIX)) {
+    return null;
+  }
+  const lang = negotiateLocale(request.headers.get("accept-language"), "es");
+  const [first, ...after] = url.pathname.split("/").filter((part) => part !== "");
+  // A route the platform provides is named without its space.
+  if (first !== undefined && PLATFORM_ROUTES[first] === slug) {
+    const rest = after.length > 0 ? `/${after.join("/")}` : "";
+    return `${hosts.appOrigin}${paths.route(lang, { creator: null, route: first })}${rest}`;
+  }
+  const rest = url.pathname === "/" ? "" : url.pathname;
+  return `${hosts.appOrigin}/${lang}/${PATH_WORDS[lang].routes}/${slug}${rest}`;
 }

@@ -541,6 +541,8 @@ export function memoryRepos(state: State, actorId = ""): Repos {
               }),
               enrollmentId: row.id,
               routeId: row.routeId,
+              routeSlug: snapshot?.route.slug ?? "",
+              spaceSlug: state.spaces.get(row.spaceId)?.slug ?? "",
               title: snapshot?.route.title ?? { en: "" },
               sourceLocale: snapshot?.route.sourceLocale ?? "en",
               creator: state.spaces.get(row.spaceId)?.name ?? { en: "" },

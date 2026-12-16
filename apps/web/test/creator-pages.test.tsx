@@ -60,7 +60,7 @@ describe("a creator's page", () => {
   });
 
   it("lists their routes, and is made with the platform", () => {
-    expect(html).toContain('href="/portugues"');
+    expect(html).toContain('href="/es/rutas/mariana-ortega/portugues"');
     expect(html).toContain("2 módulos y 3 temas");
     expect(html).toContain("El primer módulo es gratis");
     expect(html).toContain("Hecho con");

@@ -1,9 +1,11 @@
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import type { CommunityItem } from "@learning-routes/core/repos/community-ports";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { redirect } from "react-router";
 import { runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
+import { mapHref, practiceHref } from "../app-pages/enrollment-links";
 import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
 import { NoticeList } from "../community/notice-list";
 import { ago, Face } from "../community/post";
@@ -80,9 +82,7 @@ function CarryOn({ enrollment, locale }: { enrollment: OwnEnrollment; locale: Lo
           {inLocale(enrollment.place.title, locale, enrollment.sourceLocale)}
         </h2>
         <p>{filled(words.topicOf, { n: enrollment.place.number, total: totalOf(enrollment) })}</p>
-        <ButtonLink href={`/mis-rutas/${enrollment.enrollmentId}/tema/${enrollment.place.number}`}>
-          {frame.appPages.continue}
-        </ButtonLink>
+        <ButtonLink href={practiceHref(enrollment)}>{frame.appPages.continue}</ButtonLink>
       </div>
     </section>
   );
@@ -139,7 +139,7 @@ function Tile({ enrollment, locale }: { enrollment: OwnEnrollment; locale: Local
   const done = enrollment.place.finished ? total : enrollment.place.number - 1;
   return (
     <li>
-      <a className="hub-tile" href={`/mis-rutas/${enrollment.enrollmentId}`}>
+      <a className="hub-tile" href={mapHref(enrollment)}>
         <RouteCover seed={enrollment.routeId} title={title} className="hub-tile-cover" />
         <b>{title}</b>
         <progress className="shell-bar" max={total || 1} value={done} aria-label={title} />
@@ -170,7 +170,7 @@ export default function Inicio({ loaderData }: Route.ComponentProps) {
           <EmptyState
             title={words.emptyTitle}
             action={
-              <ButtonLink href={`${platformOrigin}/${locale}/explorar`}>
+              <ButtonLink href={`${platformOrigin}${paths.catalog(locale)}`}>
                 {words.exploreRoutes}
               </ButtonLink>
             }

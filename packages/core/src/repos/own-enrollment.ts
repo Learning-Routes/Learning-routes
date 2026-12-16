@@ -4,6 +4,9 @@ import type { LocalizedText } from "../localized-text";
 export interface OwnEnrollment {
   enrollmentId: string;
   routeId: string;
+  /** The route's slug and its space's, for its addresses (Platform STEP 25). */
+  routeSlug: string;
+  spaceSlug: string;
   title: LocalizedText;
   sourceLocale: string;
   creator: LocalizedText;

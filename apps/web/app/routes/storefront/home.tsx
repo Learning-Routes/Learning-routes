@@ -1,6 +1,7 @@
 import { LANGUAGE_NAMES } from "@learning-routes/core/copy/catalog";
 import { LANDING_TEXT } from "@learning-routes/core/copy/landing";
 import { BRAND, isLocale, LOCALES, type LocaleCode } from "@learning-routes/core/locales";
+import { paths, routeRef } from "@learning-routes/core/paths";
 import type { PublicRoute } from "@learning-routes/public-read/reads";
 import { data } from "react-router";
 import { alternates } from "../../alternates";
@@ -43,9 +44,9 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     throw data(null, { status: 404 });
   }
   const { routes, headers: cacheHeaders } = await routesToStart(context);
-  const { appOrigin, creatorDomain } = context.get(pageContext);
+  const { appOrigin } = context.get(pageContext);
   const origin = new URL(request.url).origin;
-  return data({ lang, origin, routes, appOrigin, creatorDomain }, { headers: cacheHeaders });
+  return data({ lang, origin, routes, appOrigin }, { headers: cacheHeaders });
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -69,15 +70,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-function RoutesToStart({
-  lang,
-  routes,
-  creatorOrigin,
-}: {
-  lang: LocaleCode;
-  routes: PublicRoute[];
-  creatorOrigin: (slug: string) => string;
-}) {
+function RoutesToStart({ lang, routes }: { lang: LocaleCode; routes: PublicRoute[] }) {
   // The whole section is hidden when there are none.
   if (routes.length === 0) {
     return null;
@@ -87,7 +80,7 @@ function RoutesToStart({
     <section className="landing-routes">
       <div className="landing-routes-head">
         <h2 className="landing-section-title">{words.routesTitle}</h2>
-        <TextLink href={`/${lang}/explorar`}>{words.allRoutes}</TextLink>
+        <TextLink href={paths.catalog(lang)}>{words.allRoutes}</TextLink>
       </div>
       <ul className="landing-routes-grid">
         {routes.map((route) => (
@@ -95,7 +88,7 @@ function RoutesToStart({
             <RouteCard
               route={route}
               locale={lang}
-              href={`${creatorOrigin(route.spaceSlug)}/${route.slug}`}
+              href={paths.route(lang, routeRef(route.spaceSlug, route.slug))}
               headingLevel="h3"
             />
           </li>
@@ -106,19 +99,14 @@ function RoutesToStart({
 }
 
 export default function StorefrontHome({ loaderData }: Route.ComponentProps) {
-  const { lang, origin, routes, appOrigin, creatorDomain } = loaderData;
-  const { protocol } = new URL(origin);
+  const { lang, routes, appOrigin } = loaderData;
   return (
     <div className="lp moment">
       <PlatformHeader locale={lang} appOrigin={appOrigin} />
       <main className="lp-main">
         <LandingStageSection locale={lang} />
         {routes.length > 0 ? (
-          <RoutesToStart
-            lang={lang}
-            routes={routes}
-            creatorOrigin={(slug) => `${protocol}//${slug}.${creatorDomain}`}
-          />
+          <RoutesToStart lang={lang} routes={routes} />
         ) : (
           <RouteShapes locale={lang} />
         )}

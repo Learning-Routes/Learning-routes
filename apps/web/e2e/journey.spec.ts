@@ -4,8 +4,7 @@ import { costOfUsage, type ModelId } from "@learning-routes/core/ai/models";
 import { writtenByAgent } from "@learning-routes/core/studio/check-order";
 import type { StudioEvent } from "@learning-routes/core/studio/session";
 import { expect, type Page, test } from "@playwright/test";
-import { openReading } from "./reading";
-import { creatorHost, DEV } from "./screens";
+import { creatorPage, DEV } from "./screens";
 import {
   clearLimits,
   invitationFor,
@@ -33,7 +32,6 @@ const SCRIPT = JSON.parse(
 };
 const CALLS = SCRIPT.turns.flatMap((turn) => turn.reply.toolCalls ?? []);
 const TITLE = "Fracciones desde cero";
-const WHERE_FIRST = /Módulo 1, tema 1 de \d+/;
 const LOG_LINE = /\{"message":"(studio model call|ledger added|studio skill loaded)"[^\n]*\}/g;
 
 /** The agent's log lines written since `from`, by kind. */
@@ -176,11 +174,15 @@ test("a creator builds and publishes with the assistant, and a student completes
     await expect(page.locator(".studio-confirm")).toContainText("12", TURN);
     expect(events().some((event) => event.type === "published")).toBe(false);
     await page.getByRole("button", { name: "Sí, publícala" }).click();
-    await expect(page.locator(".studio-toast")).toContainText(`Publicada en ${slug}.`, TURN);
+    // The route's own address, under its creator (Platform STEP 25).
+    await expect(page.locator(".studio-toast")).toContainText(
+      `/es/rutas/${slug}/fracciones-desde-cero`,
+      TURN,
+    );
   });
 
   await test.step("8. the public page shows the route, its first module free", async () => {
-    await page.goto(creatorHost(slug));
+    await page.goto(creatorPage(slug));
     const route = page.locator(".creator-route", { hasText: TITLE });
     await expect(route).toBeVisible();
     await expect(route.getByText("El primer módulo es gratis")).toBeVisible();
@@ -188,29 +190,22 @@ test("a creator builds and publishes with the assistant, and a student completes
     await expect(page.getByText("El módulo 1 completo es gratis.")).toBeVisible();
   });
 
-  await test.step("9. a student enrolls, gets the check wrong, then right, and is offered the next topic", async () => {
+  await test.step("9. a student enrolls and opens topic 1 in the player, at the route's address", async () => {
     const student = await browser.newContext({
       locale: "es-ES",
       viewport: testInfo.project.use.viewport,
     });
     await signInContext(student, newAddress("alumna"));
     const lesson = await student.newPage();
-    await lesson.goto(`${creatorHost(slug)}/fracciones-desde-cero`);
+    await lesson.goto(`${creatorPage(slug)}/fracciones-desde-cero`);
     await lesson.getByRole("link", { name: "Empezar gratis" }).click();
-    await openReading(lesson);
-    await expect(lesson.getByText(WHERE_FIRST)).toBeVisible();
-    const here = () => lesson.locator(".lesson-here").getAttribute("cx");
-    const start = await here();
-    const choice = (text: string) => lesson.locator(".lesson-option", { hasText: text });
-    await choice("Cuántas partes tomas").click();
-    await lesson.getByRole("button", { name: "Comprobar" }).click();
-    await expect(lesson.locator(".lesson-option.is-wrong")).toHaveCount(1);
-    await choice("En cuántas partes iguales se divide el entero").click();
-    await lesson.getByRole("button", { name: "Comprobar" }).click();
-    await expect(lesson.locator(".lesson-option.is-right")).toHaveCount(1);
-    await expect(lesson.getByText("Tema hecho.")).toBeVisible();
-    expect(await here()).not.toBe(start);
-    await expect(lesson.getByRole("link", { name: "Siguiente tema" })).toBeVisible();
+    await lesson
+      .getByRole("main")
+      .getByRole("link", { name: "Seguir", exact: true })
+      .first()
+      .click();
+    await expect(lesson).toHaveURL(`${creatorPage(slug)}/fracciones-desde-cero/aprender/1`);
+    await lesson.locator(".player .p-content").waitFor();
     await student.close();
   });
 

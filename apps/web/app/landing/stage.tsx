@@ -3,6 +3,7 @@ import { LANDING_TEXT } from "@learning-routes/core/copy/landing";
 import { EXAMPLE_ROUTE_KEYS, exampleRoute } from "@learning-routes/core/copy/landing-routes";
 import { STAGE_TEXT } from "@learning-routes/core/copy/landing-stage";
 import type { LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import { ButtonLink } from "../ui/button";
 
 // The annotated map (STEP 41 §2), as server HTML in reading order: it paints before any script
@@ -100,7 +101,7 @@ export function LandingStageSection({ locale }: { locale: LocaleCode }) {
   const landing = LANDING_TEXT[locale];
   const stage = STAGE_TEXT[locale];
   const explore = CATALOG_TEXT[locale].explore;
-  const catalog = `/${locale}/explorar`;
+  const catalog = paths.catalog(locale);
   const { routes, words } = stageData(locale);
   const lastPanel = stage.panels.length - 1;
   return (

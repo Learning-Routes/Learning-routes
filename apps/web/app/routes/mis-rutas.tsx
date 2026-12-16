@@ -1,4 +1,5 @@
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { useEffect, useState } from "react";
 import { redirect } from "react-router";
@@ -223,7 +224,7 @@ export default function MisRutas({ loaderData, actionData }: Route.ComponentProp
   const { enrollments, teaches, locale, platformOrigin, newEnrollment, name } = loaderData;
   const arriving = useArrivingEnrollment(newEnrollment);
   const words = { ...frame.appPages, ...frame.myRoutes };
-  const catalog = `${platformOrigin}/${locale}/explorar`;
+  const catalog = `${platformOrigin}${paths.catalog(locale)}`;
   // A route with no topics yet has nowhere to carry on to.
   const next = enrollments.find(({ place }) => !place.finished && place.title !== null);
   return (

@@ -1,6 +1,7 @@
 import { LANGUAGE_NAMES } from "@learning-routes/core/copy/catalog";
 import { CREATOR_TEXT } from "@learning-routes/core/copy/creator";
 import type { LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import type { PublicRoute, PublicSpace } from "@learning-routes/public-read/reads";
 import { ButtonLink } from "../ui/button";
 import { Rising } from "../ui/rising";
@@ -98,7 +99,7 @@ export function RoutePage({
           className="route-hero settle-1"
         />
         <section className="route-intro">
-          <a className="route-by settle-1" href="/">
+          <a className="route-by settle-1" href={paths.creator(locale, space.slug)}>
             <Avatar name={creator} />
             {filled(words.routeBy, { creator })}
           </a>

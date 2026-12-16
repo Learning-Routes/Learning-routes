@@ -234,8 +234,9 @@ describe("the tools", () => {
       draft_revision: details.structuredContent?.draft_revision,
     });
     expect(published.isError).toBeFalsy();
+    // The route's own address, under its creator and the space's language (Platform STEP 25).
     expect(published.structuredContent?.public_url).toMatch(
-      new RegExp(`^https://${slug}\\.example\\.test/ruta-`),
+      new RegExp(`^https://[^/]+/es/rutas/${slug}/ruta-`),
     );
     const logged = await query(
       URLS.migrator,

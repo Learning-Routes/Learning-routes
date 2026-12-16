@@ -7,7 +7,7 @@ import { DEV } from "./screens";
 const LOADS = 20;
 
 test("a repeated catalog load is served from the edge cache", async ({ request }) => {
-  const url = `${DEV}/es/explorar?carga=${crypto.randomUUID()}`;
+  const url = `${DEV}/es/rutas?carga=${crypto.randomUUID()}`;
   let hits = 0;
   for (let load = 0; load < LOADS; load++) {
     const response = await request.get(url);

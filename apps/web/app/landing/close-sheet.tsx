@@ -3,6 +3,7 @@ import { LANDING_TEXT } from "@learning-routes/core/copy/landing";
 import { CLOSE_TEXT } from "@learning-routes/core/copy/landing-close";
 import { STAGE_TEXT } from "@learning-routes/core/copy/landing-stage";
 import type { LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import { Button, ButtonLink } from "../ui/button";
 
 // The closing sheet (STEP 41 §2.3): a fresh map sheet, whose route starts at the field. The
@@ -109,7 +110,7 @@ export function CloseSheet({
 }) {
   const close = CLOSE_TEXT[locale];
   const shared = CATALOG_TEXT[locale];
-  const catalog = `/${locale}/explorar`;
+  const catalog = paths.catalog(locale);
   return (
     <section className="lp-final" aria-labelledby="lp-close-title">
       <div className="lp-wrap">

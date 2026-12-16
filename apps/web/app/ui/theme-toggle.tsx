@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { useLocation } from "react-router";
 import { saveTheme } from "../api";
+import { publicPathOf } from "../public-path";
 
 /** Once hydrated, the theme changes in place, so a screen in progress is not lost. */
 function switchInPlace(event: FormEvent<HTMLFormElement>) {
@@ -16,9 +17,6 @@ function switchInPlace(event: FormEvent<HTMLFormElement>) {
   saveTheme(theme).catch(() => undefined);
 }
 
-/** A creator's host renders from /_creador/[slug] (workers/hosts.ts): the reader's address has none. */
-const CREATOR_PREFIX = /^\/_creador\/[^/]+/;
-
 /**
  * Both buttons are always in the page and the stylesheet shows the one that fits the
  * current theme, so this works with no script, by a plain post, and with no choice made. On every
@@ -26,7 +24,8 @@ const CREATOR_PREFIX = /^\/_creador\/[^/]+/;
  */
 export function ThemeToggle({ toDark, toLight }: { toDark: string; toLight: string }) {
   const { pathname, search } = useLocation();
-  const next = `${pathname.replace(CREATOR_PREFIX, "") || "/"}${search}`;
+  // A storefront page renders from an internal path: the reader goes back to the address they read.
+  const next = `${publicPathOf(pathname)}${search}`;
   return (
     <form className="theme-toggle" method="post" action="/theme" onSubmit={switchInPlace}>
       <input type="hidden" name="next" value={next} />

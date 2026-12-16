@@ -32,7 +32,6 @@ const ROUTE: PublicRoute = {
 const view = (over: Partial<CatalogView> = {}): CatalogView => ({
   locale: "es",
   appOrigin: "https://learningroutes.com",
-  creatorOrigin: (slug) => `https://${slug}.learningroutes.com`,
   topic: null,
   search: null,
   page: 1,
@@ -52,18 +51,16 @@ describe("the catalog page", () => {
     expect(html).toContain("1 módulo y 2 temas, en español");
   });
 
-  it("links each card to the route's one page, on its creator's host", () => {
-    expect(render()).toContain(
-      'href="https://mariana-ortega.learningroutes.com/portugues-para-viajar"',
-    );
+  it("links each card to the route's one page, under its creator", () => {
+    expect(render()).toContain('href="/es/rutas/mariana-ortega/portugues-para-viajar"');
   });
 
   it("searches with a plain GET form, and filters with plain links, with no script", () => {
     const html = render({ search: "guitarra", topic: "musica" });
     expect(html).toContain('method="get"');
-    expect(html).toContain('action="/es/explorar"');
+    expect(html).toContain('action="/es/rutas"');
     expect(html).toContain('name="tema" value="musica"');
-    expect(html).toContain('href="/es/explorar?q=guitarra&amp;tema=idiomas"');
+    expect(html).toContain('href="/es/rutas?q=guitarra&amp;tema=idiomas"');
     // The one script only adds motion, and never blocks: without it all of this still works.
     expect(html.match(SCRIPT)).toHaveLength(1);
     expect(html).toContain('<script type="module"');
@@ -71,7 +68,7 @@ describe("the catalog page", () => {
 
   it("marks the chosen topic", () => {
     expect(render({ topic: "musica" })).toContain(
-      'aria-current="true" href="/es/explorar?tema=musica"',
+      'aria-current="true" href="/es/rutas?tema=musica"',
     );
   });
 
@@ -88,7 +85,7 @@ describe("the catalog page", () => {
   it("says when a search finds nothing, with a link that clears the filters", () => {
     const html = render({ routes: [], search: "<b>x</b>", topic: "musica" });
     expect(html).toContain("No encontramos rutas para «&lt;b&gt;x&lt;/b&gt;»");
-    expect(html).toContain('href="/es/explorar"');
+    expect(html).toContain('href="/es/rutas"');
     expect(html).toContain("Quitar los filtros");
   });
 
@@ -103,13 +100,13 @@ describe("the catalog page", () => {
     expect(html).toContain('rel="prev"');
     expect(html).toContain('rel="next"');
     expect(html).toContain("pagina=3");
-    expect(html).toContain('href="/es/explorar"');
+    expect(html).toContain('href="/es/rutas"');
   });
 
   it("builds a link from what is set, and only that", () => {
-    expect(catalogHref({ locale: "fr", topic: null, search: null, page: 1 })).toBe("/fr/explorar");
+    expect(catalogHref({ locale: "fr", topic: null, search: null, page: 1 })).toBe("/fr/parcours");
     expect(catalogHref({ locale: "fr", topic: "arte", search: "a b", page: 2 })).toBe(
-      "/fr/explorar?q=a+b&tema=arte&pagina=2",
+      "/fr/parcours?q=a+b&tema=arte&pagina=2",
     );
   });
 });
