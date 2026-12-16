@@ -302,12 +302,17 @@
   letter-spacing: -0.025em;
   line-height: 1.1;
 }
-.journey-free {
+.journey-free,
+.journey-plus {
   margin-left: var(--space-3);
   font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: 0;
   vertical-align: middle;
+}
+.journey-plus {
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
 /* With no script, each station draws its own mark on a straight rail. */

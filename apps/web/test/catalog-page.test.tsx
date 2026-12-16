@@ -27,6 +27,7 @@ const ROUTE: PublicRoute = {
   currency: null,
   spaceName: { es: "Mariana Ortega" },
   spaceBrandColor: "#127c76",
+  freeModules: 1,
 };
 
 const view = (over: Partial<CatalogView> = {}): CatalogView => ({
@@ -49,6 +50,12 @@ describe("the catalog page", () => {
     expect(html).toContain("Portugués para viajar");
     expect(html).toContain("Con Mariana Ortega");
     expect(html).toContain("1 módulo y 2 temas, en español");
+  });
+
+  it("says on each card what starting gives for nothing", () => {
+    expect(render()).toContain("Gratis");
+    const paid = { ...ROUTE, pricing: "paid" as const, moduleCount: 10, freeModules: 4 };
+    expect(render({ routes: [paid] })).toContain("Módulos 1 a 4 gratis");
   });
 
   it("links each card to the route's one page, under its creator", () => {

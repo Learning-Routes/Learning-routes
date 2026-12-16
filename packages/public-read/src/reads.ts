@@ -13,7 +13,7 @@ export const CATALOG_PAGE_SIZE = 24;
 
 const ROUTE_COLUMNS = `route_id, space_id, space_slug, slug, version, title, description,
   source_locale, access, pricing, modules, module_count, lesson_count, topic, level,
-  price_minor, currency, space_name, space_brand_color`;
+  price_minor, currency, space_name, space_brand_color, free_modules`;
 
 // One text per locale: the column is the page's locale, never a value from a request.
 // ILIKE uses the trigram index; word_similarity forgives a typo. Both are IMMUTABLE.
@@ -87,6 +87,8 @@ export interface PublicRoute {
   currency: string | null;
   spaceName: LocalizedText;
   spaceBrandColor: string | null;
+  /** How many modules, from the first, a paid route opens to everyone, read live. */
+  freeModules: number;
 }
 
 export interface CatalogQuery {
@@ -149,6 +151,7 @@ function routeFrom(row: Record<string, unknown>): PublicRoute {
     currency: row.currency,
     spaceName: row.space_name,
     spaceBrandColor: row.space_brand_color,
+    freeModules: Number(row.free_modules ?? 1),
   } as PublicRoute;
 }
 

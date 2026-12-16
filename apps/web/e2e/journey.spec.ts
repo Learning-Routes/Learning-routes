@@ -181,13 +181,14 @@ test("a creator builds and publishes with the assistant, and a student completes
     );
   });
 
-  await test.step("8. the public page shows the route, its first module free", async () => {
+  await test.step("8. the public page shows the route, and that it is free", async () => {
     await page.goto(creatorPage(slug));
     const route = page.locator(".creator-route", { hasText: TITLE });
     await expect(route).toBeVisible();
-    await expect(route.getByText("El primer módulo es gratis")).toBeVisible();
+    // A price saved before payments open sells nothing: the route is still free (Platform STEP 26).
+    await expect(route.getByText("Gratis", { exact: true })).toBeVisible();
     await route.click();
-    await expect(page.getByText("El módulo 1 completo es gratis.")).toBeVisible();
+    await expect(page.getByText("Toda la ruta es gratis.")).toBeVisible();
   });
 
   await test.step("9. a student enrolls and opens topic 1 in the player, at the route's address", async () => {

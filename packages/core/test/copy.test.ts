@@ -15,6 +15,7 @@ import { LESSON_TEXT } from "../src/copy/lesson";
 import { MY_ROUTES_TEXT } from "../src/copy/my-routes";
 import { PLAYER_TEXT } from "../src/copy/player";
 import { PRACTICE_TEXT } from "../src/copy/practice";
+import { PROFILE_TEXT } from "../src/copy/profile";
 import { LEVEL_NAMES, TOPIC_NAMES } from "../src/copy/route-facts";
 import { ROUTE_MAP_TEXT } from "../src/copy/route-map";
 import { SIGN_IN_TEXT } from "../src/copy/sign-in";
@@ -147,7 +148,9 @@ describe("the copy check", () => {
       expect(CONNECT_TEXT[locale].consentTitle).toContain("{client}");
       expect(CONNECT_TEXT[locale].returnsTo).toContain("{host}");
       expect(CONNECT_TEXT[locale].lastUsed).toContain("{date}");
-      expect(CREATOR_TEXT[locale].startPaid).toContain("{price}");
+      expect(CREATOR_TEXT[locale].startPaid).toContain("{n}");
+      expect(catalog.cardFreeSome).toContain("{n}");
+      expect(PROFILE_TEXT[locale].planEnds).toContain("{date}");
       expect(CREATOR_TEXT[locale].moduleNumber).toContain("{n}");
       expect(CREATOR_TEXT[locale].routeBy).toContain("{creator}");
       expect(LESSON_TEXT[locale].whereAmI).toContain("{total}");

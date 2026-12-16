@@ -9,13 +9,45 @@ import { RouteCover } from "../ui/route-cover";
 import { RouteFigure } from "../ui/route-figure";
 import { Avatar, CreatorFooter, CreatorHeader, type Links, lessonsOf } from "./creator-frame";
 import { EnhancementScript } from "./enhancement-script";
-import { priceInWords } from "./price";
 import { moduleAndTopicWords } from "./route-facts-words";
 import { filled, inLocale } from "./words";
 
 // A route's page: you walk the route before you start it (docs/design/VISION.md).
 
 const MINI_BOX = { width: 340, height: 90 };
+
+/**
+ * A module's mark: free, or opening with Plus past a paid route's free part. A free route marks
+ * nothing: all of it is free, and the start card says so.
+ */
+function SaleMark({
+  route,
+  index,
+  words,
+}: {
+  route: PublicRoute;
+  index: number;
+  words: (typeof CREATOR_TEXT)[LocaleCode];
+}) {
+  if (route.pricing !== "paid") {
+    return null;
+  }
+  return index < route.freeModules ? (
+    <span className="journey-free">{words.free}</span>
+  ) : (
+    <span className="journey-plus">{words.withPlus}</span>
+  );
+}
+
+/** What starting gives: all of a free route, or a paid route's free modules. */
+function offerOf(route: PublicRoute, words: (typeof CREATOR_TEXT)[LocaleCode]): string {
+  if (route.pricing !== "paid" || route.freeModules >= route.moduleCount) {
+    return words.startFree;
+  }
+  return route.freeModules <= 1
+    ? words.startPaidOne
+    : filled(words.startPaid, { n: route.freeModules });
+}
 
 /** Every station of the route, with its own mark, so it reads whole with no script. */
 function Journey({ route, locale }: { route: PublicRoute; locale: LocaleCode }) {
@@ -34,7 +66,7 @@ function Journey({ route, locale }: { route: PublicRoute; locale: LocaleCode }) 
               </span>
               <h3 className="journey-name">
                 {inLocale(module.title, locale, route.sourceLocale)}
-                {index === 0 ? <span className="journey-free">{words.free}</span> : null}
+                <SaleMark route={route} index={index} words={words} />
               </h3>
             </li>,
             ...module.lessons.map((lesson, lessonIndex) => (
@@ -59,11 +91,7 @@ function StartCard({
   appOrigin: string;
 }) {
   const words = CREATOR_TEXT[locale];
-  const offer =
-    // A price is only an offer once it can be paid (Platform STEP 10).
-    route.pricing === "paid" && route.priceMinor !== null && route.currency !== null
-      ? filled(words.startPaid, { price: priceInWords(route.priceMinor, route.currency, locale) })
-      : words.startFree;
+  const offer = offerOf(route, words);
   return (
     <aside className="start-card settle-4">
       <RouteFigure lessons={lessonsOf(route)} seed={route.routeId} box={MINI_BOX} />

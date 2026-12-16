@@ -14,9 +14,3 @@ export function priceInWords(minor: number, currency: string, locale: LocaleCode
   const digits = words.resolvedOptions().maximumFractionDigits ?? 2;
   return words.format(minor / MINOR_BASE ** digits);
 }
-
-/** The price as a plain decimal in the currency's own units, for data: "29.00", or "2900" in yen. */
-export function priceAsNumber(minor: number, currency: string): string {
-  const digits = format(currency, "en").resolvedOptions().maximumFractionDigits ?? 2;
-  return (minor / MINOR_BASE ** digits).toFixed(digits);
-}

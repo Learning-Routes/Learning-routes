@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { courseData } from "../app/storefront/course-data";
 import { CreatorPage, CreatorWeave } from "../app/storefront/creator-pages";
 import { pageLocale, withLang } from "../app/storefront/page-locale";
-import { priceAsNumber, priceInWords } from "../app/storefront/price";
+import { priceInWords } from "../app/storefront/price";
 import { RoutePage } from "../app/storefront/route-page-view";
 import { sitemapXml } from "../app/storefront/sitemap-xml";
 import { inRouter } from "./in-router";
@@ -44,6 +44,7 @@ const ROUTE: PublicRoute = {
   currency: "EUR",
   spaceName: { es: "Mariana Ortega" },
   spaceBrandColor: "#127c76",
+  freeModules: 1,
 };
 const LINKS = { appOrigin: "https://app.test", platformOrigin: "https://platform.test" };
 
@@ -62,7 +63,9 @@ describe("a creator's page", () => {
   it("lists their routes, and is made with the platform", () => {
     expect(html).toContain('href="/es/rutas/mariana-ortega/portugues"');
     expect(html).toContain("2 módulos y 3 temas");
-    expect(html).toContain("El primer módulo es gratis");
+    // What starting gives, as the catalog card says it: this route is free.
+    expect(html).toContain("Gratis");
+    expect(html).not.toContain("El primer módulo es gratis");
     expect(html).toContain("Hecho con");
   });
 
@@ -82,11 +85,12 @@ describe("a route's page", () => {
     expect(render()).toContain("2 módulos y 3 temas. Para empezar desde cero. En español.");
   });
 
-  it("shows the modules as stations, module 1 free, then the final exam", () => {
+  it("shows the modules as stations, and a free route marks none of them", () => {
     const html = render();
     expect(html).toContain("Módulo 1");
     expect(html).toContain("Llegar");
-    expect(html).toContain("Gratis");
+    expect(html).not.toContain("journey-free");
+    expect(html).toContain("Toda la ruta es gratis.");
     expect(html).toContain("1. Saludos");
     expect(html).toContain("2. Números");
     expect(html).toContain("Módulo 2");
@@ -95,12 +99,18 @@ describe("a route's page", () => {
     expect(html).not.toContain("Examen final");
   });
 
-  it("says the price in words, and that you pay once", () => {
+  it("says which modules a paid route opens for nothing, and that the rest opens with Plus", () => {
     const html = render({ ...ROUTE, pricing: "paid" });
     expect(html).toContain("Empieza gratis, hoy.");
-    expect(html).toContain("pagas una vez por la ruta");
-    expect(html).toContain("29,00");
-    expect(render({ ...ROUTE, priceMinor: null, currency: null })).not.toContain("pagas una vez");
+    expect(html).toContain("El módulo 1 es gratis. El resto se abre con Plus.");
+    expect(html).toContain("Gratis");
+    expect(html).toContain("Con Plus");
+    // Nothing is sold for good (Platform STEP 26).
+    expect(html).not.toContain("pagas una vez");
+    // Free modules that reach the end leave nothing to pay for.
+    expect(render({ ...ROUTE, pricing: "paid", freeModules: 2 })).toContain(
+      "Toda la ruta es gratis.",
+    );
   });
 
   it('"Empezar gratis" carries only the route\'s id', () => {
@@ -112,9 +122,6 @@ describe("what surrounds them", () => {
   it("writes a price the way its currency does", () => {
     expect(priceInWords(2900, "EUR", "en")).toBe("€29.00");
     expect(priceInWords(2900, "JPY", "en")).toBe("¥2,900");
-    // The data a search engine reads says the same amount as the words.
-    expect(priceAsNumber(2900, "EUR")).toBe("29.00");
-    expect(priceAsNumber(2900, "JPY")).toBe("2900");
   });
 
   it("takes a locale only if the space has text in it", () => {
@@ -144,8 +151,10 @@ describe("what surrounds them", () => {
       name: "Portugués para viajar",
       url: "https://c/p",
       provider: { name: "Mariana Ortega" },
-      offers: { price: "29.00", priceCurrency: "EUR" },
+      offers: { "@type": "Offer", category: "Partially Free" },
     });
+    // No price of its own: the rest opens with Plus, never bought for good.
+    expect(JSON.stringify(data)).not.toContain("29");
   });
 
   it("escapes a sitemap's URLs", () => {

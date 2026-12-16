@@ -18,6 +18,12 @@ export interface CatalogText {
   firstFree: string;
   /** {creator} is the creator's name. */
   withCreator: string;
+  /** A card's sale: a free route. */
+  cardFree: string;
+  /** A paid route that opens its first module only. */
+  cardFreeOne: string;
+  /** A paid route that opens modules 1 to {n}. */
+  cardFreeSome: string;
   /** {n} is the count. */
   moduleOne: string;
   moduleMany: string;
@@ -54,6 +60,9 @@ export const CATALOG_TEXT: Record<LocaleCode, CatalogText> = {
     allTopics: "Todo",
     firstFree: "Todas empiezan con un módulo gratis",
     withCreator: "Con {creator}",
+    cardFree: "Gratis",
+    cardFreeOne: "Módulo 1 gratis",
+    cardFreeSome: "Módulos 1 a {n} gratis",
     moduleOne: "{n} módulo",
     moduleMany: "{n} módulos",
     topicOne: "{n} tema",
@@ -85,6 +94,9 @@ export const CATALOG_TEXT: Record<LocaleCode, CatalogText> = {
     allTopics: "All",
     firstFree: "Every route starts with a free module",
     withCreator: "With {creator}",
+    cardFree: "Free",
+    cardFreeOne: "Module 1 free",
+    cardFreeSome: "Modules 1 to {n} free",
     moduleOne: "{n} module",
     moduleMany: "{n} modules",
     topicOne: "{n} topic",
@@ -115,6 +127,9 @@ export const CATALOG_TEXT: Record<LocaleCode, CatalogText> = {
     allTopics: "Tudo",
     firstFree: "Todas começam com um módulo grátis",
     withCreator: "Com {creator}",
+    cardFree: "Grátis",
+    cardFreeOne: "Módulo 1 grátis",
+    cardFreeSome: "Módulos 1 a {n} grátis",
     moduleOne: "{n} módulo",
     moduleMany: "{n} módulos",
     topicOne: "{n} tema",
@@ -146,6 +161,9 @@ export const CATALOG_TEXT: Record<LocaleCode, CatalogText> = {
     allTopics: "Tout",
     firstFree: "Tous commencent par un module gratuit",
     withCreator: "Avec {creator}",
+    cardFree: "Gratuit",
+    cardFreeOne: "Module 1 gratuit",
+    cardFreeSome: "Modules 1 à {n} gratuits",
     moduleOne: "{n} module",
     moduleMany: "{n} modules",
     topicOne: "{n} sujet",
@@ -176,6 +194,9 @@ export const CATALOG_TEXT: Record<LocaleCode, CatalogText> = {
     allTopics: "Tutto",
     firstFree: "Tutti iniziano con un modulo gratis",
     withCreator: "Con {creator}",
+    cardFree: "Gratis",
+    cardFreeOne: "Modulo 1 gratis",
+    cardFreeSome: "Moduli da 1 a {n} gratis",
     moduleOne: "{n} modulo",
     moduleMany: "{n} moduli",
     topicOne: "{n} argomento",

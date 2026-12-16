@@ -163,6 +163,13 @@
   font-size: var(--text-small);
   color: var(--color-muted);
 }
+/* What starting gives for nothing, under the facts. */
+.route-card-sale {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-sub);
+}
 
 /* The grid draws in, one card after the other, only as the page opens. */
 .catalog-grid > li:nth-child(1) {

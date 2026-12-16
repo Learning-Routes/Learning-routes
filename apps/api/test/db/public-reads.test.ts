@@ -196,6 +196,22 @@ describe("what a stranger can read", () => {
     });
   });
 
+  it("how a route is sold is read live, as the lesson lock reads it, with no new version", async () => {
+    await rolledBack(URLS.migrator, async (db) => {
+      const spaceId = await newSpace(db, "public-sale");
+      const routeId = await newRoute(db, spaceId, "ingles");
+      await publish(db, spaceId, routeId, 1, snapshotOf(routeId, "ingles", "Inglés"));
+      const slug = await slugOf(db, spaceId);
+      const before = await asStranger(db, () => publicRead(db).routeBySlug(slug, "ingles"));
+      expect(before).toMatchObject({ pricing: "free" });
+      await db.query("update routes set pricing = 'paid', free_modules = 4 where id = $1", [
+        routeId,
+      ]);
+      const after = await asStranger(db, () => publicRead(db).routeBySlug(slug, "ingles"));
+      expect(after).toMatchObject({ pricing: "paid", freeModules: 4, version: 1 });
+    });
+  });
+
   it("no column of a view holds a block, a member or an address", async () => {
     const columns = await query(
       URLS.migrator,
