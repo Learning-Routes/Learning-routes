@@ -65,7 +65,7 @@ describe("enrollment.map", () => {
       }
       snapshot.route.pricing = "paid";
       snapshot.modules.push({
-        ...structuredClone(snapshot.modules[0]!),
+        ...structuredClone(snapshot.modules[0] as (typeof snapshot.modules)[number]),
         id: SECOND_MODULE,
         position: "Z",
       });

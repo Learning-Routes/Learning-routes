@@ -38,7 +38,13 @@
     // The hosts a Turnstile token may come from (Platform STEP 4 §6.3).
     "TURNSTILE_HOSTNAMES": "learningroutes.com",
     // Where an asset's address points: the content host (Platform STEP 9 §1).
-    "CONTENT_ORIGIN": "https://lrusercontent.com"
+    "CONTENT_ORIGIN": "https://lrusercontent.com",
+    // Payments (Platform STEP 26): Polar's sandbox until the owner says production. What each
+    // product opens; the prices live in Polar.
+    "POLAR_SERVER": "sandbox",
+    "POLAR_PLUS_MONTH": "55eb439c-e16b-4694-8565-4fa4f2f46d75",
+    "POLAR_PLUS_YEAR": "9d4c3c32-d438-49b1-b5ef-e7a0ec46d2b9",
+    "POLAR_ROUTE_PRODUCTS": "{\"5f3ef455-3425-4740-a456-d3ae425a488f\":{\"spaceId\":\"01a1e5e9-7647-76a8-ae0e-e85943a29279\",\"routeId\":\"01a1e5ee-3947-7eb6-a93e-f908ee83975f\"}}"
   },
   // Cloudflare Email Sending: sign-in links, from this one address only. The
   // domain is enabled with wrangler email sending enable (docs/runbooks/database.md).
@@ -52,7 +58,10 @@
       "CLOUDFLARE_PURGE_TOKEN",
       "TURNSTILE_SECRET",
       // The content host's: it signs a draft creation's short-lived address (Platform STEP 9 §3).
-      "CONTENT_SIGNING_SECRET"
+      "CONTENT_SIGNING_SECRET",
+      // Payments (Platform STEP 26): Polar's token and the webhook's signing secret.
+      "POLAR_ACCESS_TOKEN",
+      "POLAR_WEBHOOK_SECRET"
     ]
   },
   // Purging the storefront's edge cache by tag, after the commit (Platform STEP 4 §1.4).
