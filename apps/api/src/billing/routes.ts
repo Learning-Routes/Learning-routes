@@ -2,7 +2,7 @@ import type { Context, Hono } from "hono";
 import * as z from "zod";
 import { createAuth } from "../auth/auth";
 import type { EmailSender } from "../auth/email";
-import { recordPolarEvent } from "../db/repos/billing";
+import { ownPlus, recordPolarEvent } from "../db/repos/billing";
 import { withClient, withDb } from "../db/with-db";
 import { logEvent } from "../log";
 import { checkoutUrl, offersOf, portalUrl, productsOf } from "./polar";
@@ -27,6 +27,7 @@ type Sender = (env: Env) => EmailSender;
 export function billingRoutes(app: Hono<{ Bindings: Env }>, emailSender: Sender) {
   app.post("/api/billing/checkout", (c) => checkout(c, emailSender));
   app.post("/api/billing/portal", (c) => portal(c, emailSender));
+  app.get("/api/billing/plan", (c) => plan(c, emailSender));
   app.post("/webhooks/polar", webhook);
   app.get("/api/billing/offers", offers);
 }
@@ -84,6 +85,17 @@ async function checkout(c: Ctx, emailSender: Sender) {
     logEvent({ message: "billing.checkout failed", error: (error as Error).message });
     return c.json({ ok: false, code: "unavailable" }, 503);
   }
+}
+
+/** The session's own Plus, for the profile: what it is and until when. */
+async function plan(c: Ctx, emailSender: Sender) {
+  c.header("Cache-Control", "no-store");
+  const session = await signedIn(c, emailSender);
+  if (session === null) {
+    return c.json({ ok: false, code: "unauthenticated" }, 401);
+  }
+  const plus = await withDb(c.env, c.executionCtx, session.user.id, ownPlus);
+  return c.json({ ok: true, plus });
 }
 
 async function portal(c: Ctx, emailSender: Sender) {

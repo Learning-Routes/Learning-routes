@@ -255,6 +255,7 @@
 .pf-empty,
 .pf-invite,
 .pf-teach,
+.pf-account,
 .pf-side {
   display: grid;
   justify-items: start;
@@ -268,6 +269,20 @@
 .pf-teach .pf-title,
 .pf-account .pf-title {
   margin: 0;
+}
+/* The plan: what it is in one line, then the way to manage it. */
+.pf-plan {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin: 0;
+}
+.pf-plan p {
+  margin: 0;
+}
+.pf-plan-failed {
+  color: var(--color-negative);
+  font-size: var(--text-small);
 }
 .pf-spaces {
   gap: var(--space-2);

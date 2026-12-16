@@ -1,4 +1,7 @@
+import { drizzle } from "drizzle-orm/node-postgres";
 import { describe, expect, it } from "vitest";
+import { ownPlus } from "../../src/db/repos/billing";
+import type { Transaction } from "../../src/db/with-db";
 import { actAs, attempt, newUser, rolledBack, URLS } from "./connect";
 import { newRoute, newSpace, newVersion } from "./fixtures";
 
@@ -87,6 +90,9 @@ describe("access grants", () => {
         { kind: "route", status: "active", ends_at: null },
         { kind: "plus", status: "canceled", ends_at: ends },
       ]);
+      // The profile's plan: canceled, and open until it ends.
+      const orm = drizzle(db, { casing: "snake_case" }) as unknown as Transaction;
+      expect(await ownPlus(orm)).toEqual({ status: "canceled", endsAt: ends.toISOString() });
       expect(
         await attempt(
           db,
@@ -100,6 +106,7 @@ describe("access grants", () => {
       await db.query("reset role");
       await actAs(db, other);
       expect((await db.query("select count(*)::int as n from access_grants")).rows[0].n).toBe(0);
+      expect(await ownPlus(orm)).toBeNull();
       await db.query("reset role");
       await actAs(db, null);
       expect((await db.query("select count(*)::int as n from access_grants")).rows[0].n).toBe(0);

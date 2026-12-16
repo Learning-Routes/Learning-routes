@@ -82,6 +82,12 @@ export interface ProfileClient {
   lastUsed: string | null;
 }
 
+/** A page's address as a person reads it: the host and the path, without the scheme. */
+const addressShown = (address: string) => {
+  const url = new URL(address);
+  return `${url.host}${url.pathname}`;
+};
+
 export function Teaching({
   spaces,
   clients,
@@ -104,7 +110,7 @@ export function Teaching({
         {spaces.map((space) => (
           <li key={space.address}>
             <b>{space.name}</b>
-            <TextLink href={space.address}>{new URL(space.address).host}</TextLink>
+            <TextLink href={space.address}>{addressShown(space.address)}</TextLink>
           </li>
         ))}
       </ul>
