@@ -72,7 +72,7 @@ test("a student enrolls in a free module, answers topic 1's check, and is offere
 
   await timed("3. enrolls in a route with a free module", async () => {
     await page.goto(ROUTE);
-    await expect(page.getByText("El módulo 1 completo es gratis.")).toBeVisible();
+    await expect(page.locator(".start-offer")).toContainText("gratis");
     await page.getByRole("link", { name: "Empezar gratis" }).click();
     await expect(page.getByRole("link", { name: "Seguir", exact: true }).first()).toBeVisible();
   });

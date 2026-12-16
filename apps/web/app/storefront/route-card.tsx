@@ -8,7 +8,18 @@ import { filled, inLocale } from "./words";
 
 const CARD_BOX = { width: 340, height: 150 };
 
-/** One route, linking to its one canonical page, on its creator's host. */
+/** What a card says it gives for nothing: the whole route, or a paid route's free modules. */
+export function saleOf(route: PublicRoute, locale: LocaleCode): string {
+  const words = CATALOG_TEXT[locale];
+  if (route.pricing !== "paid" || route.freeModules >= route.moduleCount) {
+    return words.cardFree;
+  }
+  return route.freeModules <= 1
+    ? words.cardFreeOne
+    : filled(words.cardFreeSome, { n: route.freeModules });
+}
+
+/** One route, linking to its one canonical page, under its creator. */
 export function RouteCard({
   route,
   locale,
@@ -40,6 +51,7 @@ export function RouteCard({
       </Heading>
       <p className="route-card-creator">{filled(CATALOG_TEXT[locale].withCreator, { creator })}</p>
       <p className="route-card-facts">{routeFacts(locale, route)}</p>
+      <p className="route-card-sale">{saleOf(route, locale)}</p>
     </a>
   );
 }

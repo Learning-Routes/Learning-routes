@@ -9,6 +9,7 @@ import { Rising } from "../ui/rising";
 import { arrival, RouteFigure } from "../ui/route-figure";
 import { CreatorFooter, CreatorHeader, type Links, lessonsOf } from "./creator-frame";
 import { EnhancementScript } from "./enhancement-script";
+import { saleOf } from "./route-card";
 import { moduleAndTopicWords } from "./route-facts-words";
 import { inLocale } from "./words";
 
@@ -69,7 +70,7 @@ function CreatorRoute({
             {inLocale(route.title, locale, route.sourceLocale)}
           </h3>
           <p className="creator-route-facts">{moduleAndTopicWords(locale, route)}</p>
-          <p className="creator-route-free">{words.firstModuleFree}</p>
+          <p className="creator-route-free">{saleOf(route, locale)}</p>
         </div>
         <RouteFigure
           lessons={lessonsOf(route)}
