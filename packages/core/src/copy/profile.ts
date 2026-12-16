@@ -35,6 +35,16 @@ export interface ProfileText {
   wantToTeach: string;
   askToTeach: string;
   account: string;
+  /** No Plus: every route's free modules. */
+  planFree: string;
+  planPlus: string;
+  /** Plus that renews by itself. */
+  planRenews: string;
+  /** Plus canceled, open until {date}. */
+  planEnds: string;
+  managePlan: string;
+  planOpening: string;
+  planFailed: string;
   changeName: string;
   /** The three things one does to connect an assistant, in order. */
   steps: readonly [string, string, string];
@@ -71,6 +81,13 @@ export const PROFILE_TEXT: Record<LocaleCode, ProfileText> = {
     wantToTeach: "¿Quieres enseñar aquí?",
     askToTeach: "Pedir un espacio para enseñar",
     account: "Tu cuenta",
+    planFree: "Plan gratis: los módulos gratis de cada ruta.",
+    planPlus: "Tienes Plus: todas las rutas completas.",
+    planRenews: "Se renueva solo. Puedes cancelarlo cuando quieras.",
+    planEnds: "Lo cancelaste: sigue abierto hasta el {date}.",
+    managePlan: "Gestionar o cancelar Plus",
+    planOpening: "Abriendo…",
+    planFailed: "No pudimos abrir la gestión del plan. Inténtalo de nuevo en un momento.",
     changeName: "Cambiar nombre",
     steps: [
       "Copia la dirección.",
@@ -108,6 +125,13 @@ export const PROFILE_TEXT: Record<LocaleCode, ProfileText> = {
     wantToTeach: "Do you want to teach here?",
     askToTeach: "Ask for a space to teach in",
     account: "Your account",
+    planFree: "Free plan: every route's free modules.",
+    planPlus: "You have Plus: every route, complete.",
+    planRenews: "It renews by itself. You can cancel it any time.",
+    planEnds: "You canceled it: it stays open until {date}.",
+    managePlan: "Manage or cancel Plus",
+    planOpening: "Opening…",
+    planFailed: "We could not open your plan. Please try again in a moment.",
     changeName: "Change name",
     steps: [
       "Copy the address.",
@@ -145,6 +169,13 @@ export const PROFILE_TEXT: Record<LocaleCode, ProfileText> = {
     wantToTeach: "Quer ensinar aqui?",
     askToTeach: "Pedir um espaço para ensinar",
     account: "Sua conta",
+    planFree: "Plano grátis: os módulos grátis de cada rota.",
+    planPlus: "Você tem Plus: todas as rotas completas.",
+    planRenews: "Renova sozinho. Você pode cancelar quando quiser.",
+    planEnds: "Você cancelou: continua aberto até {date}.",
+    managePlan: "Gerenciar ou cancelar o Plus",
+    planOpening: "Abrindo…",
+    planFailed: "Não conseguimos abrir seu plano. Tente de novo em um momento.",
     changeName: "Mudar nome",
     steps: [
       "Copie o endereço.",
@@ -182,6 +213,13 @@ export const PROFILE_TEXT: Record<LocaleCode, ProfileText> = {
     wantToTeach: "Vous voulez enseigner ici ?",
     askToTeach: "Demander un espace pour enseigner",
     account: "Votre compte",
+    planFree: "Offre gratuite : les modules gratuits de chaque parcours.",
+    planPlus: "Vous avez Plus : tous les parcours, en entier.",
+    planRenews: "Il se renouvelle tout seul. Vous pouvez l'arrêter quand vous voulez.",
+    planEnds: "Vous l'avez arrêté : il reste ouvert jusqu'au {date}.",
+    managePlan: "Gérer ou arrêter Plus",
+    planOpening: "Ouverture…",
+    planFailed: "Impossible d'ouvrir votre offre. Réessayez dans un instant.",
     changeName: "Changer de nom",
     steps: [
       "Copiez l'adresse.",
@@ -219,6 +257,13 @@ export const PROFILE_TEXT: Record<LocaleCode, ProfileText> = {
     wantToTeach: "Vuoi insegnare qui?",
     askToTeach: "Chiedi uno spazio per insegnare",
     account: "Il tuo account",
+    planFree: "Piano gratuito: i moduli gratuiti di ogni percorso.",
+    planPlus: "Hai Plus: tutti i percorsi, completi.",
+    planRenews: "Si rinnova da solo. Puoi disdirlo quando vuoi.",
+    planEnds: "L'hai disdetto: resta aperto fino al {date}.",
+    managePlan: "Gestisci o disdici Plus",
+    planOpening: "Apertura…",
+    planFailed: "Non siamo riusciti ad aprire il tuo piano. Riprova tra un momento.",
     changeName: "Cambia nome",
     steps: [
       "Copia l'indirizzo.",

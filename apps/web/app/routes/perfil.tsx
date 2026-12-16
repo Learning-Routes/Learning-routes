@@ -3,12 +3,13 @@ import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { paths } from "@learning-routes/core/paths";
 import type { ConnectionRecord, OwnSpace } from "@learning-routes/core/repos/connection-ports";
 import { Form, redirect, useNavigation } from "react-router";
-import { isFromTheApp, runApiAction } from "../app-api.server";
+import { askApi, isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
 import "../app-pages/profile.css";
 import { useFrameWords } from "../app-pages/frame-words";
 import { practiceOf, RouteProgress, Teaching, topicsOf } from "../app-pages/profile-parts";
+import { Plan, type PlanView } from "../app-pages/profile-plan";
 import { pageContext } from "../context";
 import { usePageWords } from "../page-words";
 import { pageWords } from "../page-words.server";
@@ -25,32 +26,43 @@ import type { Route } from "./+types/perfil";
 // address was three pages deep under Enseñar.
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const [list, spaces, clients] = await Promise.all([
+  const [list, spaces, clients, plan] = await Promise.all([
     ownList(context, request),
     runApiAction<OwnSpace[]>(context, request, "space.list", {}),
     runApiAction<ConnectionRecord[]>(context, request, "connection.list", {}),
+    askApi<{ plus?: { status: PlanView["status"]; endsAt: string | null } | null }>(
+      context,
+      request,
+      "/api/billing/plan",
+    ),
   ]);
   if (!list) {
     throw redirect("/sign-in");
   }
-  const { appOrigin, creatorDomain, platformOrigin } = context.get(pageContext);
-  const { protocol } = new URL(appOrigin);
+  const { appOrigin, platformOrigin } = context.get(pageContext);
   const locale = negotiateLocale(request.headers.get("accept-language"), "es");
   // Written here, once: a date written again in the browser could land on another day.
   const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+  const dayAndYear = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
+  const plus = plan.body?.plus ?? null;
   return {
     pageWords: pageWords(locale, "profile", "catalog", "routeMap", "connect"),
     enrollments: list.enrollments,
     name: list.name,
     spaces: (spaces.body?.output ?? []).map((space) => ({
       name: inLocale(space.name, locale),
-      address: `${protocol}//${space.slug}.${creatorDomain}`,
+      // The creator's page lives under the language now (Platform STEP 25).
+      address: `${appOrigin}${paths.creator(locale, space.slug)}`,
     })),
     clients: (clients.body?.output ?? []).map((client) => ({
       id: client.clientId,
       name: client.clientName,
       lastUsed: client.lastUsedAt ? day.format(new Date(client.lastUsedAt)) : null,
     })),
+    plus: plus && {
+      status: plus.status,
+      ends: plus.endsAt ? dayAndYear.format(new Date(plus.endsAt)) : null,
+    },
     assistantAddress: `${appOrigin}/mcp`,
     platformOrigin,
     locale,
@@ -115,7 +127,7 @@ const RING = 2 * Math.PI * 46;
 export default function Perfil({ loaderData, actionData }: Route.ComponentProps) {
   const words = usePageWords("profile");
   const frame = useFrameWords();
-  const { enrollments, name, spaces, clients, assistantAddress, platformOrigin, locale } =
+  const { enrollments, name, spaces, clients, plus, assistantAddress, platformOrigin, locale } =
     loaderData;
   const isSending = useNavigation().state !== "idle";
   const done = enrollments.reduce((sum, enrollment) => sum + enrollment.completedLessons, 0);
@@ -218,6 +230,7 @@ export default function Perfil({ loaderData, actionData }: Route.ComponentProps)
             <h2 id="pf-account" className="pf-title">
               {words.account}
             </h2>
+            <Plan plus={plus} words={words} />
             <form method="post" action="/salir">
               <Button type="submit" size="small" emphasis="secondary">
                 {frame.appPages.signOut}

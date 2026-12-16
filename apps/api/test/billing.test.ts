@@ -133,6 +133,14 @@ describe("a checkout", () => {
   });
 });
 
+describe("the profile's plan", () => {
+  it("needs a session, and is never kept", async () => {
+    const answer = await api.call("/api/billing/plan");
+    expect(answer.status).toBe(401);
+    expect(answer.headers.get("cache-control")).toBe("no-store");
+  });
+});
+
 describe("a signature", () => {
   it("checks with a secret made before September 2026 too, keyed by the whole string", async () => {
     const old = "whsec_old-style-secret";
