@@ -35,6 +35,63 @@ export function productsOf(env: BillingEnv): Products {
 const base = (env: BillingEnv) =>
   env.POLAR_SERVER === "production" ? SERVERS.production : SERVERS.sandbox;
 
+async function get(env: BillingEnv, path: string): Promise<Record<string, unknown>> {
+  if (!env.POLAR_ACCESS_TOKEN) {
+    throw new Error("payments are not switched on");
+  }
+  const answer = await fetch(`${base(env)}${path}`, {
+    headers: { authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}` },
+  });
+  if (!answer.ok) {
+    throw new Error(`payments answered ${answer.status} for ${path}`);
+  }
+  return (await answer.json()) as Record<string, unknown>;
+}
+
+export interface Offer {
+  offer: "route" | "plus-month" | "plus-year";
+  /** For a route offer: the route it opens. */
+  routeId: string | null;
+  /** Minor units, as Polar keeps them. */
+  amount: number;
+  currency: string;
+}
+
+interface PolarProduct {
+  id?: unknown;
+  is_archived?: unknown;
+  prices?: { amount_type?: unknown; price_amount?: unknown; price_currency?: unknown }[];
+}
+
+/** What this app sells and for how much, as Polar has it now: the prices live there, not here. */
+export async function offersOf(env: BillingEnv): Promise<Offer[]> {
+  const products = productsOf(env);
+  const named: Record<string, Pick<Offer, "offer" | "routeId">> = {};
+  for (const [id, opens] of Object.entries(products.routes)) {
+    named[id] = { offer: "route", routeId: opens.routeId };
+  }
+  if (env.POLAR_PLUS_MONTH) {
+    named[env.POLAR_PLUS_MONTH] = { offer: "plus-month", routeId: null };
+  }
+  if (env.POLAR_PLUS_YEAR) {
+    named[env.POLAR_PLUS_YEAR] = { offer: "plus-year", routeId: null };
+  }
+  const list = await get(env, "/products/?is_archived=false&limit=100");
+  const items = Array.isArray(list.items) ? (list.items as PolarProduct[]) : [];
+  return items.flatMap((product) => {
+    const which = typeof product.id === "string" ? named[product.id] : undefined;
+    const price = product.prices?.find((p) => p.amount_type === "fixed");
+    if (
+      !which ||
+      typeof price?.price_amount !== "number" ||
+      typeof price.price_currency !== "string"
+    ) {
+      return [];
+    }
+    return [{ ...which, amount: price.price_amount, currency: price.price_currency }];
+  });
+}
+
 async function post(
   env: BillingEnv,
   path: string,

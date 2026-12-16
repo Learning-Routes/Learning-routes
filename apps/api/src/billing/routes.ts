@@ -5,7 +5,7 @@ import type { EmailSender } from "../auth/email";
 import { recordPolarEvent } from "../db/repos/billing";
 import { withClient, withDb } from "../db/with-db";
 import { logEvent } from "../log";
-import { checkoutUrl, portalUrl, productsOf } from "./polar";
+import { checkoutUrl, offersOf, portalUrl, productsOf } from "./polar";
 import { grantOf, isGenuine } from "./webhook";
 
 // Paying (Platform STEP 26). /api/billing/* acts for the session's user only; /webhooks/polar is
@@ -28,6 +28,21 @@ export function billingRoutes(app: Hono<{ Bindings: Env }>, emailSender: Sender)
   app.post("/api/billing/checkout", (c) => checkout(c, emailSender));
   app.post("/api/billing/portal", (c) => portal(c, emailSender));
   app.post("/webhooks/polar", webhook);
+  app.get("/api/billing/offers", offers);
+}
+
+/** What is for sale and its price. */
+async function offers(c: Ctx) {
+  try {
+    // Read from Polar each time: only a locked topic asks, and the prices must be Polar's own.
+    const listed = await offersOf(c.env);
+    c.header("Cache-Control", "public, max-age=600");
+    return c.json({ ok: true, offers: listed });
+  } catch (error) {
+    logEvent({ message: "billing.offers failed", error: (error as Error).message });
+    c.header("Cache-Control", "no-store");
+    return c.json({ ok: false, code: "unavailable" }, 503);
+  }
 }
 
 const signedIn = (c: Ctx, emailSender: Sender) =>

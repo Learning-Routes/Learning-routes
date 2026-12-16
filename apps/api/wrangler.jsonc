@@ -40,11 +40,11 @@
     // Where an asset's address points: the content host (Platform STEP 9 §1).
     "CONTENT_ORIGIN": "https://lrusercontent.com",
     // Payments (Platform STEP 26): Polar's sandbox until the owner says production. What each
-    // product opens; the prices live in Polar.
+    // product opens; the prices live in Polar. No route is sold for good: access is Plus (16 Dec).
     "POLAR_SERVER": "sandbox",
     "POLAR_PLUS_MONTH": "55eb439c-e16b-4694-8565-4fa4f2f46d75",
     "POLAR_PLUS_YEAR": "9d4c3c32-d438-49b1-b5ef-e7a0ec46d2b9",
-    "POLAR_ROUTE_PRODUCTS": "{\"5f3ef455-3425-4740-a456-d3ae425a488f\":{\"spaceId\":\"01a1e5e9-7647-76a8-ae0e-e85943a29279\",\"routeId\":\"01a1e5ee-3947-7eb6-a93e-f908ee83975f\"}}"
+    "POLAR_ROUTE_PRODUCTS": "{}"
   },
   // Cloudflare Email Sending: sign-in links, from this one address only. The
   // domain is enabled with wrangler email sending enable (docs/runbooks/database.md).

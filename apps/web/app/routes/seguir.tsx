@@ -1,8 +1,9 @@
 import type { LessonView } from "@learning-routes/core/content/lesson-view";
+import { UNLOCK_TEXT } from "@learning-routes/core/copy/unlock";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { useState } from "react";
 import { data, redirect } from "react-router";
-import { runApiAction } from "../app-api.server";
+import { askApi, runApiAction } from "../app-api.server";
 import "../app-pages/lesson.css";
 import { AppHeader } from "../app-pages/app-header";
 import { useFrameWords } from "../app-pages/frame-words";
@@ -10,6 +11,7 @@ import { LessonBar } from "../app-pages/lesson-bar";
 import { LessonWordsContext } from "../app-pages/lesson-context";
 import { isAnswerable, LessonBlocks, TopicDone } from "../app-pages/lesson-parts";
 import { lessonWords } from "../app-pages/lesson-words.server";
+import { type Offer, Unlock } from "../app-pages/unlock";
 import { pageContext } from "../context";
 import { OwnHosts, ownHostsOf } from "../own-hosts";
 import { filled, inLocale } from "../storefront/words";
@@ -40,9 +42,18 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     });
   }
   const locale = negotiateLocale(request.headers.get("accept-language"), "es");
+  const lesson = answer.body.output;
+  // A locked topic offers to open it; the prices are Polar's, read through the API.
+  const offers = lesson.locked
+    ? ((await askApi<{ offers?: Offer[] }>(context, request, "/api/billing/offers")).body?.offers ??
+      [])
+    : [];
   return {
+    offers,
+    unlock: lesson.locked ? UNLOCK_TEXT[locale] : null,
+    justPaid: new URL(request.url).searchParams.has("pagado"),
     ownHosts: ownHostsOf(context.get(pageContext)),
-    lesson: answer.body.output,
+    lesson,
     enrollmentId: params.enrollmentId,
     locale,
     words: lessonWords(locale),
@@ -79,12 +90,19 @@ export default function Seguir({ loaderData }: Route.ComponentProps) {
             <h1 className="lesson-title">
               <Rising text={inLocale(lesson.title, locale, source)} />
             </h1>
-            {lesson.locked ? (
-              <div className="lesson-note settle-2">
-                <h2 className="lesson-note-title">{words.lockedTitle}</h2>
-                <p>{words.lockedBody}</p>
-                <ButtonLink href="/mis-rutas">{frame.appPages.backToMyRoutes}</ButtonLink>
-              </div>
+            {lesson.locked && loaderData.unlock ? (
+              loaderData.justPaid ? (
+                <p className="lesson-note settle-2" role="status">
+                  {loaderData.unlock.arriving}
+                </p>
+              ) : (
+                <Unlock
+                  words={loaderData.unlock}
+                  locale={locale}
+                  offers={loaderData.offers}
+                  back={`/mis-rutas/${enrollmentId}?tema=${lesson.topicNumber}`}
+                />
+              )
             ) : (
               <>
                 {lesson.blocks.length > 0 ? (

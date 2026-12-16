@@ -19,8 +19,6 @@ export interface LessonText {
   routeDone: string;
   /** Until Platform STEP 8 saves progress. */
   notSaved: string;
-  lockedTitle: string;
-  lockedBody: string;
   empty: string;
   tipLabel: string;
   exampleLabel: string;
@@ -60,8 +58,6 @@ export const LESSON_TEXT: Record<LocaleCode, LessonText> = {
     nextTopic: "Siguiente tema",
     routeDone: "Era el último tema de esta ruta.",
     notSaved: "Por ahora tu avance no se guarda.",
-    lockedTitle: "Este tema es de la ruta completa",
-    lockedBody: "El primer módulo es gratis. Muy pronto podrás pagar la ruta para seguir.",
     empty: "Este tema todavía no tiene contenido.",
     tipLabel: "Consejo",
     exampleLabel: "Ejemplo",
@@ -95,8 +91,6 @@ export const LESSON_TEXT: Record<LocaleCode, LessonText> = {
     nextTopic: "Next topic",
     routeDone: "That was the last topic on this route.",
     notSaved: "Your progress isn't saved yet.",
-    lockedTitle: "This topic is part of the full route",
-    lockedBody: "The first module is free. You'll soon be able to pay for the route to carry on.",
     empty: "This topic has no content yet.",
     tipLabel: "Tip",
     exampleLabel: "Example",
@@ -131,8 +125,6 @@ export const LESSON_TEXT: Record<LocaleCode, LessonText> = {
     nextTopic: "Próximo tema",
     routeDone: "Este era o último tema desta rota.",
     notSaved: "Por enquanto seu progresso não é salvo.",
-    lockedTitle: "Este tema faz parte da rota completa",
-    lockedBody: "O primeiro módulo é grátis. Em breve você poderá pagar a rota para continuar.",
     empty: "Este tema ainda não tem conteúdo.",
     tipLabel: "Dica",
     exampleLabel: "Exemplo",
@@ -167,9 +159,6 @@ export const LESSON_TEXT: Record<LocaleCode, LessonText> = {
     nextTopic: "Sujet suivant",
     routeDone: "C'était le dernier sujet de ce parcours.",
     notSaved: "Votre progression n'est pas encore enregistrée.",
-    lockedTitle: "Ce sujet fait partie du parcours complet",
-    lockedBody:
-      "Le premier module est gratuit. Vous pourrez bientôt payer le parcours pour continuer.",
     empty: "Ce sujet n'a pas encore de contenu.",
     tipLabel: "Conseil",
     exampleLabel: "Exemple",
@@ -204,8 +193,6 @@ export const LESSON_TEXT: Record<LocaleCode, LessonText> = {
     nextTopic: "Argomento successivo",
     routeDone: "Era l'ultimo argomento di questo percorso.",
     notSaved: "Per ora i tuoi progressi non vengono salvati.",
-    lockedTitle: "Questo argomento fa parte del percorso completo",
-    lockedBody: "Il primo modulo è gratis. Presto potrai pagare il percorso per continuare.",
     empty: "Questo argomento non ha ancora contenuti.",
     tipLabel: "Consiglio",
     exampleLabel: "Esempio",
