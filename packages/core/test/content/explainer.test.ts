@@ -62,6 +62,18 @@ describe("an explainer's narration and timing (STEP 24 §3)", () => {
     expect(findSaid(words, "escucha")).not.toBeNull();
     expect(findSaid(words, "I am Emma")).toBeNull();
   });
+
+  it("finds a hyphenated phrase, said as one word, and the words it spans", () => {
+    const { beats } = chapterTimes(chapterScript(["Mira: [1]twenty-one, veintiuno. Forty five."]));
+    const words = beats[0]?.words ?? [];
+    expect(findSaid(words, "twenty-one")?.map((word) => word.text)).toEqual(["twenty-one,"]);
+    expect(findSaid(words, "forty-five")?.map((word) => word.text)).toEqual(["Forty", "five."]);
+    expect(findSaid(words, "one veintiuno")?.map((word) => word.text)).toEqual([
+      "twenty-one,",
+      "veintiuno.",
+    ]);
+    expect(findSaid(words, "twenty-two")).toBeNull();
+  });
 });
 
 describe("an explainer's rules (STEP 24 §2)", () => {

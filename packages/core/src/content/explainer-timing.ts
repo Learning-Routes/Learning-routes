@@ -182,10 +182,18 @@ export function findSaid(words: readonly WordTime[], phrase: string): WordTime[]
   if (wanted.length === 0) {
     return null;
   }
-  const folded = words.map((word) => fold(word.text));
-  for (let i = 0; i + wanted.length <= folded.length; i += 1) {
-    if (wanted.every((part, j) => folded[i + j] === part)) {
-      return words.slice(i, i + wanted.length);
+  // A hyphenated word ("twenty-one") folds into several parts; each part remembers its word.
+  const parts = words.flatMap((word, at) =>
+    fold(word.text)
+      .split(" ")
+      .filter(Boolean)
+      .map((text) => ({ text, at })),
+  );
+  for (let i = 0; i + wanted.length <= parts.length; i += 1) {
+    if (wanted.every((part, j) => parts[i + j]?.text === part)) {
+      const first = parts[i]?.at ?? 0;
+      const last = parts[i + wanted.length - 1]?.at ?? first;
+      return words.slice(first, last + 1);
     }
   }
   return null;
