@@ -178,6 +178,63 @@ html[data-theme="dark"] .lp {
   }
 }
 
+/* The still route: where the map will stand, for a reader the map never reaches (no script, no
+   GPU, reduced motion). It takes no room, so the map arriving moves nothing. */
+.lp-still {
+  position: absolute;
+  top: calc((100svh - var(--lp-nav)) * 0.1);
+  right: 6vw;
+  width: min(38vw, 540px);
+  pointer-events: none;
+}
+@media (max-width: 860px) {
+  .lp-still {
+    top: max(380px, calc(100svh - var(--lp-nav) - min(92vw, 400px) - var(--space-6)));
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+/* In the map's own colours, so the still and the map read as one legend. */
+.lp-still .hero-stop-done {
+  fill: var(--color-accent);
+}
+.lp-still .hero-extra {
+  stroke: var(--color-reinforce);
+}
+.lp-still .hero-stop-extra {
+  stroke: var(--color-reinforce);
+}
+.lp-still .hero-label-extra {
+  fill: var(--color-reinforce);
+}
+@media (max-width: 860px) {
+  .lp-still {
+    width: min(92vw, 400px);
+  }
+  /* Drawn at about 0.6 of its size here: the names grow so they read at 12px or more. */
+  .lp-still .hero-label {
+    font-size: 22px;
+  }
+  .lp-still .hero-label-strong {
+    font-size: 26px;
+  }
+  .lp-still .hero-label-extra {
+    font-size: 20px;
+  }
+}
+.lp-gl .lp-still {
+  display: none;
+}
+.lp-start {
+  display: grid;
+  gap: 2px;
+}
+.lp-start-title {
+  color: var(--color-txt);
+  font-weight: var(--weight-label);
+}
+
 /* The stage: the map is the page */
 .lp-gl .lp-stage {
   position: sticky;

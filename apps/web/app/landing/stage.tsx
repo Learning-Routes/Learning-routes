@@ -5,6 +5,8 @@ import { STAGE_TEXT } from "@learning-routes/core/copy/landing-stage";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import { paths } from "@learning-routes/core/paths";
 import { ButtonLink } from "../ui/button";
+import { HeroRoute } from "./hero-route";
+import "./hero-route.css";
 
 // The annotated map (STEP 41 §2), as server HTML in reading order: it paints before any script
 // runs, and stacks as plain text when no script does. app/enhance/stage/ adds the map behind it
@@ -97,7 +99,45 @@ function stageData(locale: LocaleCode) {
   return { routes: JSON.stringify(routes), words: JSON.stringify(words) };
 }
 
-export function LandingStageSection({ locale }: { locale: LocaleCode }) {
+/** The route the hero opens on, when the platform teaches one in the page's language. */
+export type LandingStart = { href: string; title: string; sale: string };
+
+function HeroActions({
+  locale,
+  start,
+  catalog,
+}: {
+  locale: LocaleCode;
+  start: LandingStart | null;
+  catalog: string;
+}) {
+  const explore = CATALOG_TEXT[locale].explore;
+  if (!start) {
+    return (
+      <div className="lp-acts">
+        <ButtonLink href={catalog}>{explore}</ButtonLink>
+        <span className="lp-fine">{STAGE_TEXT[locale].note}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="lp-acts">
+      <ButtonLink href={start.href}>{LANDING_TEXT[locale].startFree}</ButtonLink>
+      <span className="lp-fine lp-start">
+        <span className="lp-start-title">{start.title}</span>
+        <span>{start.sale}</span>
+      </span>
+    </div>
+  );
+}
+
+export function LandingStageSection({
+  locale,
+  start = null,
+}: {
+  locale: LocaleCode;
+  start?: LandingStart | null;
+}) {
   const landing = LANDING_TEXT[locale];
   const stage = STAGE_TEXT[locale];
   const explore = CATALOG_TEXT[locale].explore;
@@ -113,6 +153,10 @@ export function LandingStageSection({ locale }: { locale: LocaleCode }) {
     >
       <div className="lp-stage">
         <canvas className="lp-world" aria-hidden="true" tabIndex={-1} />
+        {/* Where the map will be, a still drawing of a route: what shows when the map never comes. */}
+        <div className="lp-still" aria-hidden="true">
+          <HeroRoute words={landing} />
+        </div>
         <div className="lp-fade" aria-hidden="true" />
         <div className="lp-labels" aria-hidden="true" />
         <div className="lp-texts">
@@ -123,10 +167,7 @@ export function LandingStageSection({ locale }: { locale: LocaleCode }) {
               </h1>
             </div>
             <p>{landing.lead}</p>
-            <div className="lp-acts">
-              <ButtonLink href={catalog}>{explore}</ButtonLink>
-              <span className="lp-fine">{stage.note}</span>
-            </div>
+            <HeroActions locale={locale} start={start} catalog={catalog} />
           </div>
           <p className="lp-fallback">{stage.overview}</p>
           {stage.panels.map((panel, index) => (
