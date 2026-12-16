@@ -1,5 +1,5 @@
 import { negotiateLocale } from "@learning-routes/core/locales";
-import { PATH_WORDS } from "@learning-routes/core/paths";
+import { PATH_WORDS, PLATFORM_ROUTES, paths } from "@learning-routes/core/paths";
 import { isReservedSlug } from "@learning-routes/core/reserved-slugs";
 import { INTERNAL_PREFIXES, internalPathOf } from "./addresses";
 
@@ -87,6 +87,12 @@ export function movedFromCreatorHost(request: Request, hosts: Hosts): string | n
     return null;
   }
   const lang = negotiateLocale(request.headers.get("accept-language"), "es");
+  const [first, ...after] = url.pathname.split("/").filter((part) => part !== "");
+  // A route the platform provides is named without its space.
+  if (first !== undefined && PLATFORM_ROUTES[first] === slug) {
+    const rest = after.length > 0 ? `/${after.join("/")}` : "";
+    return `${hosts.appOrigin}${paths.route(lang, { creator: null, route: first })}${rest}`;
+  }
   const rest = url.pathname === "/" ? "" : url.pathname;
   return `${hosts.appOrigin}/${lang}/${PATH_WORDS[lang].routes}/${slug}${rest}`;
 }

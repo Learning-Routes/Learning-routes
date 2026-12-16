@@ -94,6 +94,12 @@ describe("a creator's old host", () => {
     );
   });
 
+  it("names a route the platform provides without its space", () => {
+    expect(moved("https://english-unlimited.learningroutes.com/ingles-desde-cero")).toBe(
+      "https://learningroutes.com/es/rutas/ingles-desde-cero",
+    );
+  });
+
   it("keeps serving the creator's colour, and leaves the app's host alone", () => {
     expect(moved("https://mariana.learningroutes.com/_brand/127c76.css")).toBeNull();
     expect(moved("https://learningroutes.com/es")).toBeNull();
