@@ -1,14 +1,21 @@
+import type { LocaleCode } from "@learning-routes/core/locales";
+import { paths, routeRef } from "@learning-routes/core/paths";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 
-/** "Seguir" opens the topic itself, in the player; a finished route opens its page to review. */
-export function practiceHref(enrollment: OwnEnrollment) {
-  const base = `/mis-rutas/${enrollment.enrollmentId}`;
-  return enrollment.place.finished ? base : `${base}/tema/${enrollment.place.number}`;
+// A learner's links into a route, by the route's own address (Platform STEP 25): no enrollment id.
+
+const refOf = (enrollment: OwnEnrollment) => routeRef(enrollment.spaceSlug, enrollment.routeSlug);
+
+/** "Seguir" opens the topic itself, in the player; a finished route opens its map to review. */
+export function practiceHref(enrollment: OwnEnrollment, lang: LocaleCode = "es") {
+  return enrollment.place.finished
+    ? paths.map(lang, refOf(enrollment))
+    : paths.topic(lang, refOf(enrollment), enrollment.place.number);
 }
 
 /** The route's map: every module and topic as one path. */
-export function mapHref(enrollment: OwnEnrollment) {
-  return `/mis-rutas/${enrollment.enrollmentId}/mapa`;
+export function mapHref(enrollment: OwnEnrollment, lang: LocaleCode = "es") {
+  return paths.map(lang, refOf(enrollment));
 }
 
 export function topicTotal(enrollment: OwnEnrollment) {

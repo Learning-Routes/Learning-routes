@@ -1,14 +1,14 @@
 import type { LessonBlock } from "@learning-routes/core/content/lesson-view";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { inLocale } from "../storefront/words";
-import { Button, ButtonLink } from "../ui/button";
+import { Button } from "../ui/button";
 import { BlockView } from "./lesson-blocks";
 import { useLessonWords } from "./lesson-context";
 
 /** A question nobody can get right is the creator's mistake, and never blocks the student. */
-export const isAnswerable = (block: LessonBlock) =>
+const isAnswerable = (block: LessonBlock) =>
   block.kind === "check" && (block.data as unknown as CheckData).options?.some((o) => o.correct);
 
 interface CheckData {
@@ -156,47 +156,4 @@ export function LessonBlocks({
       creator={creator}
     />
   ));
-}
-
-/** The end of a topic. With a question answered, this is the one celebration. */
-export function TopicDone({
-  shown,
-  celebrate,
-  href,
-  nextLine,
-  action,
-}: {
-  shown: boolean;
-  celebrate: boolean;
-  href: string;
-  nextLine: string;
-  action: string;
-}) {
-  const { lesson: words } = useLessonWords();
-  const band = useRef<HTMLDivElement>(null);
-  // The Check button that held focus has just gone: keep the keyboard where the way on is.
-  useEffect(() => {
-    if (celebrate) {
-      band.current?.focus();
-    }
-  }, [celebrate]);
-  if (!shown) {
-    return null;
-  }
-  return (
-    <div
-      ref={band}
-      tabIndex={-1}
-      className={`lesson-done-band${celebrate ? " is-celebrating" : ""}`}
-      role="status"
-    >
-      <div>
-        {/* Only an answered question earns the words: a topic with none just goes on. */}
-        {celebrate ? <p className="lesson-done-title">{words.topicDone}</p> : null}
-        <p className="lesson-done-next">{nextLine}</p>
-        {celebrate ? <p className="lesson-done-note">{words.notSaved}</p> : null}
-      </div>
-      <ButtonLink href={href}>{action}</ButtonLink>
-    </div>
-  );
 }

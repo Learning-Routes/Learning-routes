@@ -1,6 +1,7 @@
 import { CATALOG_TEXT } from "@learning-routes/core/copy/catalog";
 import { ROUTE_TOPICS, type RouteTopic } from "@learning-routes/core/copy/route-facts";
 import { BRAND, isLocale, LOCALES } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import { data } from "react-router";
 import { alternates } from "../../alternates";
 import { pageContext } from "../../context";
@@ -41,10 +42,10 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     ...(await reads.catalog(filters)),
     topics: await reads.topicsInCatalog(),
   }));
-  const { appOrigin, creatorDomain } = context.get(pageContext);
+  const { appOrigin } = context.get(pageContext);
   const tags = ["catalog", ...routes.map((route) => `route:${route.routeId}`)];
   return data(
-    { ...filters, routes, hasNext, topics, appOrigin, creatorDomain, origin: url.origin },
+    { ...filters, routes, hasNext, topics, appOrigin, origin: url.origin },
     { headers: storefrontHeaders(tags) },
   );
 }
@@ -87,16 +88,11 @@ export function meta({ loaderData }: Route.MetaArgs) {
     // One page per route: a search is for people, not for the index.
     ...(search ? [{ name: "robots", content: "noindex" }] : []),
     ...pages,
-    ...alternates(origin, LOCALES, (each) => `/${each}/explorar`),
+    ...alternates(origin, LOCALES, (each) => paths.catalog(each)),
   ];
 }
 
 export default function Catalog({ loaderData }: Route.ComponentProps) {
-  const { creatorDomain, origin, ...view } = loaderData;
-  const protocol = new URL(origin).protocol;
-  return (
-    <CatalogPage
-      view={{ ...view, creatorOrigin: (slug) => `${protocol}//${slug}.${creatorDomain}` }}
-    />
-  );
+  const { origin: _origin, ...view } = loaderData;
+  return <CatalogPage view={view} />;
 }

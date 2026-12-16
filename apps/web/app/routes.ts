@@ -27,8 +27,12 @@ export default [
   route("mis-rutas/:enrollmentId/tema/:n", "routes/tema.tsx"),
   // A draft's topic in the student's player, to try before publishing.
   route("creador/rutas/:routeId/practica/:n", "routes/practica.tsx"),
-  // The map is a place of its own, full screen, like a lesson.
+  // Old addresses of a learner's route (Platform STEP 25): each answers 301 to the new one.
   route("mis-rutas/:enrollmentId/mapa", "routes/mapa.tsx"),
+  // A route's map and topics, by the route's address: /es/rutas/<route>/aprender[/n] renders these
+  // (workers/addresses.ts). The map is a place of its own, full screen, like a lesson.
+  route("_aprender/:lang/:space/:route", "routes/mapa.tsx", { id: "aprender-mapa" }),
+  route("_aprender/:lang/:space/:route/:n", "routes/tema.tsx", { id: "aprender-tema" }),
   route("invitacion", "routes/invitacion.tsx"),
   route("salir", "routes/salir.ts"),
   // Addresses that moved: each one answers 301.
@@ -41,10 +45,11 @@ export default [
   route("explorar", "routes/catalog-redirect.tsx"),
   route("_brand/:file", "routes/brand-css.ts"),
   route("sitemap.xml", "routes/storefront/sitemap.ts", { id: "platform-sitemap" }),
-  // What a creator's host renders from (workers/hosts.ts); nobody asks for these directly.
+  // What the public route addresses render from (workers/addresses.ts); nobody asks for these
+  // directly.
+  route("_catalogo/:lang", "routes/storefront/catalog.tsx"),
   route("_creador/:slug", "routes/storefront/creator-page.tsx"),
-  route("_creador/:slug/sitemap.xml", "routes/storefront/sitemap.ts", { id: "creator-sitemap" }),
   route("_creador/:slug/:routeSlug", "routes/storefront/route-page.tsx"),
   route(":lang", "routes/storefront/home.tsx"),
-  route(":lang/explorar", "routes/storefront/catalog.tsx"),
+  route(":lang/explorar", "routes/moved.ts", { id: "moved-catalog" }),
 ] satisfies RouteConfig;

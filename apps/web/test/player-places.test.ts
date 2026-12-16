@@ -5,10 +5,11 @@ import { placesOf } from "../app/player/player-flow";
 // draft's practice for the one who makes the route.
 
 describe("placesOf", () => {
-  it("keeps a student inside their enrollment", () => {
-    const places = placesOf({ kind: "enrollment", enrollmentId: "e1" }, 3);
-    expect(places.exit).toBe("/mis-rutas/e1?tema=3");
-    expect(places.hrefOf(4)).toBe("/mis-rutas/e1/tema/4");
+  it("keeps a student on their route's address: the map, and each topic under it", () => {
+    const base = "/es/rutas/ingles-desde-cero/aprender";
+    const places = placesOf({ kind: "enrollment", enrollmentId: "e1", base }, 3);
+    expect(places.exit).toBe(base);
+    expect(places.hrefOf(4)).toBe(`${base}/4`);
   });
 
   it("keeps a draft's practice inside the draft, and leaves to its preview", () => {

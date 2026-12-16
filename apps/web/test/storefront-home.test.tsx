@@ -72,7 +72,7 @@ describe("the storefront home", () => {
 
   it('links to the catalog, and to "Quiero enseñar" on the app host', () => {
     const html = render();
-    expect(html).toContain('href="/es/explorar"');
+    expect(html).toContain('href="/es/rutas"');
     expect(html).toContain('href="https://learningroutes.com/ser-creador"');
     expect(html).toContain("¿Enseñas algo que sabes bien?");
   });
@@ -81,10 +81,10 @@ describe("the storefront home", () => {
     expect(render()).not.toContain("Rutas para empezar");
   });
 
-  it("shows the routes to start with, linked to their creators' hosts", () => {
+  it("shows the routes to start with, linked under their creators", () => {
     const html = render({ ...loaderData, routes: [ROUTE] });
     expect(html).toContain("Rutas para empezar");
-    expect(html).toContain('href="https://ana.learningroutes.com/guitarra"');
+    expect(html).toContain('href="/es/rutas/ana/guitarra"');
     expect(html).toContain("Con Ana");
   });
 

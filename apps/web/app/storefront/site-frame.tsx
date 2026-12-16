@@ -2,6 +2,7 @@ import { APP_PAGES_TEXT } from "@learning-routes/core/copy/app-pages";
 import { CATALOG_TEXT } from "@learning-routes/core/copy/catalog";
 import { UI_COPY } from "@learning-routes/core/copy/ui";
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import { ButtonLink } from "../ui/button";
 import { NavLink, SiteHeader } from "../ui/site-header";
 
@@ -25,7 +26,7 @@ export function PlatformHeader({ locale, appOrigin }: { locale: LocaleCode; appO
         {words.signIn}
       </a>
       {/* A phone keeps only the button, as v1 did: without it, the header has no way anywhere. */}
-      <ButtonLink href={`/${locale}/explorar`} size="small">
+      <ButtonLink href={paths.catalog(locale)} size="small">
         {words.explore}
       </ButtonLink>
     </SiteHeader>

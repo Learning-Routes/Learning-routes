@@ -62,6 +62,8 @@ export default [
     path: [
       `${CLIENT}/assets/*.css`,
       `!${CLIENT}/assets/lesson-*.css`,
+      // The lesson sheet, named after the creator's preview now that it is its only page.
+      `!${CLIENT}/assets/vista-previa-*.css`,
       `!${CLIENT}/assets/asistente-*.css`,
       `!${CLIENT}/assets/player-shell-*.css`,
       `!${CLIENT}/assets/explainer-player-*.css`,
@@ -70,8 +72,16 @@ export default [
       `!${CLIENT}/assets/mapa-*.css`,
       `!${CLIENT}/assets/comunidad-*.css`,
       `!${CLIENT}/assets/app-shell-*.css`,
+      `!${CLIENT}/assets/tema-*.css`,
     ],
     limit: "20 KB",
+    gzip: true,
+  },
+  {
+    // A topic's own sheet (Platform STEP 26): the moment a locked topic offers Plus.
+    name: "topic CSS",
+    path: `${CLIENT}/assets/tema-*.css`,
+    limit: "1 KB",
     gzip: true,
   },
   {
@@ -116,7 +126,7 @@ export default [
     // A lesson's own stylesheet, loaded only by a topic and a draft's preview. Measured 2.2 kB
     // gzip on 6 November 2026, with the creation block; the budget is about 10% above that.
     name: "lesson CSS",
-    path: [`${CLIENT}/assets/lesson-*.css`],
+    path: [`${CLIENT}/assets/lesson-*.css`, `${CLIENT}/assets/vista-previa-*.css`],
     limit: "2.5 KB",
     gzip: true,
   },

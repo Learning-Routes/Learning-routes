@@ -9,7 +9,7 @@ import type { Submission } from "./shared";
 // and nothing is kept, so the one who makes the route tries it exactly as a student would.
 
 export type PlaySource =
-  | { kind: "enrollment"; enrollmentId: string }
+  | { kind: "enrollment"; enrollmentId: string; base: string }
   | { kind: "draft"; routeId: string };
 
 /** Where the player leaves to, and where another topic of the same route is played. */
@@ -21,8 +21,8 @@ export function placesOf(source: PlaySource, topic: number) {
       hrefOf: (n: number) => `${base}/practica/${n}`,
     };
   }
-  const base = `/mis-rutas/${source.enrollmentId}`;
-  return { exit: `${base}?tema=${topic}`, hrefOf: (n: number) => `${base}/tema/${n}` };
+  // The route's map, and each topic under it (Platform STEP 25).
+  return { exit: source.base, hrefOf: (n: number) => `${source.base}/${n}` };
 }
 
 type Answered = { ok: true; output: AnswerResult } | { ok: false };

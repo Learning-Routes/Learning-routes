@@ -1,5 +1,6 @@
 import { BRAND, type LocaleCode, negotiateLocale } from "@learning-routes/core/locales";
 import type { LocalizedText } from "@learning-routes/core/localized-text";
+import { paths } from "@learning-routes/core/paths";
 import { data, redirect } from "react-router";
 import {
   askApi,
@@ -114,7 +115,7 @@ function Unavailable({ locale, origin }: { locale: LocaleCode; origin: string })
         <Notice tone="info" title={words.unavailableTitle}>
           {words.unavailableBody}
         </Notice>
-        <ButtonLink href={`${origin}/${locale}/explorar`}>{words.seeRoutes}</ButtonLink>
+        <ButtonLink href={`${origin}${paths.catalog(locale)}`}>{words.seeRoutes}</ButtonLink>
       </main>
     </div>
   );

@@ -3,6 +3,7 @@ import { ROUTE_MAP_TEXT, type RouteMapText } from "@learning-routes/core/copy/ro
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { data, redirect } from "react-router";
 import { runApiAction } from "../app-api.server";
+import { placeOf } from "../enrollment-at.server";
 import "../route-map/route-map.css";
 import { usePageWords } from "../page-words";
 import { pageWords } from "../page-words.server";
@@ -17,8 +18,9 @@ import type { Route } from "./+types/mapa";
 // and what is ahead, with the way to carry on always at hand. The server places the drawing.
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
+  const place = await placeOf(params, context, request);
   const answer = await runApiAction<RouteMapView>(context, request, "enrollment.map", {
-    enrollmentId: params.enrollmentId,
+    enrollmentId: place.enrollmentId,
   });
   if (answer.status === 401) {
     throw redirect("/sign-in");
@@ -32,8 +34,8 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   }
   const locale = negotiateLocale(request.headers.get("accept-language"), "es");
   const words = ROUTE_MAP_TEXT[locale];
-  const at = `/mis-rutas/${params.enrollmentId}`;
-  const scene = routeScene(view, locale, words, (topic) => `${at}/tema/${topic}`);
+  const at = place.base;
+  const scene = routeScene(view, locale, words, (topic) => `${at}/${topic}`);
   const topics = view.modules.flatMap((module) => module.topics);
   const count = (forms: RouteMapText["modules"], n: number) =>
     filled(n === 1 ? forms.one : forms.other, { count: n });
@@ -161,7 +163,7 @@ export default function Mapa({ loaderData }: Route.ComponentProps) {
         </ul>
         <CarryOn scene={scene} words={words} at={at} />
         <div className="jm-overlay jm-bar jm-glass" data-journey-overlay>
-          <a className="jm-bar__list" href={at}>
+          <a className="jm-bar__list" href="/mis-rutas">
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M2 4h12M2 8h12M2 12h12"

@@ -1,9 +1,12 @@
 import type { PlayView } from "@learning-routes/core/actions/player";
+import { UNLOCK_TEXT } from "@learning-routes/core/copy/unlock";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
 import { useEffect, useState } from "react";
 import { data, redirect } from "react-router";
-import { runApiAction } from "../app-api.server";
+import { askApi, runApiAction } from "../app-api.server";
+import { type Offer, Unlock } from "../app-pages/unlock";
 import { pageContext } from "../context";
+import { placeOf } from "../enrollment-at.server";
 import { OwnHosts, ownHostsOf } from "../own-hosts";
 import { Player } from "../player/player.client";
 import { PlayerShell } from "../player/player-shell";
@@ -23,8 +26,9 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
   if (!Number.isInteger(topic) || topic < 1) {
     throw data(null, { status: 404 });
   }
+  const place = await placeOf(params, context, request, topic);
   const answer = await runApiAction<PlayView>(context, request, "lesson.play", {
-    enrollmentId: params.enrollmentId,
+    enrollmentId: place.enrollmentId,
     topic,
   });
   if (answer.status === 401) {
@@ -36,15 +40,20 @@ export async function loader({ params, request, context }: Route.LoaderArgs) {
     });
   }
   const view = answer.body.output;
+  const locale = negotiateLocale(request.headers.get("accept-language"), "es");
   if (view.locked) {
-    throw redirect(`/mis-rutas/${params.enrollmentId}?tema=${topic}`);
+    // A topic of a module not paid for: what opens it, with Polar's prices.
+    const offers =
+      (await askApi<{ offers?: Offer[] }>(context, request, "/api/billing/offers")).body?.offers ??
+      [];
+    return { locked: true as const, view, place, locale, offers, unlock: UNLOCK_TEXT[locale] };
   }
   const { contentOrigin } = context.get(pageContext);
-  const locale = negotiateLocale(request.headers.get("accept-language"), "es");
   return {
+    locked: false as const,
     ownHosts: ownHostsOf(context.get(pageContext)),
     view,
-    enrollmentId: params.enrollmentId,
+    place,
     locale,
     words: playerWords(locale),
     runner: contentOrigin ? `${contentOrigin}/run/js` : null,
@@ -66,9 +75,25 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 export default function Tema({ loaderData }: Route.ComponentProps) {
-  const { view, enrollmentId, locale, words, runner, ownHosts } = loaderData;
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  if (loaderData.locked) {
+    const { unlock, locale, offers, place, view } = loaderData;
+    return (
+      <main className="desk opening">
+        <article className="lesson">
+          <p className="lesson-route">{inLocale(view.routeTitle, locale, view.sourceLocale)}</p>
+          <Unlock
+            words={unlock}
+            locale={locale}
+            offers={offers}
+            back={`${place.base}/${view.topicNumber}`}
+          />
+        </article>
+      </main>
+    );
+  }
+  const { view, place, locale, words, runner, ownHosts } = loaderData;
   if (!mounted) {
     return <PlayerShell view={view} locale={locale} opening={words.lesson.practice.opening} />;
   }
@@ -76,7 +101,7 @@ export default function Tema({ loaderData }: Route.ComponentProps) {
     <OwnHosts value={ownHosts}>
       <Player
         view={view}
-        source={{ kind: "enrollment", enrollmentId }}
+        source={{ kind: "enrollment", enrollmentId: place.enrollmentId, base: place.base }}
         locale={locale}
         words={words}
         runner={runner}

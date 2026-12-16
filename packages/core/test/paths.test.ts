@@ -5,6 +5,8 @@ import { isPathWord, PATH_WORDS, paths } from "../src/paths";
 const own = { creator: null, route: "ingles-desde-cero" };
 const julio = { creator: "julio", route: "fracciones" };
 
+const WORD = /^[a-z]+(-[a-z]+)*$/;
+
 describe("addresses", () => {
   it("name a route of Learning Routes' own without a creator, a creator's with one", () => {
     expect(paths.route("es", own)).toBe("/es/rutas/ingles-desde-cero");
@@ -23,7 +25,7 @@ describe("addresses", () => {
   it("have words for every language, each a plain lowercase slug", () => {
     for (const lang of LOCALES) {
       for (const word of Object.values(PATH_WORDS[lang])) {
-        expect(word).toMatch(/^[a-z]+(-[a-z]+)*$/);
+        expect(word).toMatch(WORD);
       }
     }
   });

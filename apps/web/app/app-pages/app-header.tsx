@@ -1,4 +1,5 @@
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import type { ReactNode } from "react";
 import { useRouteLoaderData } from "react-router";
 import type { ShellData } from "../routes/app-shell";
@@ -6,6 +7,7 @@ import { filled, inLocale } from "../storefront/words";
 import { RouteCover } from "../ui/route-cover";
 import { BrandMark } from "../ui/site-header";
 import { ThemeToggle } from "../ui/theme-toggle";
+import { practiceHref } from "./enrollment-links";
 import { useFrameWords } from "./frame-words";
 
 type Place = "home" | "learn" | "community" | "notices" | "teach" | "admin" | "profile" | null;
@@ -70,10 +72,7 @@ function CarryOnCard({ shell, locale }: { shell: ShellData; locale: LocaleCode }
         max={total || 1}
         value={next.place.number - 1}
       />
-      <a
-        className="button button-primary button-small shell-on-go"
-        href={`/mis-rutas/${next.enrollmentId}/tema/${next.place.number}`}
-      >
+      <a className="button button-primary button-small shell-on-go" href={practiceHref(next)}>
         <span className="button-label">{frame.appPages.continue}</span>
       </a>
     </section>
@@ -114,7 +113,7 @@ export function AppHeader({
         <Item href="/mis-rutas" icon="learn" current={place === "learn"}>
           {words.myRoutes}
         </Item>
-        <Item href={`${home}/${locale}/explorar`} icon="explore">
+        <Item href={`${home}${paths.catalog(locale)}`} icon="explore">
           {words.explore}
         </Item>
         <Item href="/comunidad" icon="community" current={place === "community"}>

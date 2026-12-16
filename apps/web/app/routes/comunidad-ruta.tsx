@@ -6,6 +6,7 @@ import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
 import "../app-pages/app-pages.css";
 import "../community/community.css";
+import { mapHref } from "../app-pages/enrollment-links";
 import { useFrameWords } from "../app-pages/frame-words";
 import { type Post, PostCard } from "../community/post";
 import { usePageWords } from "../page-words";
@@ -144,7 +145,7 @@ export default function Comunidad({ loaderData, actionData }: Route.ComponentPro
   const { enrollment, thread, teaches, me, nameless, now, locale } = loaderData;
   // A second press while the first is on its way would write the same thing twice.
   const isSending = useNavigation().state !== "idle";
-  const base = `/mis-rutas/${enrollment.enrollmentId}`;
+  const base = mapHref(enrollment);
   // A deleted post stays only while it holds replies: alone, it says nothing to anyone.
   const posts = [...thread.pinned, ...thread.items].filter(
     (post) => !(post.isDeleted && post.replies.length === 0),

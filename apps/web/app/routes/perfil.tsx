@@ -1,5 +1,6 @@
 import type { ProfileText } from "@learning-routes/core/copy/profile";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import type { ConnectionRecord, OwnSpace } from "@learning-routes/core/repos/connection-ports";
 import { Form, redirect, useNavigation } from "react-router";
 import { isFromTheApp, runApiAction } from "../app-api.server";
@@ -196,7 +197,9 @@ export default function Perfil({ loaderData, actionData }: Route.ComponentProps)
           ) : (
             <div className="pf-card pf-empty">
               <p className="app-copy">{words.noRoutes}</p>
-              <ButtonLink href={`${platformOrigin}/${locale}/explorar`}>{words.explore}</ButtonLink>
+              <ButtonLink href={`${platformOrigin}${paths.catalog(locale)}`}>
+                {words.explore}
+              </ButtonLink>
             </div>
           )}
         </section>

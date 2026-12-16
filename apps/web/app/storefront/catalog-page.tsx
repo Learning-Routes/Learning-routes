@@ -1,6 +1,7 @@
 import { CATALOG_TEXT } from "@learning-routes/core/copy/catalog";
 import { ROUTE_TOPICS, type RouteTopic, TOPIC_NAMES } from "@learning-routes/core/copy/route-facts";
 import type { LocaleCode } from "@learning-routes/core/locales";
+import { paths, routeRef } from "@learning-routes/core/paths";
 import type { PublicRoute } from "@learning-routes/public-read/reads";
 import { ButtonLink } from "../ui/button";
 import { EmptyState, TextLink } from "../ui/parts";
@@ -13,7 +14,6 @@ import { filled } from "./words";
 export interface CatalogView {
   locale: LocaleCode;
   appOrigin: string;
-  creatorOrigin: (slug: string) => string;
   topic: RouteTopic | null;
   search: string | null;
   page: number;
@@ -38,7 +38,7 @@ export function catalogHref({ locale, topic, search, page }: Filters): string {
     query.set("pagina", String(page));
   }
   const text = query.toString();
-  return `/${locale}/explorar${text ? `?${text}` : ""}`;
+  return `${paths.catalog(locale)}${text ? `?${text}` : ""}`;
 }
 
 function TopicFilters({
@@ -129,7 +129,7 @@ function Pagination({ view }: { view: CatalogView }) {
 }
 
 export function CatalogPage({ view }: { view: CatalogView }) {
-  const { locale, appOrigin, creatorOrigin, topic, search, routes } = view;
+  const { locale, appOrigin, topic, search, routes } = view;
   const words = CATALOG_TEXT[locale];
   return (
     <>
@@ -141,7 +141,7 @@ export function CatalogPage({ view }: { view: CatalogView }) {
         </h1>
         {/* Plain GET: the results are server-rendered, with or without JavaScript. */}
         <search className="settle-1">
-          <form className="catalog-search" method="get" action={`/${locale}/explorar`}>
+          <form className="catalog-search" method="get" action={paths.catalog(locale)}>
             <label className="catalog-search-label" htmlFor="catalog-q">
               {words.searchLabel}
             </label>
@@ -192,7 +192,7 @@ export function CatalogPage({ view }: { view: CatalogView }) {
                 <RouteCard
                   route={route}
                   locale={locale}
-                  href={`${creatorOrigin(route.spaceSlug)}/${route.slug}`}
+                  href={paths.route(locale, routeRef(route.spaceSlug, route.slug))}
                 />
               </li>
             ))}

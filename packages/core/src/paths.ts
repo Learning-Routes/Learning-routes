@@ -1,6 +1,6 @@
 // Every address a person sees, built in one place (docs/steps/STEP_25_ADDRESSES.md).
 // Each page lives under its language, with the words of that language:
-//   /es/rutas/ingles-desde-cero                a route of Learning Routes' own
+//   /es/rutas/ingles-desde-cero                a route of the platform's own
 //   /es/rutas/julio/fracciones                 a creator's route
 //   /es/rutas/julio                            a creator's page
 //   /es/rutas/ingles-desde-cero/aprender       the route's map, for whoever is enrolled
@@ -75,9 +75,25 @@ export const PATH_WORDS: Record<LocaleCode, Words> = {
   },
 };
 
-/** A route as its address names it: the creator's slug is left out for Learning Routes' own. */
+/**
+ * Routes the platform itself provides, named without their space: route slug → space slug.
+ * A creator's space may not take one of these slugs (STEP 25 rule 1).
+ */
+export const PLATFORM_ROUTES: Readonly<Record<string, string>> = {
+  "ingles-desde-cero": "english-unlimited",
+};
+
+/** The reference an address uses for a route of a space. */
+export function routeRef(spaceSlug: string, routeSlug: string): RouteRef {
+  return {
+    creator: PLATFORM_ROUTES[routeSlug] === spaceSlug ? null : spaceSlug,
+    route: routeSlug,
+  };
+}
+
+/** A route as its address names it: the creator's slug is left out for the platform's own. */
 export interface RouteRef {
-  /** The creator's space; null for a route Learning Routes itself provides. */
+  /** The creator's space; null for a route the platform itself provides. */
   creator: string | null;
   route: string;
 }

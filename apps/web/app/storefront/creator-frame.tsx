@@ -1,6 +1,7 @@
 import { CREATOR_TEXT } from "@learning-routes/core/copy/creator";
 import { UI_COPY } from "@learning-routes/core/copy/ui";
 import type { LocaleCode } from "@learning-routes/core/locales";
+import { paths } from "@learning-routes/core/paths";
 import type { PublicRoute, PublicSpace } from "@learning-routes/public-read/reads";
 import { ThemeToggle } from "../ui/theme-toggle";
 import { inLocale } from "./words";
@@ -38,7 +39,7 @@ export function CreatorHeader({
   const name = inLocale(space.name, locale);
   return (
     <header className="site-header">
-      <a className="brand" href="/">
+      <a className="brand" href={paths.creator(locale, space.slug)}>
         <Avatar name={name} />
         {name}
       </a>
