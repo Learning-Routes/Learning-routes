@@ -3,6 +3,7 @@ import { type Snapshot, upcastSnapshot } from "@learning-routes/core/content/sna
 import type { LocalizedText } from "@learning-routes/core/localized-text";
 import type { Enrollments, RepoResult } from "@learning-routes/core/repos/ports";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { accessGrants } from "../schema/billing";
 import { enrollments, progress } from "../schema/learning";
 import { memberships, spaces } from "../schema/tenancy";
 import { routeVersions } from "../schema/versions";
@@ -114,6 +115,13 @@ export const enrollmentsRepo = (db: Db): Enrollments => ({
         snapshotFormat: routeVersions.snapshotFormat,
         spaceName: spaces.name,
         brandColor: spaces.brandColor,
+        // RLS shows a person only their own grants, and the enrollment is theirs (ownReading).
+        paid: sql<boolean>`exists (
+          select 1 from ${accessGrants}
+           where ${accessGrants.userId} = ${enrollments.userId}
+             and (${accessGrants.routeId} = ${enrollments.routeId} or ${accessGrants.kind} = 'plus')
+             and (${accessGrants.status} = 'active'
+                  or (${accessGrants.status} = 'canceled' and ${accessGrants.endsAt} > now())))`,
       })
       .from(enrollments)
       .innerJoin(
@@ -129,11 +137,12 @@ export const enrollmentsRepo = (db: Db): Enrollments => ({
     if (row === undefined) {
       return fail("not_found");
     }
-    const { snapshot, snapshotFormat, spaceName, brandColor, ...enrollment } = row;
+    const { snapshot, snapshotFormat, spaceName, brandColor, paid, ...enrollment } = row;
     return ok({
       enrollment,
       snapshot: upcastSnapshot(snapshotFormat, snapshot),
       space: { name: spaceName, brandColor },
+      paid: paid === true,
     });
   },
   enroll: (routeId) => enroll(db, routeId),

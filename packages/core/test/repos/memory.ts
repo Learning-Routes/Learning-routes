@@ -51,6 +51,8 @@ export function memoryState() {
     drafts: new Map<string, DraftRow>(),
     versions: new Map<string, { spaceId: string } & RouteVersion>(),
     enrollments: new Map<string, EnrollmentRecord>(),
+    /** What was paid for (Platform STEP 26): "<userId>:<routeId>" for a route, "<userId>:plus". */
+    paid: new Set<string>(),
     progress: new Map<string, { spaceId: string; userId: string } & ProgressRecord>(),
     cards: new Map<string, { spaceId: string; userId: string; itemId: string } & StoredCard>(),
     reviews: new Map<string, { spaceId: string; userId: string } & ReviewRecord>(),
@@ -572,6 +574,9 @@ export function memoryRepos(state: State, actorId = ""): Repos {
               enrollment,
               snapshot: structuredClone(version.snapshot),
               space: { name: space.name, brandColor: space.brandColor ?? null },
+              paid:
+                state.paid.has(`${enrollment.userId}:${enrollment.routeId}`) ||
+                state.paid.has(`${enrollment.userId}:plus`),
             })
           : fail("not_found");
       },

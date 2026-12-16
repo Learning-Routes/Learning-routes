@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { placeInRoute } from "../content/lesson-view";
+import { isModuleLocked, placeInRoute } from "../content/lesson-view";
 import type { LocalizedText } from "../localized-text";
 import { defineAction, inSpace } from "./define";
 import { ownReading } from "./enrollments";
@@ -33,7 +33,7 @@ export const enrollmentMap = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   run: async (ctx, input, given): Promise<RouteMapView> => {
     const { spaceId } = inSpace(given);
-    const { enrollment, snapshot, space } = await ownReading(
+    const { enrollment, snapshot, space, paid } = await ownReading(
       ctx.repos,
       spaceId,
       input.enrollmentId,
@@ -51,8 +51,7 @@ export const enrollmentMap = defineAction({
       finished: place.finished,
       modules: snapshot.modules.map((module, index) => ({
         title: module.title,
-        // As the reading has it: a paid route opens its first module to everyone.
-        locked: snapshot.route.pricing === "paid" && index > 0,
+        locked: isModuleLocked(snapshot.route, index, paid),
         topics: snapshot.lessons
           .filter((lesson) => lesson.moduleId === module.id)
           .map((lesson) => {

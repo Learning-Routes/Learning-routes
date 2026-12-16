@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { lessonView } from "../content/lesson-view";
+import { isModuleLocked, lessonView } from "../content/lesson-view";
 import { fromLearner, required } from "../content/player-view";
 import type { Snapshot } from "../content/snapshot";
 import { fsrsRating, newAttempt, recordSubmission } from "../learning/attempt";
@@ -80,8 +80,13 @@ export const lessonPlay = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   run: async (ctx, input, given): Promise<PlayView> => {
     const { spaceId } = inSpace(given);
-    const { snapshot, records, space } = await place(ctx, spaceId, input.enrollmentId);
-    const view = lessonView(snapshot, input.topic, { spaceId, kind: "p", creator: space.name });
+    const { snapshot, records, space, paid } = await place(ctx, spaceId, input.enrollmentId);
+    const view = lessonView(snapshot, input.topic, {
+      spaceId,
+      kind: "p",
+      creator: space.name,
+      paid,
+    });
     if (view === null) {
       throw refused("not_found");
     }
@@ -149,8 +154,8 @@ export const lessonAnswer = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   run: async (ctx, input, given): Promise<AnswerResult> => {
     const { spaceId } = inSpace(given);
-    const { enrollment, snapshot } = await reading(ctx, spaceId, input.enrollmentId);
-    const block = answerableBlock(snapshot, input.blockId);
+    const { enrollment, snapshot, paid } = await reading(ctx, spaceId, input.enrollmentId);
+    const block = answerableBlock(snapshot, input.blockId, paid);
     const data = block.data as Record<string, unknown>;
     const submission = fromLearner(block.id, block.kind, data, input.submission);
     const grading = grade({ type: block.kind, ...data }, submission);
@@ -199,12 +204,12 @@ export const lessonAnswer = defineAction({
 });
 
 /** A block of the version, outside a locked module; not_found otherwise. */
-function answerableBlock(snapshot: Snapshot, blockId: string) {
+function answerableBlock(snapshot: Snapshot, blockId: string, paid: boolean) {
   const block = snapshot.blocks.find((b) => b.id === blockId);
   const moduleIndex = block
     ? snapshot.modules.findIndex((m) => m.id === lessonModule(snapshot, block.lessonId))
     : -1;
-  if (!block || (snapshot.route.pricing === "paid" && moduleIndex > 0)) {
+  if (!block || isModuleLocked(snapshot.route, moduleIndex, paid)) {
     throw refused("not_found");
   }
   return block;
@@ -218,8 +223,13 @@ export const lessonFinish = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   run: async (ctx, input, given) => {
     const { spaceId } = inSpace(given);
-    const { enrollment, snapshot } = await reading(ctx, spaceId, input.enrollmentId);
-    const view = lessonView(snapshot, input.topic, { spaceId, kind: "p", creator: { es: "" } });
+    const { enrollment, snapshot, paid } = await reading(ctx, spaceId, input.enrollmentId);
+    const view = lessonView(snapshot, input.topic, {
+      spaceId,
+      kind: "p",
+      creator: { es: "" },
+      paid,
+    });
     if (view === null || view.locked) {
       throw refused("not_found");
     }

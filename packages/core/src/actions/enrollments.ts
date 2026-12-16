@@ -100,7 +100,7 @@ export const lessonRead = defineAction({
   run: async (ctx, input, given) => {
     const { spaceId } = inSpace(given);
     // Two queries: the enrollment with its version and space, then its progress (Platform STEP 15).
-    const { enrollment, snapshot, space } = await ownReading(
+    const { enrollment, snapshot, space, paid } = await ownReading(
       ctx.repos,
       spaceId,
       input.enrollmentId,
@@ -114,6 +114,7 @@ export const lessonRead = defineAction({
       spaceId,
       kind: "p",
       creator: space.name,
+      paid,
     });
     if (view === null) {
       throw refused("not_found");

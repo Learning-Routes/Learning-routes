@@ -21,6 +21,17 @@ export interface LessonPlace {
   spaceId: string;
   kind: "p" | "d";
   creator: LocalizedText;
+  /** The reader paid for this route, or holds Plus (Platform STEP 26). */
+  paid?: boolean;
+}
+
+/** A paid route opens its first module to everyone, and the rest to whoever paid. */
+export function isModuleLocked(
+  route: { pricing: "free" | "paid" },
+  moduleIndex: number,
+  paid: boolean,
+): boolean {
+  return route.pricing === "paid" && moduleIndex > 0 && !paid;
 }
 
 const MARKDOWN_FIELDS = ["body", "intro", "situation", "trailing_content"] as const;
@@ -83,7 +94,7 @@ export function lessonView(
     return null;
   }
   const { lesson, module, moduleIndex } = topic;
-  const locked = snapshot.route.pricing === "paid" && moduleIndex > 0;
+  const locked = isModuleLocked(snapshot.route, moduleIndex, place.paid === true);
   const siblings = topics.filter((other) => other.moduleIndex === moduleIndex);
   const following = topics[number];
   return {
