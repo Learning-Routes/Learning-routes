@@ -12,13 +12,19 @@ import "./beats.css";
 import "./player-v2.css";
 import newsreader from "@learning-routes/design-tokens/fonts/Newsreader-latin.woff2?url";
 
+const FAMILY = "Newsreader";
+const QUOTES = /["']/g;
+
 /** The reading face, loaded once, only where lessons are read; the CSS names it with a fallback. */
 function useReadingFace() {
   useEffect(() => {
-    if (typeof FontFace === "undefined" || document.fonts.check('16px "Newsreader"')) {
+    // Not document.fonts.check: for a family the page never declared it answers true, as if the
+    // system had it, and the face was never loaded.
+    const declared = [...document.fonts].some((face) => face.family.replace(QUOTES, "") === FAMILY);
+    if (typeof FontFace === "undefined" || declared) {
       return;
     }
-    const face = new FontFace("Newsreader", `url(${newsreader}) format("woff2")`, {
+    const face = new FontFace(FAMILY, `url(${newsreader}) format("woff2")`, {
       weight: "400 600",
       display: "swap",
     });

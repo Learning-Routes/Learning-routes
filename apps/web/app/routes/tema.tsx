@@ -1,6 +1,7 @@
 import type { PlayView } from "@learning-routes/core/actions/player";
 import { UNLOCK_TEXT } from "@learning-routes/core/copy/unlock";
 import { BRAND, negotiateLocale } from "@learning-routes/core/locales";
+import newsreader from "@learning-routes/design-tokens/fonts/Newsreader-latin.woff2?url";
 import { useEffect, useState } from "react";
 import { data, redirect } from "react-router";
 import { askApi, runApiAction } from "../app-api.server";
@@ -20,6 +21,11 @@ import type { Route } from "./+types/tema";
 // part are set through the CSSOM, which the strict CSP allows, and never as inline style.
 
 export const handle = lessonPage;
+
+// The reading face, asked for with the page: the player names it, and the text waits less for it.
+export const links: Route.LinksFunction = () => [
+  { rel: "preload", href: newsreader, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+];
 
 export async function loader({ params, request, context }: Route.LoaderArgs) {
   const topic = Number(params.n);
