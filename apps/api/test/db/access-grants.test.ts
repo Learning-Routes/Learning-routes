@@ -142,4 +142,23 @@ describe("access grants", () => {
       ).toMatch(UNKNOWN_ROUTE);
     });
   });
+
+  it("say how a published route is sold to a student who may not read routes", async () => {
+    await rolledBack(URLS.migrator, async (db) => {
+      const space = await newSpace(db, "sale");
+      const route = await newRoute(db, space);
+      const student = await newUser(db);
+      await db.query("update routes set pricing = 'paid', free_modules = 4 where id = $1", [route]);
+      const sale = "select pricing, free_modules from app.route_sale($1)";
+      await actAs(db, student);
+      expect((await db.query(sale, [route])).rows).toEqual([]);
+      await db.query("reset role");
+      await newVersion(db, space, route, 1);
+      await db.query("update routes set latest_published_version = 1 where id = $1", [route]);
+      await actAs(db, student);
+      expect((await db.query(sale, [route])).rows).toEqual([{ pricing: "paid", free_modules: 4 }]);
+      expect(await attempt(db, "select pricing from routes where id = $1", [route])).toBeNull();
+      expect((await db.query("select count(*)::int as n from routes")).rows[0].n).toBe(0);
+    });
+  });
 });

@@ -33,7 +33,7 @@ export const enrollmentMap = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   run: async (ctx, input, given): Promise<RouteMapView> => {
     const { spaceId } = inSpace(given);
-    const { enrollment, snapshot, space, paid } = await ownReading(
+    const { enrollment, snapshot, space, paid, sale } = await ownReading(
       ctx.repos,
       spaceId,
       input.enrollmentId,
@@ -51,7 +51,7 @@ export const enrollmentMap = defineAction({
       finished: place.finished,
       modules: snapshot.modules.map((module, index) => ({
         title: module.title,
-        locked: isModuleLocked(snapshot.route, index, paid),
+        locked: isModuleLocked(sale, index, paid),
         topics: snapshot.lessons
           .filter((lesson) => lesson.moduleId === module.id)
           .map((lesson) => {

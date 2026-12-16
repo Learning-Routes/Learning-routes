@@ -18,6 +18,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   unique,
   uniqueIndex,
@@ -52,6 +53,9 @@ export const routes = pgTable(
     level: text().$type<RouteLevel>().notNull().default("inicial"),
     // The route's one-time price; null means not for sale yet. Module 1 is always free.
     priceMinor: bigint({ mode: "number" }),
+    // How many modules, from the first, a paid route opens to everyone (Platform STEP 26). Read
+    // live, not from a version, so changing it needs no new version.
+    freeModules: smallint().notNull().default(1),
     currency: text(),
     // Bumped on every draft change; an edit names the revision it read (§4.3).
     draftRevision: bigint({ mode: "number" }).notNull().default(0),
@@ -75,6 +79,7 @@ export const routes = pgTable(
     check("routes_source_locale", sql`app.is_locale_list(array[${t.sourceLocale}])`),
     check("routes_access", sql`${t.access} in (${oneOf(Route.shape.access.options)})`),
     check("routes_pricing", sql`${t.pricing} in (${oneOf(Route.shape.pricing.options)})`),
+    check("routes_free_modules", sql`${t.freeModules} between 1 and 1000`),
     check("routes_topic", sql`${t.topic} in (${oneOf(ROUTE_TOPICS)})`),
     check("routes_level", sql`${t.level} in (${oneOf(ROUTE_LEVELS)})`),
     check(
