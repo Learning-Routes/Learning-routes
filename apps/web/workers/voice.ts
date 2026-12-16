@@ -1,9 +1,11 @@
 import { VOICE_FILE } from "@learning-routes/core/voice";
 
 // What lessons and routes show and say, from the bucket.
-// A phrase's recording (see core's voice.ts) is addressed by the hash of what it says, so a file
-// never changes: browsers and the edge keep it for a year. A phrase nobody recorded answers 404,
-// briefly kept, and the player falls back to the browser's voice.
+// A phrase's recording (see core's voice.ts) is addressed by the hash of what it says, not of the
+// voice that says it, so a phrase recorded again with a better voice keeps its address. Browsers
+// keep it a day and then ask again with its tag: an unchanged file answers 304 with no bytes, a new
+// take arrives the next day. A phrase nobody recorded answers 404, briefly kept, and the player
+// falls back to the browser's voice.
 // A lesson's picture is addressed by the hash of its bytes: like a recording, it never changes.
 // A route's cover is addressed by the route's id and can be replaced, so it is kept an hour. A
 // route with no cover answers one clear pixel, so the page keeps the cover it draws and no
@@ -15,6 +17,7 @@ import { VOICE_FILE } from "@learning-routes/core/voice";
 // recorded, so a player asks once and the browser logs no missing file for a chapter not yet voiced.
 
 const YEAR = "public, max-age=31536000, immutable";
+const DAY = "public, max-age=86400, stale-while-revalidate=604800";
 const HOUR = "public, max-age=3600, stale-while-revalidate=86400";
 const MISSING = "public, max-age=300";
 const PICTURE_FILE = /^\/imagen\/([a-f0-9]{64})\.webp$/;
@@ -40,11 +43,11 @@ interface Part {
 }
 
 interface Bucket {
-  head(key: string): Promise<object | null>;
+  head(key: string): Promise<{ httpEtag?: string } | null>;
   get(
     key: string,
     options?: { range: Headers },
-  ): Promise<{ body: ReadableStream; size: number; range?: Part } | null>;
+  ): Promise<{ body: ReadableStream; size: number; range?: Part; httpEtag?: string } | null>;
 }
 
 interface Kept {
@@ -58,11 +61,11 @@ interface Kept {
 function keptAt(pathname: string): Kept | null {
   const voice = VOICE_FILE.exec(pathname);
   if (voice) {
-    return { key: `${voice[1]}.mp3`, type: "audio/mpeg", cache: YEAR };
+    return { key: `${voice[1]}.mp3`, type: "audio/mpeg", cache: DAY };
   }
   const alignment = ALIGNMENT_FILE.exec(pathname);
   if (alignment) {
-    return { key: `${alignment[1]}.json`, type: "application/json", cache: YEAR };
+    return { key: `${alignment[1]}.json`, type: "application/json", cache: DAY };
   }
   const picture = PICTURE_FILE.exec(pathname);
   if (picture) {
@@ -95,6 +98,27 @@ async function recordedOf(url: URL, bucket: Bucket): Promise<Response> {
   );
 }
 
+/** A 304 when a recording asked for again with its tag is the take the bucket still holds. */
+async function unchangedTake(
+  request: Request,
+  kept: Kept,
+  bucket: Bucket,
+): Promise<Response | null> {
+  const tag = request.headers.get("if-none-match");
+  if (kept.cache !== DAY || tag === null) {
+    return null;
+  }
+  // Asked again after a day: the tag alone says whether the take changed, without its bytes.
+  const held = await bucket.head(kept.key);
+  if (held?.httpEtag === undefined || held.httpEtag !== tag) {
+    return null;
+  }
+  return new Response(null, {
+    status: 304,
+    headers: { etag: held.httpEtag, "cache-control": kept.cache },
+  });
+}
+
 /** The file a request asks for, or null when the request is for something else. */
 export async function voiceFile(request: Request, bucket: Bucket): Promise<Response | null> {
   const url = new URL(request.url);
@@ -109,6 +133,10 @@ export async function voiceFile(request: Request, bucket: Bucket): Promise<Respo
   }
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
+  }
+  const unchanged = await unchangedTake(request, kept, bucket);
+  if (unchanged) {
+    return unchanged;
   }
   const asksPart = kept.inParts === true && request.headers.has("range");
   const file = await bucket.get(kept.key, asksPart ? { range: request.headers } : undefined);
@@ -127,7 +155,7 @@ export async function voiceFile(request: Request, bucket: Bucket): Promise<Respo
 function found(
   request: Request,
   kept: Kept,
-  file: { body: ReadableStream; size: number; range?: Part },
+  file: { body: ReadableStream; size: number; range?: Part; httpEtag?: string },
   asksPart: boolean,
 ): Response {
   const suffix = file.range?.suffix;
@@ -139,6 +167,9 @@ function found(
     "content-length": String(length),
     "cache-control": kept.cache,
   });
+  if (file.httpEtag !== undefined) {
+    headers.set("etag", file.httpEtag);
+  }
   if (kept.inParts) {
     headers.set("accept-ranges", "bytes");
   }

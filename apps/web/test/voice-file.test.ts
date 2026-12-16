@@ -13,7 +13,7 @@ const bucket = (files: Record<string, string>) => ({
 });
 
 describe("a phrase's recording", () => {
-  it("is served from the bucket by its hash, to keep for a year", async () => {
+  it("is served from the bucket by its hash, kept a day so a new take reaches browsers", async () => {
     const path = await voicePath("en-US", "Hi! Good morning.");
     const key = path.replace("/voz/", "");
     const answer = await voiceFile(
@@ -22,8 +22,32 @@ describe("a phrase's recording", () => {
     );
     expect(answer?.status).toBe(200);
     expect(answer?.headers.get("content-type")).toBe("audio/mpeg");
-    expect(answer?.headers.get("cache-control")).toContain("immutable");
+    expect(answer?.headers.get("cache-control")).toContain("max-age=86400");
     expect(await answer?.text()).toBe("mp3 bytes");
+  });
+
+  it("answers 304 with no bytes when asked again with the tag of the take it holds", async () => {
+    const path = await voicePath("en-US", "Hi! Good morning.");
+    const key = path.replace("/voz/", "");
+    const tagged = {
+      head: async (asked: string) => (asked === key ? { httpEtag: '"take-2"' } : null),
+      get: async (asked: string) =>
+        asked === key
+          ? { body: new Response("new take").body as ReadableStream, size: 8, httpEtag: '"take-2"' }
+          : null,
+    };
+    const again = (tag: string) =>
+      voiceFile(
+        new Request(`https://learningroutes.com${path}`, { headers: { "if-none-match": tag } }),
+        tagged,
+      );
+    const same = await again('"take-2"');
+    expect(same?.status).toBe(304);
+    expect(same?.body).toBeNull();
+    const old = await again('"take-1"');
+    expect(old?.status).toBe(200);
+    expect(old?.headers.get("etag")).toBe('"take-2"');
+    expect(await old?.text()).toBe("new take");
   });
 
   it("answers 404, briefly kept, for a phrase nobody recorded", async () => {
@@ -131,14 +155,14 @@ describe("a phrase's recording", () => {
 describe("an explainer chapter's recording (Platform STEP 24 §3)", () => {
   const hash = (n: number) => String(n).repeat(64).slice(0, 64);
 
-  it("serves the alignment beside the sound, for a year", async () => {
+  it("serves the alignment beside the sound, kept a day like the sound", async () => {
     const answer = await voiceFile(
       new Request(`https://learningroutes.com/voz/${hash(1)}.json`),
       bucket({ [`${hash(1)}.json`]: '{"characters":[]}' }),
     );
     expect(answer?.status).toBe(200);
     expect(answer?.headers.get("content-type")).toBe("application/json");
-    expect(answer?.headers.get("cache-control")).toContain("immutable");
+    expect(answer?.headers.get("cache-control")).toContain("max-age=86400");
   });
 
   it("says in one answer which chapters are recorded, ignoring what is no hash, at most 16", async () => {
