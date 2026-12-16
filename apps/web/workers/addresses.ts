@@ -43,3 +43,18 @@ export function internalPathOf(
   // The map and topics (…/aprender[/n]) and anything else: not rewritten.
   return null;
 }
+
+/**
+ * A route of the platform's own spelled with its space, /es/rutas/english-unlimited/ingles-desde-cero
+ * [/aprender[/n]]: where it moves, without the space; null for any other address.
+ */
+export function withoutPlatformSpace(
+  pathname: string,
+  platformRoutes: Readonly<Record<string, string>> = PLATFORM_ROUTES,
+): string | null {
+  const [lang, word, space, route, ...rest] = pathname.split("/").slice(1);
+  if (!lang || !isLocale(lang) || word !== PATH_WORDS[lang].routes || !space || !route) {
+    return null;
+  }
+  return platformRoutes[route] === space ? ["", lang, word, route, ...rest].join("/") : null;
+}

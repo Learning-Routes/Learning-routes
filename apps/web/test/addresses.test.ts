@@ -3,9 +3,28 @@ import { matchRoutes, type RouteObject } from "react-router";
 import { describe, expect, it } from "vitest";
 import { learnAddressOf } from "../app/enrollment-at.server";
 import routes from "../app/routes";
-import { internalPathOf } from "../workers/addresses";
+import { internalPathOf, withoutPlatformSpace } from "../workers/addresses";
 
 // A route's public addresses (Platform STEP 25), and what renders each.
+
+describe("a platform route spelled with its space", () => {
+  it("moves to its own name, its map and topics too, and nothing else moves", () => {
+    expect(withoutPlatformSpace("/es/rutas/english-unlimited/ingles-desde-cero")).toBe(
+      "/es/rutas/ingles-desde-cero",
+    );
+    expect(withoutPlatformSpace("/es/rutas/english-unlimited/ingles-desde-cero/aprender/3")).toBe(
+      "/es/rutas/ingles-desde-cero/aprender/3",
+    );
+    for (const path of [
+      "/es/rutas/ingles-desde-cero",
+      "/es/rutas/julio/fracciones",
+      "/es/routes/english-unlimited/ingles-desde-cero",
+      "/es/rutas/otro-espacio/ingles-desde-cero",
+    ]) {
+      expect(withoutPlatformSpace(path)).toBeNull();
+    }
+  });
+});
 
 describe("a public address", () => {
   it("names a route of the platform's own without its space", () => {
