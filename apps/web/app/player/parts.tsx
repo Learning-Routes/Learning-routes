@@ -156,6 +156,7 @@ export function Sheet({ result, onContinue, onRetry }: SheetProps) {
       <div className="p-sheet-inner">
         <div className="p-sheet-head">
           <span className="p-badge p-pop" aria-hidden="true">
+            {ok ? <span className="p-badge-ring" /> : null}
             <Icon name={ok ? "check" : "x"} size={18} />
           </span>
           <p className="p-sheet-title">{title}</p>

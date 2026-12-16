@@ -957,6 +957,49 @@ kbd.p-kbd {
   animation: p-fly-l 0.34s cubic-bezier(0.55, 0, 1, 0.45) both;
 }
 
+/* A right answer: the badge sends out one ring, its tick draws itself, and the chosen answer lifts
+   once. Set only where motion is welcome, so reduced motion shows the tick whole and still. */
+.is-ok .p-badge > .p-badge-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: 0 0 0 2px var(--p-ok);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-ok .p-badge > .p-badge-ring {
+    animation: p-ring 0.8s var(--p-ease) 0.12s both;
+  }
+
+  .is-ok .p-badge path {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    animation: p-draw 0.32s var(--p-ease) 0.2s forwards;
+  }
+
+  .player .p-option.is-right {
+    animation: p-lift 0.45s var(--p-spring) both;
+  }
+}
+
+@keyframes p-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes p-lift {
+  40% {
+    transform: translateY(-3px) scale(1.012);
+  }
+  100% {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .player *,
   .player *::before,
