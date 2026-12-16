@@ -192,6 +192,7 @@ const GRANTS_FILES = [
   "0044_tutor_grants",
   "0047_images_grants",
   "0050_billing_grants",
+  "0054_route_sale_grants",
 ].map((tag) => new URL(`../../drizzle/${tag}.sql`, import.meta.url));
 const PRIVILEGES = `select coalesce(string_agg(entry, ',' order by entry), '')
                       as all

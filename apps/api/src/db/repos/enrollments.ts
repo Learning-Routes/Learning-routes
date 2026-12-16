@@ -98,6 +98,11 @@ async function listOwn(db: Db, userId: string) {
   };
 }
 
+// How the route is sold now (Platform STEP 26). A student cannot select routes: app.route_sale
+// answers for a published one.
+const SALE = sql<{ pricing: "free" | "paid"; free_modules: number } | null>`(
+  select to_jsonb(sold) from app.route_sale(${enrollments.routeId}) as sold)`;
+
 /** An enrollment with its version, space and whether it is paid for, in one query. */
 async function reading(db: Db, spaceId: string, enrollmentId: string) {
   const [row] = await db
@@ -113,6 +118,7 @@ async function reading(db: Db, spaceId: string, enrollmentId: string) {
       spaceName: spaces.name,
       brandColor: spaces.brandColor,
       paid: PAID,
+      sale: SALE,
     })
     .from(enrollments)
     .innerJoin(
@@ -128,12 +134,18 @@ async function reading(db: Db, spaceId: string, enrollmentId: string) {
   if (row === undefined) {
     return fail("not_found");
   }
-  const { snapshot, snapshotFormat, spaceName, brandColor, paid, ...enrollment } = row;
+  const { snapshot, snapshotFormat, spaceName, brandColor, paid, sale, ...enrollment } = row;
+  const version = upcastSnapshot(snapshotFormat, snapshot);
   return ok({
     enrollment,
-    snapshot: upcastSnapshot(snapshotFormat, snapshot),
+    snapshot: version,
     space: { name: spaceName, brandColor },
     paid: paid === true,
+    // A route archived since keeps its version's word, and one free module.
+    sale: {
+      pricing: sale?.pricing ?? version.route.pricing,
+      freeModules: sale?.free_modules ?? 1,
+    },
   });
 }
 

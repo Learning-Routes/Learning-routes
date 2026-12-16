@@ -12,8 +12,15 @@ code with a production token once the account is verified.
 | Learning Routes Plus, yearly | subscription | $99 / year | the same, for a year |
 
 Prices are the owner's to change; they live in Polar, and the app reads the product ids from config
-(`POLAR_PRODUCT_*` vars), never a price literal. The first modules of a route stay free (today: the
-first, as `route-map.ts` and `lesson-view.ts` lock `moduleIndex > 0` on a paid route).
+(`POLAR_PLUS_*` vars), never a price literal. A paid route opens its first `routes.free_modules`
+modules to everyone (at least one), read live through `app.route_sale`, so neither the price nor the
+free part needs a new version. English Unlimited: modules 1 to 4 free, paid from module 5 (owner,
+16 December).
+
+Creators' own sales (owner, 16 December): Polar forbids marketplaces, so a creator sells through
+their own Stripe Express account connected from Enseñar, once the platform's US Stripe exists. The
+platform's commission is 13.33% of each sale. Creators pay for the tools they use (the assistant,
+voice, images) at cost plus 60%. Neither is built in this STEP.
 
 The owner's ruling (16 December): nothing is sold for good. Access is Plus, while it lasts. The
 grant model keeps its route kind for later (a creator's own offer), but no product maps to it.

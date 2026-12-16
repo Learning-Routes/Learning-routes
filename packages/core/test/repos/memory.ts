@@ -53,6 +53,8 @@ export function memoryState() {
     enrollments: new Map<string, EnrollmentRecord>(),
     /** What was paid for (Platform STEP 26): "<userId>:<routeId>" for a route, "<userId>:plus". */
     paid: new Set<string>(),
+    /** How many modules each paid route opens to everyone, by route id; 1 when unset. */
+    freeModules: new Map<string, number>(),
     progress: new Map<string, { spaceId: string; userId: string } & ProgressRecord>(),
     cards: new Map<string, { spaceId: string; userId: string; itemId: string } & StoredCard>(),
     reviews: new Map<string, { spaceId: string; userId: string } & ReviewRecord>(),
@@ -579,6 +581,10 @@ export function memoryRepos(state: State, actorId = ""): Repos {
               paid:
                 state.paid.has(`${enrollment.userId}:${enrollment.routeId}`) ||
                 state.paid.has(`${enrollment.userId}:plus`),
+              sale: {
+                pricing: version.snapshot.route.pricing,
+                freeModules: state.freeModules.get(enrollment.routeId) ?? 1,
+              },
             })
           : fail("not_found");
       },

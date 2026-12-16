@@ -32,7 +32,7 @@ export const tutorAsk = defineAction({
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
   async run(ctx, input, given) {
     const { spaceId } = inSpace(given);
-    const { snapshot, space, paid } = await ownReading(
+    const { snapshot, space, paid, sale } = await ownReading(
       ctx.repos,
       spaceId,
       input.enrollmentId,
@@ -43,6 +43,7 @@ export const tutorAsk = defineAction({
       kind: "p",
       creator: space.name,
       paid,
+      sale,
     });
     if (view === null || view.locked || (input.beat != null && input.beat >= view.blocks.length)) {
       throw refused("not_found");

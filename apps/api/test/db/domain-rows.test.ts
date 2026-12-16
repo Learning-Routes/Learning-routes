@@ -97,6 +97,7 @@ const toRow = {
     sourceLocale: r.sourceLocale,
     access: r.access,
     pricing: r.pricing,
+    freeModules: 1,
     topic: "otros",
     level: "inicial",
     priceMinor: null,

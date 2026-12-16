@@ -1,4 +1,5 @@
 import type { LocalizedText } from "../localized-text";
+import type { Sale } from "../repos/enrollment-reading";
 import { type MdNode, markdownTree } from "./markdown";
 import type { Snapshot } from "./snapshot";
 
@@ -23,16 +24,18 @@ export interface LessonPlace {
   creator: LocalizedText;
   /** The reader paid for this route, or holds Plus (Platform STEP 26). */
   paid?: boolean;
+  /** How the route is sold now; without it, the version's pricing and one free module. */
+  sale?: Sale;
 }
 
-/** A paid route opens its first module to everyone, and the rest to whoever paid. */
-export function isModuleLocked(
-  route: { pricing: "free" | "paid" },
-  moduleIndex: number,
-  paid: boolean,
-): boolean {
-  return route.pricing === "paid" && moduleIndex > 0 && !paid;
+/** A paid route opens its first modules to everyone, and the rest to whoever paid. */
+export function isModuleLocked(sale: Sale, moduleIndex: number, paid: boolean): boolean {
+  return sale.pricing === "paid" && moduleIndex >= Math.max(1, sale.freeModules) && !paid;
 }
+
+/** How a version says it is sold, for a reader with no live answer (a draft's practice). */
+export const saleOf = (snapshot: Snapshot, sale?: Sale): Sale =>
+  sale ?? { pricing: snapshot.route.pricing, freeModules: 1 };
 
 const MARKDOWN_FIELDS = ["body", "intro", "situation", "trailing_content"] as const;
 type MarkdownField = (typeof MARKDOWN_FIELDS)[number];
@@ -94,7 +97,7 @@ export function lessonView(
     return null;
   }
   const { lesson, module, moduleIndex } = topic;
-  const locked = isModuleLocked(snapshot.route, moduleIndex, place.paid === true);
+  const locked = isModuleLocked(saleOf(snapshot, place.sale), moduleIndex, place.paid === true);
   const siblings = topics.filter((other) => other.moduleIndex === moduleIndex);
   const following = topics[number];
   return {

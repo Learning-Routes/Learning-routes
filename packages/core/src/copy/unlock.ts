@@ -26,7 +26,7 @@ export interface UnlockText {
 export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
   es: {
     title: "Sigue con la ruta completa",
-    body: "El primer módulo es gratis y ya lo tienes. Para abrir el resto, y todas las rutas, hazte Plus:",
+    body: "Los módulos gratis de esta ruta ya son tuyos. Para seguir con el resto, y con todas las rutas, hazte Plus:",
     monthName: "Plus mensual",
     monthLine:
       "{price} al mes. Todas las rutas y más tiempo con el tutor. Cancelas cuando quieras.",
@@ -44,7 +44,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
   },
   en: {
     title: "Keep going with the full route",
-    body: "The first module is free and it is yours. To open the rest, and every route, join Plus:",
+    body: "This route's free modules are yours. To go on with the rest, and with every route, join Plus:",
     monthName: "Plus monthly",
     monthLine: "{price} a month. Every route and more time with the tutor. Cancel any time.",
     monthAction: "Start Plus monthly",
@@ -61,7 +61,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
   },
   pt: {
     title: "Continue com a rota completa",
-    body: "O primeiro módulo é grátis e já é seu. Para abrir o resto, e todas as rotas, assine o Plus:",
+    body: "Os módulos grátis desta rota já são seus. Para seguir com o resto, e com todas as rotas, assine o Plus:",
     monthName: "Plus mensal",
     monthLine: "{price} por mês. Todas as rotas e mais tempo com o tutor. Cancele quando quiser.",
     monthAction: "Começar Plus mensal",
@@ -78,7 +78,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
   },
   fr: {
     title: "Continuez avec le parcours complet",
-    body: "Le premier module est gratuit et il est à vous. Pour ouvrir la suite, et tous les parcours, passez à Plus :",
+    body: "Les modules gratuits de ce parcours sont à vous. Pour continuer avec la suite, et tous les parcours, passez à Plus :",
     monthName: "Plus mensuel",
     monthLine:
       "{price} par mois. Tous les parcours et plus de temps avec le tuteur. Résiliable à tout moment.",
@@ -96,7 +96,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
   },
   it: {
     title: "Continua con il percorso completo",
-    body: "Il primo modulo è gratis ed è già tuo. Per aprire il resto, e tutti i percorsi, passa a Plus:",
+    body: "I moduli gratuiti di questo percorso sono già tuoi. Per continuare con il resto, e con tutti i percorsi, passa a Plus:",
     monthName: "Plus mensile",
     monthLine: "{price} al mese. Tutti i percorsi e più tempo con il tutor. Disdici quando vuoi.",
     monthAction: "Inizia Plus mensile",
