@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { creatorHost, DEV } from "./screens";
+import { creatorPage, DEV } from "./screens";
 import { makeTeacher, newAddress, signInContext } from "./session";
 
 // Mis rutas and admin need a session (Platform STEP 4 §6.2, §6.4).
 
 test.use({ locale: "es-ES" });
 
-const OPEN_ROUTE = `${creatorHost("mariana-ortega")}/portugues-para-viajar`;
+const OPEN_ROUTE = `${creatorPage("mariana-ortega")}/portugues-para-viajar`;
 
 test("with no session, Mis rutas asks to sign in", async ({ page }) => {
   await page.goto(`${DEV}/mis-rutas`);
@@ -19,7 +19,7 @@ test("with no enrollment, it says so and links to the catalog", async ({ page, c
   await expect(page.getByText("Todavía no estudias ninguna ruta.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Explorar rutas" })).toHaveAttribute(
     "href",
-    `${DEV}/es/explorar`,
+    `${DEV}/es/rutas`,
   );
   await expect(page.getByRole("link", { name: "Enseñar" })).toHaveCount(0);
 });
@@ -68,7 +68,7 @@ test("a person who is not an operator gets 404 on admin", async ({ page, context
 
 test("a form on a creator's page cannot post to admin", async ({ request }) => {
   const response = await request.post(`${DEV}/admin`, {
-    headers: { origin: creatorHost("mariana-ortega") },
+    headers: { origin: creatorPage("mariana-ortega") },
     form: { intent: "feature", id: crypto.randomUUID(), position: "1" },
   });
   expect(response.ok()).toBe(false);

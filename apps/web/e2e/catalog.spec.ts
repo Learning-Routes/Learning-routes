@@ -3,7 +3,7 @@ import { DEV } from "./screens";
 
 // The catalog, against the local database and its invented fixtures (Platform STEP 4 §3).
 
-const CATALOG = `${DEV}/es/explorar`;
+const CATALOG = `${DEV}/es/rutas`;
 const CARDS = ".route-card";
 const PORTUGUESE_CARD = /Portugués para viajar/;
 const PORTUGUESE_PAGE = /portugues-para-viajar/;
@@ -12,7 +12,9 @@ const TOUCHED = /touched/;
 test.describe("with no JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("lists only approved routes, and links each to its creator's host", async ({ page }) => {
+  test("lists only approved routes, and links each to its page under its creator", async ({
+    page,
+  }) => {
     await page.goto(CATALOG);
     const titles = await page.locator(`${CARDS} h2`).allTextContents();
     expect(titles).toEqual(
@@ -23,7 +25,7 @@ test.describe("with no JavaScript", () => {
     expect(titles).not.toContain("Borrador que nadie debe ver");
     await expect(page.getByRole("link", { name: PORTUGUESE_CARD })).toHaveAttribute(
       "href",
-      "http://mariana-ortega.localhost:4174/portugues-para-viajar",
+      "/es/rutas/mariana-ortega/portugues-para-viajar",
     );
   });
 
@@ -66,7 +68,7 @@ test("/explorar goes to the catalog in the visitor's language", async ({ request
     headers: { "accept-language": "es-ES,es;q=0.9" },
   });
   expect(response.status()).toBe(302);
-  expect(response.headers().location).toBe("/es/explorar");
+  expect(response.headers().location).toBe("/es/rutas");
 });
 
 test("a locale that does not exist has no catalog", async ({ request }) => {

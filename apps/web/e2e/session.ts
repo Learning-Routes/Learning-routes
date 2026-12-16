@@ -36,6 +36,25 @@ export const linkFor = (email: string) => newestLink(LOG_LINE, email);
 export const invitationFor = (email: string) => newestLink(INVITATION_LINE, email);
 
 /** Signs a browser context in through the API alone, for a screen that needs a session. */
+/**
+ * The signed-in person's one enrollment, asked of the API: a route's addresses name the route,
+ * never the enrollment (Platform STEP 25).
+ */
+export async function onlyEnrollment(page: Page): Promise<string> {
+  const response = await page.request.post(`${APP}/api/a/enrollment.list`, {
+    headers: { origin: APP },
+    data: {},
+  });
+  const body = (await response.json()) as {
+    output?: { enrollments?: { enrollmentId: string }[] };
+  };
+  const [first] = body.output?.enrollments ?? [];
+  if (!first) {
+    throw new Error("no enrollment");
+  }
+  return first.enrollmentId;
+}
+
 export async function signInContext(context: BrowserContext, email: string) {
   clearLimits();
   const { request } = context;

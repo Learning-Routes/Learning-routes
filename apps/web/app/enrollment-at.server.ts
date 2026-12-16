@@ -1,7 +1,7 @@
 import { isLocale, type LocaleCode } from "@learning-routes/core/locales";
-import { paths, routeRef } from "@learning-routes/core/paths";
+import { PLATFORM_ROUTES, paths, type RouteRef, routeRef } from "@learning-routes/core/paths";
 import type { OwnEnrollment } from "@learning-routes/core/repos/own-enrollment";
-import { type RouterContextProvider, redirect } from "react-router";
+import { data, type RouterContextProvider, redirect } from "react-router";
 import { runApiAction } from "./app-api.server";
 
 // Which of the learner's enrollments an address names (Platform STEP 25). The new addresses name a
@@ -14,6 +14,29 @@ interface Params {
   lang?: string;
   space?: string;
   route?: string;
+}
+
+export interface LearnAddress {
+  lang: LocaleCode;
+  ref: RouteRef;
+  space: string;
+  /** The address this page answers at; any other spelling of it moves there. */
+  canonical: string;
+}
+
+/**
+ * The route a learning address names, or null when it names none: a language that is not one,
+ * or a route asked for without the space it lives in.
+ */
+export function learnAddressOf(params: Params, topic?: number): LearnAddress | null {
+  const { lang, route } = params;
+  const space = params.space ?? (route === undefined ? undefined : PLATFORM_ROUTES[route]);
+  if (!lang || !isLocale(lang) || !route || !space) {
+    return null;
+  }
+  const ref = routeRef(space, route);
+  const canonical = topic === undefined ? paths.map(lang, ref) : paths.topic(lang, ref, topic);
+  return { lang, ref, space, canonical };
 }
 
 export interface Place {
@@ -42,8 +65,8 @@ export async function placeOf(
   request: Request,
   topic?: number,
 ): Promise<Place> {
-  const list = await ownEnrollments(context, request);
   if (params.enrollmentId !== undefined) {
+    const list = await ownEnrollments(context, request);
     // An old address: moved, for good, to the route's own.
     const found = list.find((each) => each.enrollmentId === params.enrollmentId);
     if (!found) {
@@ -53,11 +76,17 @@ export async function placeOf(
     const ref = routeRef(found.spaceSlug, found.routeSlug);
     throw redirect(topic === undefined ? paths.map(lang, ref) : paths.topic(lang, ref, topic), 301);
   }
-  const lang = params.lang && isLocale(params.lang) ? params.lang : "es";
-  const ref = routeRef(params.space ?? "", params.route ?? "");
-  const found = list.find(
-    (each) => each.spaceSlug === params.space && each.routeSlug === params.route,
-  );
+  const address = learnAddressOf(params, topic);
+  if (address === null) {
+    throw data(null, { status: 404 });
+  }
+  const { lang, ref, space, canonical } = address;
+  // Another language's words, or a platform route spelled with its space: one address each.
+  if (new URL(request.url).pathname !== canonical) {
+    throw redirect(canonical, 301);
+  }
+  const list = await ownEnrollments(context, request);
+  const found = list.find((each) => each.spaceSlug === space && each.routeSlug === params.route);
   if (!found) {
     // Not enrolled: the route's page says what it is and how to start.
     throw redirect(paths.route(lang, ref));

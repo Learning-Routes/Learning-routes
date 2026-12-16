@@ -2,14 +2,15 @@ import { isLocale } from "@learning-routes/core/locales";
 import { PATH_WORDS, PLATFORM_ROUTES } from "@learning-routes/core/paths";
 
 // Public addresses → the internal paths that render them (Platform STEP 25). A person reads
-// /es/rutas/ingles-desde-cero/aprender/3; React Router renders /_aprender/es/english-unlimited/
-// ingles-desde-cero/3. The cache key stays the public address. A route of Learning Routes' own
-// is named without its space: core's PLATFORM_ROUTES says which space each such slug lives in.
+// /es/rutas/julio/fracciones; React Router renders /_creador/es/julio/fracciones. The cache key stays
+// the public address. A route of Learning Routes' own is named without its space: core's
+// PLATFORM_ROUTES says which space each such slug lives in. Only pages that never hydrate are
+// rewritten: a route's map and topics run in the browser too, so app/routes.ts declares them at
+// their public address and they pass through untouched.
 
-export const INTERNAL_PREFIXES = ["/_aprender/", "/_creador/", "/_catalogo/"] as const;
+export const INTERNAL_PREFIXES = ["/_creador/", "/_catalogo/"] as const;
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const NUMBER = /^[1-9]\d{0,4}$/;
 const TRAILING_SLASHES = /\/+$/;
 
 /** The internal path for a public address, or null when the address is not one of these. */
@@ -21,7 +22,6 @@ export function internalPathOf(
   if (!lang || !isLocale(lang) || word !== PATH_WORDS[lang].routes) {
     return null;
   }
-  const learn = PATH_WORDS[lang].learn;
   if (rest.length === 0) {
     return `/_catalogo/${lang}`;
   }
@@ -30,19 +30,16 @@ export function internalPathOf(
   }
   const [first = "", ...after] = rest;
   const platformSpace = platformRoutes[first];
-  // A route of Learning Routes' own: /rutas/<route>[/aprender[/n]].
+  // A route of Learning Routes' own: /rutas/<route>.
   const [space, route, tail] = platformSpace
     ? [platformSpace, first, after]
     : [first, after[0], after.slice(1)];
   if (route === undefined) {
-    return `/_creador/${space}`;
+    return `/_creador/${lang}/${space}`;
   }
   if (tail.length === 0) {
-    return `/_creador/${space}/${route}`;
+    return `/_creador/${lang}/${space}/${route}`;
   }
-  if (tail[0] !== learn || tail.length > 2 || (tail[1] !== undefined && !NUMBER.test(tail[1]))) {
-    return null;
-  }
-  const map = `/_aprender/${lang}/${space}/${route}`;
-  return tail.length === 1 ? map : `${map}/${tail[1]}`;
+  // The map and topics (…/aprender[/n]) and anything else: not rewritten.
+  return null;
 }

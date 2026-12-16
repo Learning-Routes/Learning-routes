@@ -19,6 +19,8 @@ export interface UnlockText {
   /** Back from paying, before the payment event has arrived. */
   arriving: string;
   unavailable: string;
+  /** The way out, back to the route's map. */
+  backToMap: string;
 }
 
 export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
@@ -38,6 +40,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     arriving:
       "Recibimos tu pago y estamos abriendo tus módulos. Si en un minuto no los ves, recarga.",
     unavailable: "El pago no está disponible ahora mismo. Vuelve a intentarlo más tarde.",
+    backToMap: "Volver al mapa",
   },
   en: {
     title: "Keep going with the full route",
@@ -54,6 +57,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     arriving:
       "We got your payment and are opening your modules. If you do not see them in a minute, reload.",
     unavailable: "Payment is not available right now. Please try again later.",
+    backToMap: "Back to the map",
   },
   pt: {
     title: "Continue com a rota completa",
@@ -70,6 +74,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     arriving:
       "Recebemos seu pagamento e estamos abrindo seus módulos. Se não aparecerem em um minuto, recarregue.",
     unavailable: "O pagamento não está disponível agora. Tente mais tarde.",
+    backToMap: "Voltar ao mapa",
   },
   fr: {
     title: "Continuez avec le parcours complet",
@@ -87,6 +92,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     arriving:
       "Paiement reçu, nous ouvrons vos modules. S'ils n'apparaissent pas dans une minute, rechargez.",
     unavailable: "Le paiement n'est pas disponible pour le moment. Réessayez plus tard.",
+    backToMap: "Retour à la carte",
   },
   it: {
     title: "Continua con il percorso completo",
@@ -103,5 +109,6 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     arriving:
       "Abbiamo ricevuto il pagamento e stiamo aprendo i tuoi moduli. Se tra un minuto non li vedi, ricarica.",
     unavailable: "Il pagamento non è disponibile in questo momento. Riprova più tardi.",
+    backToMap: "Torna alla mappa",
   },
 };

@@ -1,4 +1,38 @@
-/* The moment a paid route asks to be paid for (Platform STEP 26): three plain choices, one primary. */
+/* The moment a paid route asks to be paid for (Platform STEP 26): plain choices, one primary. The
+   page is its own frame: the topic's lesson styles are not loaded for it. */
+.unlock-page {
+  min-height: 100dvh;
+  padding: var(--space-4) var(--space-5) var(--space-8);
+}
+.unlock-bar {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+.unlock-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-sub);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.unlock-back:hover {
+  color: var(--color-txt);
+}
+.unlock-back:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.unlock-frame {
+  max-width: 40rem;
+  margin: var(--space-6) auto 0;
+}
+.unlock-route {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
 .unlock {
   display: grid;
   gap: var(--space-4);

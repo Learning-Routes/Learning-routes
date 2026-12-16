@@ -1,11 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
-import { creatorHost, DEV } from "./screens";
+import { creatorPage, DEV } from "./screens";
 
 // Each page's one moment (Platform STEP 6 §3), and its switch: without `moment` on the page's
 // root the page is quiet. Under reduced motion, nothing moves (motion-and-layout.spec.ts).
 
-const CATALOG = `${DEV}/es/explorar`;
-const ROUTE = `${creatorHost("mariana-ortega")}/portugues-para-viajar`;
+const CATALOG = `${DEV}/es/rutas`;
+const ROUTE = `${creatorPage("mariana-ortega")}/portugues-para-viajar`;
 
 const running = (page: Page, selector: string) =>
   page.evaluate(
@@ -65,14 +65,14 @@ test("the pages between them ask for the browser's page transition", async ({ pa
 });
 
 test("creator: their routes are woven into a figure, drawn once on load", async ({ page }) => {
-  await page.goto(creatorHost("mariana-ortega"));
+  await page.goto(creatorPage("mariana-ortega"));
   await expect(page.locator(".creator-weave")).toBeVisible();
   expect(await page.locator(".creator-weave .weave-over").count()).toBeGreaterThan(1);
   expect(await running(page, ".creator-weave .weave-over")).toContain("rf-trace");
 });
 
 test("creator: one route gets one bold line", async ({ page }) => {
-  await page.goto(creatorHost("andres-mora"));
+  await page.goto(creatorPage("andres-mora"));
   await expect(page.locator(".creator-weave-one .weave-over")).toHaveCount(1);
 });
 
@@ -143,7 +143,7 @@ test("the switch: without `moment` on the root the catalog is quiet and the weav
   await page.evaluate(() => document.querySelector(".moment")?.classList.remove("moment"));
   await page.locator(".route-card").first().hover();
   expect(await running(page, ".rf-drawn, .rf-runner")).toEqual([]);
-  await page.goto(creatorHost("mariana-ortega"));
+  await page.goto(creatorPage("mariana-ortega"));
   await page.evaluate(() => document.querySelector(".moment")?.classList.remove("moment"));
   await expect(page.locator(".creator-weave")).toBeHidden();
 });

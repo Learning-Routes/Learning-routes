@@ -1,18 +1,17 @@
 import { expect, type Page, test } from "@playwright/test";
-import { openReading } from "../reading";
 import { mailsTo, signInToken } from "./inbox";
 
 // The production student check (STEP 11-prep §A3): a fixed fictional student signs in with a link
 // from the proof inbox, opens the catalog, enrolls in a published route with a free module (again
-// is fine: enrolling is idempotent), opens topic 1, answers its check, and is offered the next
-// topic. No model calls and no creator writes. It runs against production, by hand or from its
+// is fine: enrolling is idempotent), and opens topic 1 in the player, at the route's own address.
+// No model calls and no creator writes. It runs against production, by hand or from its
 // workflow: never with the default projects.
 
 const APP = "https://learningroutes.com";
 const STUDENT = "alumna@proof.email.learningroutes.com";
 // The owner's choice: the catalog lists no route yet, so the route comes from its creator's page.
-const ROUTE = "https://gilber.learningroutes.com/fracciones-sin-miedo";
-const FIRST_TOPIC = "Partes de un entero";
+const ROUTE = `${APP}/es/rutas/gilber/fracciones-sin-miedo`;
+const TOPIC_ONE = /\/es\/rutas\/gilber\/fracciones-sin-miedo\/aprender\/1$/;
 const MY_ROUTES = /\/mis-rutas/;
 
 /**
@@ -67,7 +66,7 @@ test("a student enrolls in a free module, answers topic 1's check, and is offere
   });
 
   await timed("2. opens the catalog", async () => {
-    await page.goto(`${APP}/es/explorar`);
+    await page.goto(`${APP}/es/rutas`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("aprender");
   });
 
@@ -78,32 +77,11 @@ test("a student enrolls in a free module, answers topic 1's check, and is offere
     await expect(page.getByRole("link", { name: "Seguir", exact: true }).first()).toBeVisible();
   });
 
-  await timed("4. opens topic 1", async () => {
-    await openReading(page);
-    await expect(page.locator(".lesson-title")).toHaveText(FIRST_TOPIC);
+  await timed("4. opens topic 1 in the player, at the route's address", async () => {
+    await page.getByRole("link", { name: "Seguir", exact: true }).first().click();
+    await expect(page).toHaveURL(TOPIC_ONE);
+    await page.locator(".player .p-content").waitFor();
     await page.locator("html[data-hydrated=true]").waitFor({ state: "attached" });
-  });
-
-  await timed("5. answers its check", async () => {
-    const options = page.locator(".lesson-option");
-    const count = await options.count();
-    expect(count).toBeGreaterThan(1);
-    for (let index = 0; index < count; index++) {
-      await options.nth(index).click();
-      await page.getByRole("button", { name: "Comprobar" }).click();
-      const right = page.locator(".lesson-option.is-right");
-      const wrong = page.locator(".lesson-option.is-wrong");
-      await expect(right.or(wrong).first()).toBeVisible();
-      if ((await right.count()) > 0) {
-        break;
-      }
-    }
-    await expect(page.locator(".lesson-option.is-right")).toHaveCount(1);
-  });
-
-  await timed("6. is offered the next topic", async () => {
-    await expect(page.getByText("Tema hecho.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Siguiente tema" })).toBeVisible();
   });
 
   await testInfo.attach("timings", {

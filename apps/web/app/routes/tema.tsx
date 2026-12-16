@@ -80,9 +80,14 @@ export default function Tema({ loaderData }: Route.ComponentProps) {
   if (loaderData.locked) {
     const { unlock, locale, offers, place, view } = loaderData;
     return (
-      <main className="desk opening">
-        <article className="lesson">
-          <p className="lesson-route">{inLocale(view.routeTitle, locale, view.sourceLocale)}</p>
+      <main className="desk opening unlock-page">
+        <nav className="unlock-bar">
+          <a className="unlock-back" href={place.base}>
+            {unlock.backToMap}
+          </a>
+        </nav>
+        <article className="unlock-frame">
+          <p className="unlock-route">{inLocale(view.routeTitle, locale, view.sourceLocale)}</p>
           <Unlock
             words={unlock}
             locale={locale}

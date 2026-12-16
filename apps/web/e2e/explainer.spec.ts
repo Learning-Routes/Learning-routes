@@ -1,12 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { openReading } from "./reading";
-import { creatorHost } from "./screens";
+import { creatorPage } from "./screens";
 import { newAddress, signInContext } from "./session";
 
-// An explainer in a topic (Platform STEP 24): the page draws the video in time with its voice,
-// stops at the end of each chapter for its question, and without JavaScript is still a transcript
-// with every question. The seeded route's first topic carries "Hello y goodbye". The chapters go in
+// An explainer in a topic (Platform STEP 24): the player draws the video in time with its voice and
+// stops at the end of each chapter for its question. The seeded route's first topic carries "Hello
+// y goodbye", after a question. The chapters go in
 // order: a chapter opens on a right answer to the one before, and nothing is skipped ahead of what
 // was heard, so the tests move the page's clock to reach a question instead of dragging the bar.
 
@@ -21,13 +20,23 @@ const THIRD_CHAPTER = /Despedirte/;
 const BACK = /Retroceder/;
 const CAPTIONS = /Subtítulos/;
 
+/** From the topic's start in the player, past its first question, to the video. */
+async function toTheVideo(page: Page) {
+  await page.locator(".player .p-content").waitFor();
+  await page.locator(".p-primary").click();
+  await page.getByText("Por lo que vas a usar mañana.").click();
+  await page.locator(".p-primary").click();
+  await page.getByRole("button", { name: CONTINUE }).first().click();
+  await page.locator(".p-content .xp-player").waitFor();
+}
+
 async function onTheExplainer(page: Page) {
   await page.clock.install();
   await signInContext(page.context(), newAddress("xp"));
-  await page.goto(`${creatorHost("mariana-ortega")}/portugues-para-el-trabajo`);
+  await page.goto(`${creatorPage("mariana-ortega")}/portugues-para-el-trabajo`);
   await page.getByRole("link", { name: "Empezar gratis" }).click();
-  await openReading(page);
-  await page.locator(".xp-player").waitFor();
+  await page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first().click();
+  await toTheVideo(page);
 }
 
 const range = (page: Page) => page.getByRole("slider", { name: "Posición en el capítulo" });
@@ -95,8 +104,9 @@ test("keeps the place and what was passed where the learner left it", async ({ p
   await toTheQuestion(page);
   await page.getByRole("button", { name: "Good evening!" }).click();
   await page.getByRole("button", { name: "Siguiente capítulo" }).click();
+  // The player keeps where the learner was: back on the video, not on the question before it.
   await page.reload();
-  await page.locator(".xp-player").waitFor();
+  await page.locator(".p-content .xp-player").waitFor();
   await expect(page.getByRole("button", { name: SECOND_CHAPTER })).toHaveAttribute(
     "aria-current",
     "step",
@@ -113,16 +123,6 @@ test("moves nothing under reduced motion", async ({ page }) => {
     .locator(".xp-scene")
     .evaluate((scene) => getComputedStyle(scene).animationName);
   expect(moving).toBe("none");
-});
-
-test("without its scripts, the topic still holds every word and question", async ({ page }) => {
-  await onTheExplainer(page);
-  await page.context().route("**/*.js", (route) => route.abort());
-  await page.reload();
-  await expect(page.locator(".xp-poster")).toContainText("4 capítulos");
-  await page.getByText("Transcripción").click();
-  await expect(page.getByText("Llegas a una fiesta a las nueve de la noche.")).toBeVisible();
-  await expect(page.getByText("Capítulo 4. Todo junto")).toBeVisible();
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -146,14 +146,6 @@ test("in the student's player, the topic goes on only once the whole video was h
   page,
 }) => {
   await onTheExplainer(page);
-  const enrollment = new URL(page.url()).pathname.split("/")[2];
-  await page.goto(new URL(`/mis-rutas/${enrollment}/tema/1`, page.url()).href);
-  await page.locator(".player .p-content").waitFor();
-  await page.locator(".p-primary").click();
-  await page.getByText("Por lo que vas a usar mañana.").click();
-  await page.locator(".p-primary").click();
-  await page.getByRole("button", { name: CONTINUE }).first().click();
-  await page.locator(".p-content .xp-player").waitFor();
   await expect(page.getByText("Termina el video para seguir")).toBeVisible();
   await expect(page.locator(".p-primary")).toBeDisabled();
   const rights = [

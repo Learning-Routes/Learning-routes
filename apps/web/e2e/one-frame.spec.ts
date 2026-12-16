@@ -1,6 +1,8 @@
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { creatorHost, DEV } from "./screens";
-import { newAddress, signInContext } from "./session";
+import { creatorPage, DEV } from "./screens";
+import { newAddress, onlyEnrollment, signInContext } from "./session";
+
+const FIRST_TOPIC = /\/rutas\/.+\/aprender\/1$/;
 
 // One frame for the whole app (Platform STEP 23): Inicio, Comunidad and Avisos, behind the same
 // side panel. Invented people only.
@@ -9,16 +11,15 @@ test.use({ locale: "es-ES" });
 
 const ONE_UNREAD = /1 sin leer/;
 const REPLIED = /Respondieron a lo que escribiste en Portugués para viajar/;
-const OPEN_ROUTE = `${creatorHost("mariana-ortega")}/portugues-para-viajar`;
+const OPEN_ROUTE = `${creatorPage("mariana-ortega")}/portugues-para-viajar`;
 
 /** Signs a new person in and enrolls them in the open route; their enrollment's id. */
 async function enrolled(page: Page, who: string): Promise<string> {
   await signInContext(page.context(), newAddress(who));
   await page.goto(OPEN_ROUTE);
   await page.getByRole("link", { name: "Empezar gratis" }).click();
-  const seguir = page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first();
-  const href = (await seguir.getAttribute("href")) ?? "";
-  return href.split("/")[2] ?? "";
+  await page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first().waitFor();
+  return onlyEnrollment(page);
 }
 
 /** An action through the API, as the page's own session. */
@@ -36,11 +37,11 @@ test("with no session, Inicio asks to sign in", async ({ page }) => {
 });
 
 test("Inicio shows the topic to carry on with, and Seguir opens the player", async ({ page }) => {
-  const enrollment = await enrolled(page, "inicio");
+  await enrolled(page, "inicio");
   await page.goto(`${DEV}/inicio`);
   await expect(page.locator("#hub-hero-title")).toBeVisible();
   await page.locator(".hub-hero").getByRole("link", { name: "Seguir", exact: true }).click();
-  await expect(page).toHaveURL(`${DEV}/mis-rutas/${enrollment}/tema/1`);
+  await expect(page).toHaveURL(FIRST_TOPIC);
   await expect(page.locator(".p-main")).toBeVisible();
 });
 

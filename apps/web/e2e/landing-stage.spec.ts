@@ -4,8 +4,8 @@ import { SOFTWARE_RENDERERS } from "../app/enhance/three-gate";
 
 // The annotated map (Platform STEP 6 §2), in a real browser with WebGL.
 
-const SEARCH = /\/es\/explorar\?q=guitarra/;
-const IDEA_SEARCH = /\/es\/explorar\?q=Guitarra/;
+const SEARCH = /\/es\/rutas\?q=guitarra/;
+const IDEA_SEARCH = /\/es\/rutas\?q=Guitarra/;
 const DRAWN = /lp-drawn/;
 const SETTLED = /on|static/;
 const SIZES = [

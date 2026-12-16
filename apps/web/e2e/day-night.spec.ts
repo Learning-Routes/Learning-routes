@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { creatorHost, DEV, SCREENS } from "./screens";
+import { creatorPage, DEV, SCREENS } from "./screens";
 import { signInContext } from "./session";
 
 // Day and night on every screen (Platform STEP 16): one choice, kept across a reload, on every
@@ -11,12 +11,12 @@ const go = (path: string) => (page: Page) => page.goto(path);
 
 const SURFACES: Record<string, (page: Page) => Promise<unknown>> = {
   landing: go(`${DEV}/es`),
-  catalog: go(`${DEV}/es/explorar`),
-  "creator-page": go(creatorHost("mariana-ortega")),
-  "route-page": go(`${creatorHost("mariana-ortega")}/portugues-para-viajar`),
+  catalog: go(`${DEV}/es/rutas`),
+  "creator-page": go(creatorPage("mariana-ortega")),
+  "route-page": go(`${creatorPage("mariana-ortega")}/portugues-para-viajar`),
   "sign-in": go(`${DEV}/sign-in`),
   "sign-in-confirm": SCREENS["sign-in-confirm"],
-  "error-page": go(`${DEV}/es/explorar/no-existe/esto`),
+  "error-page": go(`${DEV}/es/rutas/no-existe/esto`),
   "my-routes": SCREENS["my-routes"],
   seguir: SCREENS.lesson,
   "creator-hub": SCREENS["creator-hub"],

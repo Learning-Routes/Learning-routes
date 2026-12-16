@@ -1,5 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import { openReading } from "./reading";
 import {
   authorizeUrl,
   makeOperator,
@@ -19,12 +18,14 @@ export const DEV = "http://localhost:4174";
 const EMAIL = "lector@example.com";
 const MASKED = "le•••@example.com";
 
-/** A creator's host, in a local run. The browser resolves [slug].localhost by itself. */
-export const creatorHost = (slug: string) => `http://${slug}.localhost:4174`;
+/** A creator's page, at its public address under the language (Platform STEP 25). */
+export const creatorPage = (slug: string) => `${DEV}/es/rutas/${slug}`;
+/** A creator's old host, which now moves to that page. The browser resolves [slug].localhost. */
+export const oldCreatorHost = (slug: string) => `http://${slug}.localhost:4174`;
 
-const PORTUGUESE = `${creatorHost("mariana-ortega")}/portugues-para-viajar`;
+const PORTUGUESE = `${creatorPage("mariana-ortega")}/portugues-para-viajar`;
 // No other test writes in this route's community, so its feed is the same on every run.
-const GUITAR = `${creatorHost("andres-mora")}/guitarra-desde-cero`;
+const GUITAR = `${creatorPage("andres-mora")}/guitarra-desde-cero`;
 
 /** Enrolls as a new person, through the route's own button: leaves them on Mis rutas. */
 async function enrolled(page: Page, route = PORTUGUESE, who = "estudia") {
@@ -109,7 +110,7 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
     await page.goto(`${DEV}/invitacion#token=not-a-real-token-not-a-real-token`);
     await page.locator('[data-invitation="unknown"]').waitFor();
   },
-  "not-found": (page) => page.goto(`${DEV}/es/explorar/no-existe/esto`),
+  "not-found": (page) => page.goto(`${DEV}/es/rutas/no-existe/esto`),
   // The map where WebGL exists, once it has settled.
   landing: async (page) => {
     await page.goto(`${DEV}/es#mapa`);
@@ -124,11 +125,11 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
     await page.goto(`${DEV}/es`);
     await page.locator('.lp-journey[data-stage="static"]').waitFor({ state: "attached" });
   },
-  catalog: (page) => page.goto(`${DEV}/es/explorar`),
-  "creator-page": (page) => page.goto(creatorHost("mariana-ortega")),
-  "route-page": (page) => page.goto(`${creatorHost("mariana-ortega")}/portugues-para-viajar`),
+  catalog: (page) => page.goto(`${DEV}/es/rutas`),
+  "creator-page": (page) => page.goto(creatorPage("mariana-ortega")),
+  "route-page": (page) => page.goto(`${creatorPage("mariana-ortega")}/portugues-para-viajar`),
   "start-sign-in": async (page) => {
-    await page.goto(`${creatorHost("mariana-ortega")}/portugues-para-viajar`);
+    await page.goto(`${creatorPage("mariana-ortega")}/portugues-para-viajar`);
     await page.getByRole("link", { name: "Empezar gratis" }).click();
     await page.getByRole("heading", { name: "Vas a empezar Portugués para viajar" }).waitFor();
   },
@@ -172,8 +173,8 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
   },
   lesson: async (page) => {
     await enrolled(page);
-    await openReading(page);
-    await page.locator(".lesson-title").waitFor();
+    await page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first().click();
+    await page.locator(".player .p-content").waitFor();
   },
   "connect-no-space": async (page) => {
     await signInContext(page.context(), newAddress("sin-espacio"));
@@ -198,7 +199,7 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
     await page.goto(`${DEV}/admin/crear-espacio`);
     await page.getByRole("heading", { name: "Crear un espacio" }).waitFor();
   },
-  "catalog-no-results": (page) => page.goto(`${DEV}/es/explorar?q=zzzzzz`),
+  "catalog-no-results": (page) => page.goto(`${DEV}/es/rutas?q=zzzzzz`),
   components: (page) => page.goto(`${DEV}/studio/_design`),
   "sign-in": (page) => page.goto(`${DEV}/sign-in`),
   "sign-in-invalid": async (page) => {

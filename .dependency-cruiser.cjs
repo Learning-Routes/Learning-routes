@@ -7,7 +7,7 @@ const BROWSER = "^apps/web/app/(?!entry\\.server\\.tsx$)";
 // content/explainer-timing, -pieces and -voice time, count and find the voice of an explainer
 // for its player (Platform STEP 24).
 const CORE_FOR_BROWSERS =
-  "^packages/core/src/(locales|copy/[a-z-]+|actions/names|studio/session|blocks/sim-numbers|voice|content/explainer-(timing|pieces|voice))\\.ts$";
+  "^packages/core/src/(locales|paths|copy/[a-z-]+|actions/names|studio/session|blocks/sim-numbers|voice|content/explainer-(timing|pieces|voice))\\.ts$";
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -35,7 +35,7 @@ module.exports = {
     {
       name: "browser-imports-core-only-through-browser-subpaths",
       comment:
-        "Browser code loads core only through @learning-routes/core/browser and /locales; everything else pulls zod or server code (the prototype's 2 KB to 93 KB jump). Types are free.",
+        "Browser code loads core only through @learning-routes/core/browser, /locales and /paths (pure strings, no zod); everything else pulls zod or server code (the prototype's 2 KB to 93 KB jump). Types are free.",
       severity: "error",
       from: { path: BROWSER },
       to: {

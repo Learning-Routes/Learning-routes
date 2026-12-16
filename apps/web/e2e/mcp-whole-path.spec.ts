@@ -1,6 +1,6 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { expect, test } from "@playwright/test";
-import { creatorHost, DEV } from "./screens";
+import { creatorPage, DEV } from "./screens";
 import {
   authorizeUrl,
   makeTeacher,
@@ -163,7 +163,7 @@ test("an assistant imports and publishes a route, until it is disconnected", asy
     },
   })) as Called;
   expect(published.isError).toBeFalsy();
-  const address = `${creatorHost("mariana-ortega")}/${slug}`;
+  const address = `${creatorPage("mariana-ortega")}/${slug}`;
   expect(published.structuredContent?.public_url).toBe(address);
 
   // The title is words on the page, and nothing ran.

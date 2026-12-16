@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { creatorHost, DEV } from "./screens";
+import { creatorPage, DEV } from "./screens";
 import { makeOperator, newAddress, signInContext } from "./session";
 
 // Admin, as an operator, against the real local API and database (Platform STEP 4 §6.4,
@@ -15,7 +15,7 @@ test("an operator approves a listing, and it appears in the catalog", async ({ p
   const operator = newAddress("operador");
   await signInContext(context, operator);
   makeOperator(operator);
-  await page.goto(`${DEV}/es/explorar?q=${encodeURIComponent(SEARCH)}&${FRESH()}`);
+  await page.goto(`${DEV}/es/rutas?q=${encodeURIComponent(SEARCH)}&${FRESH()}`);
   await expect(page.getByRole("heading", { name: SEARCH })).toHaveCount(0);
 
   await page.goto(`${DEV}/admin`);
@@ -30,7 +30,7 @@ test("an operator approves a listing, and it appears in the catalog", async ({ p
       .getByLabel("Lugar en «Rutas para empezar»"),
   ).toBeVisible();
 
-  await page.goto(`${DEV}/es/explorar?q=${encodeURIComponent(SEARCH)}&${FRESH()}`);
+  await page.goto(`${DEV}/es/rutas?q=${encodeURIComponent(SEARCH)}&${FRESH()}`);
   await expect(page.getByRole("heading", { name: SEARCH })).toBeVisible();
 });
 
@@ -114,7 +114,7 @@ test("an operator creates a space for someone who has signed in, and only for th
   await page.getByRole("button", { name: "Crear el espacio" }).click();
   await expect(page.getByText(`Espacio creado: ${slug}.`)).toBeVisible();
 
-  const opened = await page.goto(creatorHost(slug));
+  const opened = await page.goto(creatorPage(slug));
   expect(opened?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Espacio de prueba");
 });
@@ -138,9 +138,9 @@ test("a person who is not an operator gets 404 on creating a space", async ({ pa
 
 test("a member's address never appears on a public page", async ({ page }) => {
   for (const url of [
-    `${DEV}/es/explorar`,
-    creatorHost("mariana-ortega"),
-    `${creatorHost("mariana-ortega")}/portugues-para-viajar`,
+    `${DEV}/es/rutas`,
+    creatorPage("mariana-ortega"),
+    `${creatorPage("mariana-ortega")}/portugues-para-viajar`,
   ]) {
     await page.goto(url);
     expect(await page.content(), url).not.toContain("@example.com");

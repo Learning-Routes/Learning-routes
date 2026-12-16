@@ -1,6 +1,8 @@
 import { type ActionResult, runAction } from "@learning-routes/core/actions/define";
 import { purgeTagsAfter } from "@learning-routes/core/actions/purge-tags";
 import { TOOL_ACTIONS } from "@learning-routes/core/actions/tool-actions";
+import { isLocale } from "@learning-routes/core/locales";
+import { paths, routeRef } from "@learning-routes/core/paths";
 import type { DBAdapter } from "better-auth";
 import { takeFromWindow } from "../auth/rate-window";
 import { queuePurge } from "../cache/purge";
@@ -119,9 +121,11 @@ async function publicUrl(
   if (!(space.ok && route.ok)) {
     return null;
   }
-  const { protocol } = new URL(env.APP_ORIGIN);
-  const { slug } = space.output as { slug: string };
-  return `${protocol}//${slug}.${(env as Env & { CREATOR_DOMAIN: string }).CREATOR_DOMAIN}/${(route.output as { route: { slug: string } }).route.slug}`;
+  // The route's own address, under the space's own language (Platform STEP 25).
+  const { slug, defaultLocale } = space.output as { slug: string; defaultLocale: string };
+  const lang = isLocale(defaultLocale) ? defaultLocale : "es";
+  const routeSlug = (route.output as { route: { slug: string } }).route.slug;
+  return `${env.APP_ORIGIN}${paths.route(lang, routeRef(slug, routeSlug))}`;
 }
 
 const PREVIEWED: readonly string[] = [

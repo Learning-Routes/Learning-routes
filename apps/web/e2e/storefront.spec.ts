@@ -6,7 +6,7 @@ const COOKIE = /cookie/i;
 const SIGN_IN_LINK =
   /<a class="nav-link" href="[^"]*\/sign-in" data-account="Mis rutas">Entrar<\/a>/;
 
-for (const path of ["/es", "/es/explorar"]) {
+for (const path of ["/es", "/es/rutas"]) {
   test(`${path} blocks nothing: at most module scripts of our own, no React, no preload`, async ({
     request,
   }) => {

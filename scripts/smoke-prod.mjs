@@ -99,7 +99,7 @@ check("client metadata documents are on", server.client_id_metadata_document_sup
 check("dynamic registration is off", server.registration_endpoint === undefined);
 check("refresh tokens are offered", server.scopes_supported?.includes("offline_access") ?? false);
 
-const catalog = `${APEX}/es/explorar`;
+const catalog = `${APEX}/es/rutas`;
 await (await get(catalog)).arrayBuffer();
 const second = await get(catalog);
 check(

@@ -114,7 +114,9 @@ html[data-theme="dark"] .player {
   box-sizing: border-box;
 }
 
-.player button,
+/* The explainer's buttons bring their own colours: inheriting here put a verdict's red on its
+   accent (Platform STEP 24). :where adds nothing to the weight, so .p-primary still wins. */
+.player button:where(:not(.xp button)),
 .player a.p-btn {
   font: inherit;
   color: inherit;

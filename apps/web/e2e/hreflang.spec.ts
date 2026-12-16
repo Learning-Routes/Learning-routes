@@ -48,5 +48,5 @@ test("x-default sends people to the page in their language", async ({ request })
   };
   expect(await sentTo("/", "es-ES,es;q=0.9")).toBe("/es");
   expect(await sentTo("/", "pt-BR,pt;q=0.9,en;q=0.5")).toBe("/pt");
-  expect(await sentTo("/explorar", "fr-FR")).toBe("/fr/explorar");
+  expect(await sentTo("/explorar", "fr-FR")).toBe("/fr/parcours");
 });

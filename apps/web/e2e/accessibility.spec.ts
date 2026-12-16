@@ -21,8 +21,9 @@ for (const [name, open] of Object.entries(SCREENS)) {
         const page = await context.newPage();
         await open(page);
         // Every page wears the shared header and the design tokens: without them it is a
-        // placeholder, which must never reach production.
-        await expect(page.locator(".site-header").first()).toBeVisible();
+        // placeholder, which must never reach production. The player is full screen, with its
+        // own top bar (Platform STEP 12).
+        await expect(page.locator(".site-header, .p-topbar").first()).toBeVisible();
         await expect
           .poll(() =>
             page.evaluate(() =>

@@ -54,21 +54,24 @@ describe("the request a page is rendered from", () => {
   const rewritten = (url: string) => new URL(internalRequest(new Request(url), HOSTS)?.url ?? "");
 
   it("renders a route's public address from its internal path, keeping the query", () => {
-    const own = rewritten("https://learningroutes.com/es/rutas/ingles-desde-cero/aprender/3?x=1");
-    expect(own.pathname).toBe("/_aprender/es/english-unlimited/ingles-desde-cero/3");
+    const own = rewritten("https://learningroutes.com/es/rutas/ingles-desde-cero?x=1");
+    expect(own.pathname).toBe("/_creador/es/english-unlimited/ingles-desde-cero");
     expect(own.search).toBe("?x=1");
     expect(rewritten("https://learningroutes.com/en/routes/mariana/guitarra").pathname).toBe(
-      "/_creador/mariana/guitarra",
+      "/_creador/en/mariana/guitarra",
     );
     expect(rewritten("https://learningroutes.com/fr/parcours").pathname).toBe("/_catalogo/fr");
   });
 
-  it("leaves every other path as it is", () => {
+  it("leaves every other path as it is, a route's map and topics among them", () => {
     expect(rewritten("https://learningroutes.com/sign-in").pathname).toBe("/sign-in");
+    expect(
+      rewritten("https://learningroutes.com/es/rutas/ingles-desde-cero/aprender/3").pathname,
+    ).toBe("/es/rutas/ingles-desde-cero/aprender/3");
   });
 
   it("gives nobody the internal paths directly", () => {
-    for (const path of [`${INTERNAL_PREFIX}/a`, "/_aprender/es/a/b", "/_catalogo/es"]) {
+    for (const path of [`${INTERNAL_PREFIX}/a`, "/_creador/a", "/_catalogo/es"]) {
       expect(internalRequest(new Request(`https://learningroutes.com${path}`), HOSTS)).toBeNull();
     }
   });

@@ -24,7 +24,7 @@ test("a route alone on the landing keeps a card's width", async ({ page }) => {
 
 test("the catalog shows two routes across on a small tablet", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
-  await page.goto(`${DEV}/es/explorar`);
+  await page.goto(`${DEV}/es/rutas`);
   const cards = page.locator(".catalog-grid > li");
   const [first, second] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
   expect(first?.y).toBe(second?.y);
