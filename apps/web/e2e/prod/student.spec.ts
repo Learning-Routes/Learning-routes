@@ -12,7 +12,7 @@ const STUDENT = "alumna@proof.email.learningroutes.com";
 // The owner's choice: the catalog lists no route yet, so the route comes from its creator's page.
 const ROUTE = `${APP}/es/rutas/gilber/fracciones-sin-miedo`;
 const TOPIC_ONE = /\/es\/rutas\/gilber\/fracciones-sin-miedo\/aprender\/1$/;
-const MY_ROUTES = /\/mis-rutas/;
+const MY_ROUTES = /\/inicio/;
 
 /**
  * A sign-in request whose failure says only what failed: Playwright's own error lists the request's
@@ -61,7 +61,7 @@ test("a student enrolls in a free module, answers topic 1's check, and is offere
       }),
     );
     expect(confirmed.status()).toBe(302);
-    await page.goto(`${APP}/es/mis-rutas`);
+    await page.goto(`${APP}/inicio`);
     await expect(page).toHaveURL(MY_ROUTES);
   });
 

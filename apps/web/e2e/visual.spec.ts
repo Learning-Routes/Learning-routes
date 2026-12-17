@@ -23,8 +23,8 @@ for (const [name, open] of Object.entries(SCREENS)) {
           fullPage: name !== "landing",
           animations: "disabled",
           maxDiffPixelRatio: 0.001,
-          // The countdown changes every second.
-          mask: [page.locator(".sign-in-wait, .lp-world, .lp-labels")],
+          // The countdown changes every second, and a question's age every minute.
+          mask: [page.locator(".sign-in-wait, .lp-world, .lp-labels, .hub-questions span")],
         });
         await context.close();
       });

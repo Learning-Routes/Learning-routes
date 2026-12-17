@@ -121,7 +121,7 @@ export default function Mapa({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <header id="journey-topbar" className="site-header jm-topbar">
-        <a href="/mis-rutas">
+        <a href="/inicio">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -163,7 +163,7 @@ export default function Mapa({ loaderData }: Route.ComponentProps) {
         </ul>
         <CarryOn scene={scene} words={words} at={at} />
         <div className="jm-overlay jm-bar jm-glass" data-journey-overlay>
-          <a className="jm-bar__list" href="/mis-rutas">
+          <a className="jm-bar__list" href="/inicio">
             <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path
                 d="M2 4h12M2 8h12M2 12h12"

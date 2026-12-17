@@ -67,7 +67,7 @@ export default [
       `!${CLIENT}/assets/asistente-*.css`,
       `!${CLIENT}/assets/player-shell-*.css`,
       `!${CLIENT}/assets/explainer-player-*.css`,
-      `!${CLIENT}/assets/mis-rutas-*.css`,
+      `!${CLIENT}/assets/inicio-*.css`,
       `!${CLIENT}/assets/perfil-*.css`,
       `!${CLIENT}/assets/mapa-*.css`,
       `!${CLIENT}/assets/comunidad-*.css`,
@@ -100,9 +100,9 @@ export default [
     gzip: true,
   },
   {
-    // The same for Mis rutas.
-    name: "Mis rutas CSS",
-    path: `${CLIENT}/assets/mis-rutas-*.css`,
+    // The same for Inicio, which holds what Mis rutas had.
+    name: "Inicio CSS",
+    path: `${CLIENT}/assets/inicio-*.css`,
     limit: "2 KB",
     gzip: true,
   },
@@ -212,11 +212,13 @@ export default [
     gzip: true,
   },
   {
-    // Mis rutas, profile and community take their words from their loaders in one language
-    // since 11 Dec 2026: 128.6, 128.7 and 126.4 KB, from 132.2, 135.6 and 129.8.
-    name: "app entry + Mis rutas",
-    path: pageScripts(["root", "routes/mis-rutas"]),
-    limit: "131 KB",
+    // Inicio (once Mis rutas), profile and community take their words from their loaders in one language
+    // since 11 Dec 2026: 128.6, 128.7 and 126.4 KB, from 132.2, 135.6 and 129.8. On 17 Dec 2026
+    // Inicio took in Mis rutas (its route lines and update notices beside the questions and the
+    // notices): 131.9 KB, against 128.6 for Mis rutas alone, so 133 KB.
+    name: "app entry + Inicio",
+    path: pageScripts(["root", "routes/inicio"]),
+    limit: "133 KB",
     gzip: true,
   },
   {

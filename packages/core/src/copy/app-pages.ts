@@ -44,7 +44,7 @@ export const APP_PAGES_TEXT: Record<LocaleCode, AppPagesText> = {
     emptyBody: "Elige una y empieza gratis con su primer módulo.",
     exploreRoutes: "Explorar rutas",
     exploreMore: "Explorar más rutas",
-    backToMyRoutes: "Volver a Mis rutas",
+    backToMyRoutes: "Volver a Inicio",
   },
   en: {
     joining: "You're about to start {route}",
@@ -64,7 +64,7 @@ export const APP_PAGES_TEXT: Record<LocaleCode, AppPagesText> = {
     emptyBody: "Choose one and start free with its first module.",
     exploreRoutes: "Explore routes",
     exploreMore: "Explore more routes",
-    backToMyRoutes: "Back to My routes",
+    backToMyRoutes: "Back to Home",
   },
   pt: {
     joining: "Você vai começar {route}",
@@ -83,7 +83,7 @@ export const APP_PAGES_TEXT: Record<LocaleCode, AppPagesText> = {
     emptyBody: "Escolha uma e comece grátis com o primeiro módulo.",
     exploreRoutes: "Explorar rotas",
     exploreMore: "Explorar mais rotas",
-    backToMyRoutes: "Voltar para Minhas rotas",
+    backToMyRoutes: "Voltar para o Início",
   },
   fr: {
     joining: "Vous allez commencer {route}",
@@ -104,7 +104,7 @@ export const APP_PAGES_TEXT: Record<LocaleCode, AppPagesText> = {
     emptyBody: "Choisissez-en un et commencez gratuitement avec son premier module.",
     exploreRoutes: "Explorer les parcours",
     exploreMore: "Explorer d'autres parcours",
-    backToMyRoutes: "Retour à Mes parcours",
+    backToMyRoutes: "Retour à l’Accueil",
   },
   it: {
     joining: "Stai per iniziare {route}",
@@ -124,6 +124,6 @@ export const APP_PAGES_TEXT: Record<LocaleCode, AppPagesText> = {
     emptyBody: "Scegline uno e inizia gratis con il primo modulo.",
     exploreRoutes: "Esplora i percorsi",
     exploreMore: "Esplora altri percorsi",
-    backToMyRoutes: "Torna a I miei percorsi",
+    backToMyRoutes: "Torna a Inizio",
   },
 };

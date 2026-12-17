@@ -27,12 +27,12 @@ const PORTUGUESE = `${creatorPage("mariana-ortega")}/portugues-para-viajar`;
 // No other test writes in this route's community, so its feed is the same on every run.
 const GUITAR = `${creatorPage("andres-mora")}/guitarra-desde-cero`;
 
-/** Enrolls as a new person, through the route's own button: leaves them on Mis rutas. */
+/** Enrolls as a new person, through the route's own button: leaves them on Inicio. */
 async function enrolled(page: Page, route = PORTUGUESE, who = "estudia") {
   await signInContext(page.context(), newAddress(who));
   await page.goto(route);
   await page.getByRole("link", { name: "Empezar gratis" }).click();
-  await page.getByRole("heading", { name: "Mis rutas" }).waitFor();
+  await page.getByRole("heading", { name: "Tus rutas" }).waitFor();
 }
 
 /** An action through the API, as the page's own session. */
@@ -136,9 +136,8 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
   "start-unavailable": (page) => page.goto(`${DEV}/empezar?ruta=nonsense`),
   "my-routes-empty": async (page) => {
     await signInContext(page.context(), newAddress("vacio"));
-    await page.goto(`${DEV}/mis-rutas`);
+    await page.goto(`${DEV}/inicio`);
   },
-  "my-routes": (page) => enrolled(page),
   "route-map": async (page) => {
     await enrolled(page, PORTUGUESE, "mapa");
     await page.getByRole("link", { name: "Mapa" }).first().click();
@@ -146,9 +145,8 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
   },
   // The one frame (Platform STEP 23). Invented people only.
   inicio: async (page) => {
-    await enrolled(page, GUITAR, "inicio");
-    await page.goto(`${DEV}/inicio`);
-    await page.locator("#hub-hero-title").waitFor();
+    await enrolled(page, PORTUGUESE, "inicio");
+    await page.locator("#my-next-title").waitFor();
   },
   comunidad: async (page) => {
     await enrolled(page, GUITAR, "comunidad");
@@ -167,7 +165,7 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
     makeTeacher(email);
     await page.goto(PORTUGUESE);
     await page.getByRole("link", { name: "Empezar gratis" }).click();
-    await page.getByRole("heading", { name: "Mis rutas" }).waitFor();
+    await page.getByRole("heading", { name: "Tus rutas" }).waitFor();
     await page.goto(`${DEV}/perfil`);
     await page.getByRole("region", { name: "Enseñas" }).waitFor();
   },

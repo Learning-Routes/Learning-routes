@@ -20,9 +20,9 @@ test("one sign-in carries a person from the landing to Mis rutas, to teaching, a
 
   await page.goto(`${DEV}/es`);
   const account = page.getByRole("banner").getByRole("link", { name: "Mis rutas", exact: true });
-  await expect(account).toHaveAttribute("href", "/mis-rutas");
+  await expect(account).toHaveAttribute("href", "/inicio");
   await account.click();
-  await expect(page).toHaveURL(`${DEV}/mis-rutas`);
+  await expect(page).toHaveURL(`${DEV}/inicio`);
 
   await page.goto(`${DEV}/es`);
   await page.getByRole("link", { name: "Quiero enseñar" }).first().click();
@@ -31,7 +31,7 @@ test("one sign-in carries a person from the landing to Mis rutas, to teaching, a
   await page.goBack();
   await expect(page).toHaveURL(`${DEV}/es`);
   await account.click();
-  await expect(page).toHaveURL(`${DEV}/mis-rutas`);
+  await expect(page).toHaveURL(`${DEV}/inicio`);
 
   expect(visited.filter((url) => new URL(url).pathname.startsWith("/sign-in"))).toEqual([]);
   expect(new Set(visited.map((url) => new URL(url).host))).toEqual(new Set([new URL(DEV).host]));

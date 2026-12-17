@@ -3,25 +3,29 @@ import { paths } from "@learning-routes/core/paths";
 import type { CommunityItem } from "@learning-routes/core/repos/community-ports";
 import type { OwnEnrollment } from "@learning-routes/core/repos/ports";
 import { redirect } from "react-router";
-import { runApiAction } from "../app-api.server";
+import { isFromTheApp, runApiAction } from "../app-api.server";
 import { AppHeader } from "../app-pages/app-header";
-import { mapHref, practiceHref } from "../app-pages/enrollment-links";
+import "../app-pages/app-pages.css";
+import "../app-pages/my-routes.css";
 import { frameWordsOf, useFrameWords } from "../app-pages/frame-words";
+import { CarryOn, MyRoute, useArrivingEnrollment } from "../app-pages/my-routes-parts";
+import { RouteUpdates } from "../app-pages/route-updates";
 import { NoticeList } from "../community/notice-list";
 import { ago, Face } from "../community/post";
 import { pageContext } from "../context";
 import { usePageWords } from "../page-words";
 import { localeAndWords } from "../page-words.server";
 import { ownList, ownNotices } from "../shell.server";
-import { filled, inLocale } from "../storefront/words";
+import { filled } from "../storefront/words";
 import { ButtonLink } from "../ui/button";
 import { EmptyState } from "../ui/parts";
 import { usePreloadRoute } from "../ui/preload-route";
-import { RouteCover } from "../ui/route-cover";
+import { Rising } from "../ui/rising";
 import type { Route } from "./+types/inicio";
 
-// Inicio (Platform STEP 23): the one place everything meets. The topic to carry on with, what
-// people ask in that route, one's routes and one's notices.
+// Inicio (Platform STEP 23): the one place everything meets, and since December what was "Mis
+// rutas" too. The topic to carry on with, every route one follows, what people ask in that route
+// and one's notices.
 
 const nextOf = (enrollments: OwnEnrollment[]) =>
   enrollments.find(({ place }) => !place.finished && place.title !== null);
@@ -52,9 +56,23 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       .filter((post) => post.kind === "question" && !post.isDeleted && !post.isHidden)
       .slice(0, 3),
     now: Date.now(),
-    ...localeAndWords(request, "hub", "community"),
+    newEnrollment: new URL(request.url).searchParams.get("nueva"),
+    ...localeAndWords(request, "hub", "community", "routeMap", "catalog", "routeUpdates"),
     platformOrigin: context.get(pageContext).platformOrigin,
   };
+}
+
+/** Move one of their enrollments to the route's newest version. */
+export async function action({ request, context }: Route.ActionArgs) {
+  if (!isFromTheApp(request, context)) {
+    throw new Response(null, { status: 403 });
+  }
+  const enrollmentId = String((await request.formData()).get("enrollment") ?? "");
+  const answer = await runApiAction(context, request, "enrollment.upgrade", { enrollmentId });
+  if (answer.status === 401) {
+    throw redirect("/sign-in");
+  }
+  return { said: answer.body?.ok ? ("updated" as const) : ("updateFailed" as const) };
 }
 
 export const headers: Route.HeadersFunction = () => ({ "Cache-Control": "no-store" });
@@ -63,29 +81,6 @@ export function meta({ loaderData, matches }: Route.MetaArgs) {
   const frame = frameWordsOf(matches);
   const title = loaderData && frame ? frame.shell.home : "";
   return [{ title: `${title} · ${BRAND}` }, { name: "robots", content: "noindex" }];
-}
-
-const totalOf = (enrollment: OwnEnrollment) =>
-  enrollment.lessonsPerModule.reduce((sum, count) => sum + count, 0);
-
-function CarryOn({ enrollment, locale }: { enrollment: OwnEnrollment; locale: LocaleCode }) {
-  const hubWords = usePageWords("hub");
-  const frame = useFrameWords();
-  const words = { ...frame.myRoutes, ...frame.shell, ...hubWords };
-  const route = inLocale(enrollment.title, locale, enrollment.sourceLocale);
-  return (
-    <section className="hub-hero" aria-labelledby="hub-hero-title">
-      <RouteCover seed={enrollment.routeId} title={route} wide className="hub-hero-cover" />
-      <div className="hub-hero-words">
-        <p>{`${words.carryOn}, ${filled(words.inRoute, { route })}`}</p>
-        <h2 id="hub-hero-title">
-          {inLocale(enrollment.place.title, locale, enrollment.sourceLocale)}
-        </h2>
-        <p>{filled(words.topicOf, { n: enrollment.place.number, total: totalOf(enrollment) })}</p>
-        <ButtonLink href={practiceHref(enrollment)}>{frame.appPages.continue}</ButtonLink>
-      </div>
-    </section>
-  );
 }
 
 function Questions({
@@ -133,81 +128,97 @@ function Questions({
   );
 }
 
-function Tile({ enrollment, locale }: { enrollment: OwnEnrollment; locale: LocaleCode }) {
-  const title = inLocale(enrollment.title, locale, enrollment.sourceLocale);
-  const total = totalOf(enrollment);
-  const done = enrollment.place.finished ? total : enrollment.place.number - 1;
-  return (
-    <li>
-      <a className="hub-tile" href={mapHref(enrollment)}>
-        <RouteCover seed={enrollment.routeId} title={title} className="hub-tile-cover" />
-        <b>{title}</b>
-        <progress className="shell-bar" max={total || 1} value={done} aria-label={title} />
-      </a>
-    </li>
-  );
-}
-
-export default function Inicio({ loaderData }: Route.ComponentProps) {
+export default function Inicio({ loaderData, actionData }: Route.ComponentProps) {
   const hubWords = usePageWords("hub");
   const frame = useFrameWords();
   usePreloadRoute("routes/tema");
   const { enrollments, name, teaches, notices, questions, now, locale, platformOrigin } =
     loaderData;
+  const arriving = useArrivingEnrollment(loaderData.newEnrollment);
   const words = {
     ...frame.appPages,
     ...frame.myRoutes,
     ...frame.shell,
     ...hubWords,
   };
+  const catalog = `${platformOrigin}${paths.catalog(locale)}`;
   const next = nextOf(enrollments);
   return (
     <div className="desk opening">
       <AppHeader locale={locale} place="home" teaches={teaches} />
-      <main className="app-page hub">
-        <h1 className="app-title">{name ? filled(words.hello, { name }) : words.home}</h1>
+      <main className="app-page hub my-page moment">
+        <div className="my-top">
+          <h1 className="app-title">
+            <Rising text={name ? filled(words.hello, { name }) : words.home} />
+          </h1>
+          {teaches ? (
+            <nav aria-label={words.modeLabel} className="settle-1">
+              <ul className="app-modes">
+                <li>
+                  <a className="app-mode" aria-current="page" href="/inicio">
+                    {words.learn}
+                  </a>
+                </li>
+                <li>
+                  <a className="app-mode" href="/creador/asistente">
+                    {words.teach}
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          ) : null}
+        </div>
+        <RouteUpdates enrollments={enrollments} said={actionData?.said} locale={locale} />
         {enrollments.length === 0 ? (
           <EmptyState
             title={words.emptyTitle}
-            action={
-              <ButtonLink href={`${platformOrigin}${paths.catalog(locale)}`}>
-                {words.exploreRoutes}
-              </ButtonLink>
-            }
+            action={<ButtonLink href={catalog}>{words.exploreRoutes}</ButtonLink>}
           >
             {words.emptyBody}
           </EmptyState>
         ) : (
           <>
             {next ? (
-              <div className="hub-row">
-                <CarryOn enrollment={next} locale={locale} />
-                <Questions questions={questions} enrollment={next} locale={locale} now={now} />
-              </div>
+              <CarryOn enrollment={next} locale={locale} isNew={next.enrollmentId === arriving} />
             ) : null}
             <div className="hub-row">
-              <section aria-labelledby="hub-routes">
-                <h2 id="hub-routes" className="hub-card-title">
+              <section aria-labelledby="my-all" className="settle-4">
+                <h2 id="my-all" className="my-all-title">
                   {words.yourRoutes}
-                  <a className="text-link" href="/mis-rutas">
-                    {words.seeAll}
-                  </a>
                 </h2>
-                <ul className="hub-tiles">
-                  {enrollments.slice(0, 4).map((enrollment) => (
-                    <Tile key={enrollment.enrollmentId} enrollment={enrollment} locale={locale} />
+                <ul className="my-routes">
+                  {enrollments.map((enrollment) => (
+                    <MyRoute
+                      key={enrollment.enrollmentId}
+                      enrollment={enrollment}
+                      locale={locale}
+                      isNew={enrollment.enrollmentId === arriving}
+                    />
                   ))}
                 </ul>
+                <a className="text-link" href={catalog}>
+                  {words.exploreMore}
+                </a>
               </section>
-              <section className="hub-card" aria-labelledby="hub-notices">
-                <h2 id="hub-notices" className="hub-card-title">
-                  {words.notices}
-                  <a className="text-link" href="/avisos">
-                    {words.seeAll}
-                  </a>
-                </h2>
-                <NoticeList notices={notices} enrollments={enrollments} locale={locale} now={now} />
-              </section>
+              <div className="hub-side">
+                {next ? (
+                  <Questions questions={questions} enrollment={next} locale={locale} now={now} />
+                ) : null}
+                <section className="hub-card" aria-labelledby="hub-notices">
+                  <h2 id="hub-notices" className="hub-card-title">
+                    {words.notices}
+                    <a className="text-link" href="/avisos">
+                      {words.seeAll}
+                    </a>
+                  </h2>
+                  <NoticeList
+                    notices={notices}
+                    enrollments={enrollments}
+                    locale={locale}
+                    now={now}
+                  />
+                </section>
+              </div>
             </div>
           </>
         )}

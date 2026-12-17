@@ -9,7 +9,7 @@ export function NoSpaceYet({ words, back }: { words: ConnectText; back: string }
       <Notice tone="info" title={words.noSpace} />
       <div className="connect-actions">
         <ButtonLink href="/ser-creador">{words.wantToTeach}</ButtonLink>
-        <ButtonLink href="/mis-rutas" emphasis="secondary">
+        <ButtonLink href="/inicio" emphasis="secondary">
           {back}
         </ButtonLink>
       </div>

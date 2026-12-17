@@ -16,7 +16,7 @@ export function withAccount(response: Response, cookie: string | null): Response
     .on("a[data-account]", {
       element(link) {
         link.setInnerContent(link.getAttribute("data-account") ?? "");
-        link.setAttribute("href", "/mis-rutas");
+        link.setAttribute("href", "/inicio");
         link.removeAttribute("data-account");
       },
     })
