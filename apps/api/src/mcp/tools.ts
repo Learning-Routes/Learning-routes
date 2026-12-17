@@ -22,6 +22,13 @@ const LIST_ROUTES_OUTPUT = z.strictObject({
   ),
 });
 
+/**
+ * Whether assistants are offered generate_image. Off since December 2026: the image model's
+ * provider has no balance and the owner keeps to Anthropic and ElevenLabs for now, so the tool
+ * would only ever answer images_unavailable. Turn it on with a provider that answers.
+ */
+const IMAGES_ON = false;
+
 export const TOOLS: Tool[] = [
   tool({
     name: "list_spaces",
@@ -129,7 +136,7 @@ export const TOOLS: Tool[] = [
   ...WRITE_TOOLS,
   ...EDIT_TOOLS,
   ...UPLOAD_TOOLS,
-  GENERATE_IMAGE,
+  ...(IMAGES_ON ? [GENERATE_IMAGE] : []),
 ];
 
 /** The scope a tool needs; null for a name that is no tool, which the SDK answers. */
