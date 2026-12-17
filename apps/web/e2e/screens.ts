@@ -175,6 +175,10 @@ export const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
     await enrolled(page);
     await page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first().click();
     await page.locator(".player .p-content").waitFor();
+    // Wide screens show the tutor beside the lesson: its greeting arrives after the lesson does.
+    if ((page.viewportSize()?.width ?? 0) >= 1200) {
+      await page.locator(".p-tutor-body .t-tutor").waitFor();
+    }
   },
   "connect-no-space": async (page) => {
     await signInContext(page.context(), newAddress("sin-espacio"));
