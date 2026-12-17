@@ -20,8 +20,6 @@ export default {
       // Each is built on its own by vite.config.ts, and a page names it by its address. The
       // theme test's Worker is named in test/fixtures/theme-worker.jsonc, which knip does not read.
       entry: ["app/enhance/landing.ts", "test/fixtures/theme-worker.ts"],
-      // Read from disk by scripts/render-og.tsx.
-      ignore: ["app/landing/hero-route.css"],
     },
     "apps/api": {
       // Read by Better Auth's CLI through pnpm db:auth-schema.
