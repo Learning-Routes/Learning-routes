@@ -172,8 +172,8 @@ test("an assistant imports and publishes a route, until it is disconnected", asy
   expect(await page.evaluate(() => "__pwned" in window)).toBe(false);
 
   await page.getByRole("link", { name: "Empezar gratis" }).click();
-  await page.getByRole("heading", { name: "Mis rutas" }).waitFor();
-  // In the page itself: the frame no longer repeats the route that Mis rutas opens with.
+  await page.getByRole("heading", { name: "Tus rutas" }).waitFor();
+  // In the page itself: the frame no longer repeats the route that Inicio opens with.
   await expect(page.getByRole("main").getByText(HOSTILE_TITLE).first()).toBeVisible();
   expect(await page.evaluate(() => "__pwned" in window)).toBe(false);
 

@@ -55,7 +55,7 @@ test("another site's link never enrolls by itself: it asks first", async ({ page
   await page.goto("https://otro-sitio.example/");
   await page.locator("#go").click();
   await page.getByRole("button", { name: "Empezar esta ruta" }).click();
-  await expect(page).toHaveURL(`${DEV}/mis-rutas`);
+  await expect(page).toHaveURL(`${DEV}/inicio`);
   await expect(page.getByRole("heading", { name: "Portugués para viajar" })).toBeVisible();
 });
 

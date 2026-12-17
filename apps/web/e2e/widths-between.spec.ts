@@ -35,13 +35,13 @@ test("in a laptop window the frame stands at the side, and says the way on once"
   page,
 }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
-  await SCREENS["my-routes"]?.(page);
+  await SCREENS.inicio?.(page);
   const frame = page.locator(".shell");
   const title = page.getByRole("heading", { level: 1 });
   // At the side: the frame is as tall as the window and the page starts to its right.
   expect((await frame.boundingBox())?.height).toBe(800);
   expect((await title.boundingBox())?.x).toBeGreaterThan(270);
-  // Mis rutas opens with the route one is on, so the frame does not repeat it.
+  // Inicio opens with the route one is on, so the frame does not repeat it.
   await expect(page.locator(".shell-on")).toBeHidden();
   const edge = (await title.boundingBox())?.x;
   await page.goto(`${DEV}/avisos`);

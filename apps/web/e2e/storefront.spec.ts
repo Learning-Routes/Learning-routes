@@ -63,9 +63,9 @@ test("a storefront page is cached at the edge and is the same for every visitor"
   const account = (html: string) =>
     html
       .replace(SIGN_IN_LINK, "@")
-      .replace('<a class="nav-link" href="/mis-rutas">Mis rutas</a>', "@");
+      .replace('<a class="nav-link" href="/inicio">Mis rutas</a>', "@");
   const signedInHtml = await signedIn.text();
-  expect(signedInHtml).toContain('<a class="nav-link" href="/mis-rutas">Mis rutas</a>');
+  expect(signedInHtml).toContain('<a class="nav-link" href="/inicio">Mis rutas</a>');
   expect(account(signedInHtml)).toBe(account(await plain.text()));
 });
 

@@ -343,6 +343,11 @@
   display: grid;
   gap: var(--space-5);
 }
+.hub-side {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
 @media (min-width: 1180px) {
   .hub-row {
     grid-template-columns: minmax(0, 1fr) 21rem;

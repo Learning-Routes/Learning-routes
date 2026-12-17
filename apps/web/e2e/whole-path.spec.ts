@@ -46,7 +46,7 @@ test("a new person goes from the landing to enrolled", async ({ page }) => {
   await page.goto(link);
   await page.getByRole("button", { name: "Entrar" }).click();
 
-  await expect(page).toHaveURL(`${DEV}/mis-rutas`);
+  await expect(page).toHaveURL(`${DEV}/inicio`);
   await expect(page.getByRole("heading", { name: TITLE })).toBeVisible();
   await expect(page.locator(".my-route").getByText("Con Andrés Mora")).toBeVisible();
   // The side panel's "Sigues en" has a Seguir of its own (Platform STEP 23): the page's is in main.
@@ -59,7 +59,7 @@ test("with a session already open, the same path skips sign-in", async ({ page, 
   await signInContext(context, newAddress("con-sesion"));
   await toRoutePage(page);
   await page.getByRole("link", { name: "Empezar gratis" }).click();
-  await expect(page).toHaveURL(`${DEV}/mis-rutas`);
+  await expect(page).toHaveURL(`${DEV}/inicio`);
   await expect(page.getByRole("heading", { name: TITLE })).toBeVisible();
 });
 
@@ -68,7 +68,7 @@ test("enrolling twice lands in the same place, with one enrollment", async ({ pa
   for (const _ of [1, 2]) {
     await toRoutePage(page);
     await page.getByRole("link", { name: "Empezar gratis" }).click();
-    await expect(page).toHaveURL(`${DEV}/mis-rutas`);
+    await expect(page).toHaveURL(`${DEV}/inicio`);
   }
   await expect(page.getByRole("heading", { name: TITLE })).toHaveCount(1);
 });

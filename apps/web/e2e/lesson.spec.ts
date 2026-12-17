@@ -52,8 +52,8 @@ test("with no space yet, connecting an assistant offers two ways forward", async
     "href",
     "/ser-creador",
   );
-  await expect(page.getByRole("link", { name: "Volver a Mis rutas" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Volver a Inicio" })).toHaveAttribute(
     "href",
-    "/mis-rutas",
+    "/inicio",
   );
 });

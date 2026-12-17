@@ -10,11 +10,10 @@ import { ThemeToggle } from "../ui/theme-toggle";
 import { practiceHref } from "./enrollment-links";
 import { useFrameWords } from "./frame-words";
 
-type Place = "home" | "learn" | "community" | "notices" | "teach" | "admin" | "profile" | null;
+type Place = "home" | "community" | "notices" | "teach" | "admin" | "profile" | null;
 
 const ICONS = {
   home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
-  learn: "M5 19c0-6 14-4 14-10a3 3 0 0 0-6 0M5 19h.01",
   explore: "M11 4.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13zM16 16l4 4",
   community:
     "M8 6a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM2.5 19c.8-3 3-4.400 5.500-4.400s4.700 1.400 5.500 4.400M17 7.600a2.400 2.400 0 1 0 0 4.800M15 15c2.600-.3 4.800 1 5.700 3.600",
@@ -109,9 +108,6 @@ export function AppHeader({
       <nav className="site-nav" aria-label={frame.ui.primaryNav}>
         <Item href="/inicio" icon="home" current={place === "home"}>
           {words.home}
-        </Item>
-        <Item href="/mis-rutas" icon="learn" current={place === "learn"}>
-          {words.myRoutes}
         </Item>
         <Item href={`${home}${paths.catalog(locale)}`} icon="explore">
           {words.explore}

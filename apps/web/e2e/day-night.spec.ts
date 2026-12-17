@@ -17,7 +17,7 @@ const SURFACES: Record<string, (page: Page) => Promise<unknown>> = {
   "sign-in": go(`${DEV}/sign-in`),
   "sign-in-confirm": SCREENS["sign-in-confirm"],
   "error-page": go(`${DEV}/es/rutas/no-existe/esto`),
-  "my-routes": SCREENS["my-routes"],
+  "my-routes": SCREENS.inicio,
   seguir: SCREENS.lesson,
   "creator-hub": SCREENS["creator-hub"],
   connect: SCREENS["connect-assistant"],
@@ -67,7 +67,7 @@ test("the player keeps its switch on a phone", async ({ browser }) => {
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
-  await SCREENS["my-routes"](page);
+  await SCREENS.inicio(page);
   // The page's own way on: the frame keeps a second one, hidden while this page shows it.
   await page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).click();
   await page.locator(".p-segs").waitFor();

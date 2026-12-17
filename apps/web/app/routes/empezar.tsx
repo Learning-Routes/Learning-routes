@@ -28,7 +28,7 @@ import type { Route } from "./+types/empezar";
 // site cannot enroll a signed-in person by sending them here.
 
 const SIGN_IN = "/sign-in";
-const MY_ROUTES = "/mis-rutas";
+const MY_ROUTES = "/inicio";
 
 interface Preview {
   title: LocalizedText;

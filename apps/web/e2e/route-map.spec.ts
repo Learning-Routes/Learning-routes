@@ -78,7 +78,7 @@ test("without scripts every topic is still there, as a list", async ({ page, bro
 });
 
 test("each route on the shelf opens its own map", async ({ page }) => {
-  await SCREENS["my-routes"]?.(page);
+  await SCREENS.inicio?.(page);
   const card = page.locator(".my-route", { hasText: "Portugués para viajar" });
   await card.getByRole("link", { name: "Mapa: Portugués para viajar" }).click();
   await expect(page).toHaveURL(A_MAP);

@@ -38,7 +38,7 @@ describe("the reader's theme on the page", () => {
 
 // Platform STEP 19: the header's "Entrar" says "Mis rutas" to someone signed in, after the cache.
 describe("the header's account link", () => {
-  const SIGNED_IN = '<a class="nav-link" href="/mis-rutas">Mis rutas</a>';
+  const SIGNED_IN = '<a class="nav-link" href="/inicio">Mis rutas</a>';
 
   it("says Mis rutas to someone with a session, and nothing else changes", async () => {
     const plain = await page();
