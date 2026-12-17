@@ -39,8 +39,8 @@ test("with no session, Inicio asks to sign in", async ({ page }) => {
 test("Inicio shows the topic to carry on with, and Seguir opens the player", async ({ page }) => {
   await enrolled(page, "inicio");
   await page.goto(`${DEV}/inicio`);
-  await expect(page.locator("#hub-hero-title")).toBeVisible();
-  await page.locator(".hub-hero").getByRole("link", { name: "Seguir", exact: true }).click();
+  await expect(page.locator("#my-next-title")).toBeVisible();
+  await page.locator(".my-next").getByRole("link", { name: "Seguir", exact: true }).click();
   await expect(page).toHaveURL(FIRST_TOPIC);
   await expect(page.locator(".p-main")).toBeVisible();
 });
