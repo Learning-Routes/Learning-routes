@@ -27,6 +27,16 @@ describe("the unlock moment", () => {
     expect(html).not.toContain("$29");
   });
 
+  it("says what the year saves against twelve months, and nothing when there is no month to compare", () => {
+    const prices: Offer[] = [
+      { offer: "plus-month", routeId: null, amount: 1299, currency: "usd" },
+      { offer: "plus-year", routeId: null, amount: 9900, currency: "usd" },
+    ];
+    // 99 against 12 × 12.99 = 155.88: 36% less.
+    expect(render(prices)).toContain("Un 36 % menos que pagar mes a mes.");
+    expect(render([prices[1] as Offer])).not.toContain("menos que pagar");
+  });
+
   it("says plainly when nothing can be bought right now", () => {
     expect(render([])).toContain(UNLOCK_TEXT.es.unavailable);
   });

@@ -32,6 +32,19 @@ test("a topic past the end does not exist, and someone not enrolled lands on the
   await stranger.close();
 });
 
+test("the player reads in its own face, loaded, not a fallback", async ({ page }) => {
+  await onTheFirstTopic(page);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.fonts].some(
+          (face) => face.family.replace(/["']/g, "") === "Newsreader" && face.status === "loaded",
+        ),
+      ),
+    )
+    .toBe(true);
+});
+
 test("with no space yet, connecting an assistant offers two ways forward", async ({ page }) => {
   await signInContext(page.context(), newAddress("sin-espacio"));
   await page.goto(`${DEV}/creador/conecta`);

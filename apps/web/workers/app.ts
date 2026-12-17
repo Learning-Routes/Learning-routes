@@ -4,6 +4,7 @@ import { STUDIO_PATH } from "@learning-routes/core/studio/session";
 import { createRequestHandler, RouterContextProvider } from "react-router";
 import { pageContext } from "../app/context";
 import { withAccount } from "./account";
+import { withoutPlatformSpace } from "./addresses";
 import { agentClient, apiClient, mcpClient } from "./api-client";
 import { servedFromEdge } from "./edge-cache";
 import {
@@ -77,6 +78,10 @@ function answer(request: Request, env: Env, ctx: ExecutionContext): Promise<Resp
   const moved = movedFromCreatorHost(request, hosts);
   if (moved) {
     return Response.redirect(moved, 301);
+  }
+  const unspaced = withoutPlatformSpace(url.pathname);
+  if (unspaced) {
+    return Response.redirect(new URL(`${unspaced}${url.search}`, url).href, 301);
   }
   if (isAppPathElsewhere(url, hosts) && creatorSlugOf(url.host, hosts) === null) {
     return new Response(null, { status: 404 });

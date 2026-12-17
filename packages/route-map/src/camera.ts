@@ -159,6 +159,42 @@ export function revealTitle(
   safe: Rect,
   margin = 16,
 ): Camera {
+  return revealTitleAcross(
+    revealTitleDown(camera, title, step, safe, margin),
+    title,
+    step,
+    safe,
+    margin,
+  );
+}
+
+/**
+ * On a phone the world is wider than the screen, and centring on the step can cut the title at the
+ * left edge: move right until it shows, never so far that the step leaves the screen.
+ */
+function revealTitleAcross(
+  camera: Camera,
+  title: Box,
+  step: Box,
+  safe: Rect,
+  margin: number,
+): Camera {
+  const k = camera.k;
+  const want = safe.left + margin - (title.x * k + camera.x);
+  if (want <= 0) {
+    return camera;
+  }
+  const room = safe.left + safe.width - margin - ((step.x + step.w) * k + camera.x);
+  return { ...camera, x: camera.x + Math.max(0, Math.min(want, room)) };
+}
+
+function revealTitleDown(
+  camera: Camera,
+  title: Box,
+  step: Box,
+  safe: Rect,
+  margin: number,
+): Camera {
   const k = camera.k;
   const want = safe.top + margin - (title.y * k + camera.y);
   if (want <= 0) {

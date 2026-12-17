@@ -32,6 +32,15 @@ const money = (locale: string, amount: number, currency: string) =>
 const fill = (line: string, values: Record<string, string>) =>
   line.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 
+/** What the year saves against twelve months, when both are offered in one currency. */
+function savesOf(year: Offer, month: Offer | undefined, words: UnlockText): string {
+  if (!month || month.currency !== year.currency || month.amount <= 0) {
+    return "";
+  }
+  const save = Math.round((1 - year.amount / (month.amount * 12)) * 100);
+  return save > 0 ? fill(words.yearSaves, { save: String(save) }) : "";
+}
+
 async function openCheckout(offer: Offer["offer"], back: string) {
   const answer = await fetch("/api/billing/checkout", {
     method: "POST",
@@ -62,10 +71,15 @@ export function Unlock({ words, locale, offers, back }: Props) {
     year && {
       key: year.offer,
       name: words.yearName,
-      line: fill(words.yearLine, {
-        price: money(locale, year.amount, year.currency),
-        monthly: money(locale, Math.round(year.amount / 12), year.currency),
-      }),
+      line: [
+        fill(words.yearLine, {
+          price: money(locale, year.amount, year.currency),
+          monthly: money(locale, Math.round(year.amount / 12), year.currency),
+        }),
+        savesOf(year, month, words),
+      ]
+        .filter(Boolean)
+        .join(" "),
       action: words.yearAction,
     },
     month && {

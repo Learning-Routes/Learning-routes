@@ -95,11 +95,32 @@ test("revealTitle brings a title half under the bar clear of it when the step st
   expectInside(screenBox(cam, step), safe);
 });
 
+test("on a phone, revealTitle brings a title cut at the left edge into view, the step still in it", () => {
+  const phone = { left: 0, top: 0, width: 390, height: 844 };
+  const safe = safeRect(phone, [TOPBAR]);
+  const title: Box = { x: 0, y: 0, w: 300, h: 76 };
+  const step = { x: 280, y: 300, w: 60, h: 60 };
+  // Centred on the step: the title starts 30 px past the left edge.
+  const cam = revealTitle({ x: -30, y: 120, k: 1 }, title, step, safe, 16);
+  expect(title.x + cam.x).toBe(safe.left + 16);
+  expectInside(screenBox(cam, step), safe);
+});
+
+test("on a phone, the step wins: the title moves only as far as the step stays in view", () => {
+  const phone = { left: 0, top: 0, width: 390, height: 844 };
+  const safe = safeRect(phone, [TOPBAR]);
+  const title: Box = { x: 0, y: 0, w: 300, h: 76 };
+  const step = { x: 600, y: 300, w: 60, h: 60 };
+  const cam = revealTitle({ x: -400, y: 120, k: 1 }, title, step, safe, 16);
+  expect(step.x + step.w + cam.x).toBe(safe.left + safe.width - 16);
+  expectInside(screenBox(cam, step), safe);
+});
+
 test("revealTitle leaves a clear title alone", () => {
   const safe = safeRect(DESKTOP, [TOPBAR]);
   expect(
-    revealTitle({ x: 0, y: 100, k: 1 }, TITLE, { x: 0, y: 400, w: 40, h: 40 }, safe, 16),
-  ).toEqual({ x: 0, y: 100, k: 1 });
+    revealTitle({ x: 400, y: 100, k: 1 }, TITLE, { x: 0, y: 400, w: 40, h: 40 }, safe, 16),
+  ).toEqual({ x: 400, y: 100, k: 1 });
 });
 
 test("when title and step cannot both fit, the step stays and the title goes wholly off the top", () => {

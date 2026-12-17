@@ -2,7 +2,8 @@ import type { LocaleCode } from "../locales";
 
 // The words of the moment a paid route asks to be paid for (Platform STEP 26). Data only. Plain and
 // low-pressure: what each option opens and what it costs, nothing invented to hurry anyone.
-// {price} is a formatted amount; {monthly} the yearly price divided by twelve.
+// {price} is a formatted amount; {monthly} the yearly price divided by twelve; {save} how much less
+// the year costs than twelve months, as a whole percentage.
 
 export interface UnlockText {
   title: string;
@@ -12,6 +13,8 @@ export interface UnlockText {
   monthAction: string;
   yearName: string;
   yearLine: string;
+  /** The year next to the month: what it saves. */
+  yearSaves: string;
   yearAction: string;
   fine: string;
   opening: string;
@@ -33,6 +36,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     monthAction: "Empezar Plus mensual",
     yearName: "Plus anual",
     yearLine: "{price} al año, que son {monthly} al mes. Lo mismo que el mensual.",
+    yearSaves: "Un {save} % menos que pagar mes a mes.",
     yearAction: "Empezar Plus anual",
     fine: "El pago lo procesa Polar. Plus se cancela desde tu perfil, cuando quieras.",
     opening: "Abriendo el pago…",
@@ -50,6 +54,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     monthAction: "Start Plus monthly",
     yearName: "Plus yearly",
     yearLine: "{price} a year, which is {monthly} a month. The same as monthly.",
+    yearSaves: "{save}% less than paying month by month.",
     yearAction: "Start Plus yearly",
     fine: "Payment is handled by Polar. You can cancel Plus from your profile any time.",
     opening: "Opening the payment…",
@@ -67,6 +72,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     monthAction: "Começar Plus mensal",
     yearName: "Plus anual",
     yearLine: "{price} por ano, ou seja {monthly} por mês. O mesmo que o mensal.",
+    yearSaves: "{save}% a menos que pagar mês a mês.",
     yearAction: "Começar Plus anual",
     fine: "O pagamento é processado pela Polar. O Plus se cancela no seu perfil, quando quiser.",
     opening: "Abrindo o pagamento…",
@@ -85,6 +91,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     monthAction: "Commencer Plus mensuel",
     yearName: "Plus annuel",
     yearLine: "{price} par an, soit {monthly} par mois. Comme le mensuel.",
+    yearSaves: "{save} % de moins qu'au mois.",
     yearAction: "Commencer Plus annuel",
     fine: "Le paiement est traité par Polar. Vous résiliez Plus depuis votre profil, quand vous voulez.",
     opening: "Ouverture du paiement…",
@@ -102,6 +109,7 @@ export const UNLOCK_TEXT: Record<LocaleCode, UnlockText> = {
     monthAction: "Inizia Plus mensile",
     yearName: "Plus annuale",
     yearLine: "{price} all'anno, cioè {monthly} al mese. Come il mensile.",
+    yearSaves: "Il {save}% in meno che pagare mese per mese.",
     yearAction: "Inizia Plus annuale",
     fine: "Il pagamento è gestito da Polar. Plus si disdice dal tuo profilo, quando vuoi.",
     opening: "Apertura del pagamento…",
