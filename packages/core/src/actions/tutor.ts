@@ -1,7 +1,13 @@
 import * as z from "zod";
 import { lessonView } from "../content/lesson-view";
 import { carried } from "../repos/carried";
-import { TUTOR_LIMITS, type TutorQuestion, tutorMessages } from "../tutor/tutor";
+import {
+  spentMessage,
+  TUTOR_LIMITS,
+  type TutorQuestion,
+  tutorDayOf,
+  tutorMessages,
+} from "../tutor/tutor";
 import { ActionError, defineAction, inSpace } from "./define";
 import { ownReading } from "./enrollments";
 import { refused } from "./results";
@@ -55,16 +61,17 @@ export const tutorAsk = defineAction({
       ),
     );
     const now = ctx.clock.now();
+    const day = tutorDayOf(paid);
     const id = await carried(ctx.repos.tutor).take(
       spaceId,
       ctx.actor.userId,
       input.enrollmentId,
       dayStart(now),
-      TUTOR_LIMITS.questionsPerDay,
+      day.questions,
       now,
     );
     if (id === null) {
-      throw new ActionError("rate_limited", "the tutor's questions for today are spent");
+      throw new ActionError("rate_limited", spentMessage(day.questions));
     }
     const asked: TutorQuestion = {
       routeTitle: view.routeTitle,
@@ -75,6 +82,6 @@ export const tutorAsk = defineAction({
       lastAnswer: input.lastAnswer ?? null,
       question: input.question,
     };
-    return { questionId: id, ...tutorMessages(asked) };
+    return { questionId: id, userDailyMicrocents: day.microcents, ...tutorMessages(asked) };
   },
 });

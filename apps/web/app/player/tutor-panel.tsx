@@ -1,3 +1,4 @@
+import { fill } from "@learning-routes/core/copy/fill";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Icon, usePlayer } from "./shared";
 import "./tutor-panel.css";
@@ -74,6 +75,7 @@ export default function TutorPanel({
   enrollmentId,
   topic,
   beat,
+  perDay,
   pending,
   onPendingTaken,
   onClose,
@@ -81,6 +83,7 @@ export default function TutorPanel({
   enrollmentId: string;
   topic: number;
   beat: number | null;
+  perDay: number;
   pending: TutorAsk | null;
   onPendingTaken: () => void;
   onClose: () => void;
@@ -167,7 +170,7 @@ export default function TutorPanel({
           {words.send}
         </button>
       </form>
-      <p className="t-note">{words.perDay}</p>
+      <p className="t-note">{fill(words.perDay, { n: perDay })}</p>
     </>
   );
 }

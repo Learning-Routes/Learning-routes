@@ -139,6 +139,7 @@ export function Player({ view, source, locale, words, runner, reviewWords }: Pla
               source={source}
               topic={view.topicNumber}
               beat={play.index}
+              perDay={view.tutorPerDay}
               pending={tutor.pending}
               onPendingTaken={tutor.takePending}
               isOpen={tutor.isOpen}
@@ -199,18 +200,20 @@ const tutorButton = (source: PlaySource, open: () => void) =>
 
 function TutorOf({
   source,
+  perDay,
   ...rest
 }: {
   source: PlaySource;
   topic: number;
   beat: number;
+  perDay?: number;
   pending: TutorAsk | null;
   onPendingTaken: () => void;
   isOpen: boolean;
   onClose: () => void;
 }) {
-  return source.kind === "enrollment" ? (
-    <Tutor enrollmentId={source.enrollmentId} {...rest} />
+  return source.kind === "enrollment" && perDay !== undefined ? (
+    <Tutor enrollmentId={source.enrollmentId} perDay={perDay} {...rest} />
   ) : null;
 }
 
