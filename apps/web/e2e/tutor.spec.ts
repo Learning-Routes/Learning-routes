@@ -66,3 +66,24 @@ test("on a phone the top bar opens the tutor, and the day's limit is said in the
   await tutor.getByRole("button", { name: "Cerrar el tutor" }).click();
   await expect(tutor).toBeHidden();
 });
+
+test("a wrong answer hands the step and the answer to the tutor", async ({ page }) => {
+  const enrollment = await enrolled(page, "tutor-why");
+  let sent: Record<string, unknown> = {};
+  await page.route("**/api/tutor/ask", async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: "text/plain; charset=utf-8", body: ANSWER });
+  });
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(`${DEV}/mis-rutas/${enrollment}/tema/1`);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByText("Por lo más difícil.").click();
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await page.getByRole("button", { name: "Entender por qué" }).click();
+  const tutor = page.getByRole("complementary", { name: "Tu tutor" });
+  const why = "Me equivoqué en este paso. ¿Me ayudas a ver por qué, sin darme la respuesta?";
+  await expect(tutor.locator(".t-me")).toHaveText(why);
+  await expect(tutor.locator(".t-tutor").last()).toHaveText(ANSWER);
+  expect(sent).toMatchObject({ enrollment_id: enrollment, topic: 1, question: why });
+  expect(typeof sent.last_answer).toBe("string");
+});

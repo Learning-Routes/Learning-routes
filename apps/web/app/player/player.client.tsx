@@ -1,18 +1,30 @@
 import type { PlayView } from "@learning-routes/core/actions/player";
 import type { LocaleCode } from "@learning-routes/core/locales";
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
 import { LessonWordsContext } from "../app-pages/lesson-context";
 import { Beat } from "./beat";
 import { Outline, Sheet, Summary, TopBar, Tutor } from "./parts";
 import { type PlaySource, type Primary, placesOf, useFlow } from "./player-flow";
 import type { PlayerWords } from "./player-words.server";
-import { Icon, makeCtx, PlayerContext, usePlayer } from "./shared";
+import { Icon, makeCtx, PlayerContext, type Submission, usePlayer } from "./shared";
+import type { TutorAsk } from "./tutor-panel";
 import "./player.css";
 import "./beats.css";
 import "./player-v2.css";
 import newsreader from "@learning-routes/design-tokens/fonts/Newsreader-latin.woff2?url";
 
 const FAMILY = "Newsreader";
+/** The tutor takes a question of at most this many characters; the answer goes with it. */
+const ANSWER_CHARS = 600;
+
+/** The learner's answer as the tutor reads it: its values, in order, and short. */
+function answerText(submission: Submission | null): string | null {
+  if (!submission) {
+    return null;
+  }
+  const said = JSON.stringify(Object.values(submission));
+  return said === "[]" ? null : said.slice(0, ANSWER_CHARS);
+}
 const QUOTES = /["']/g;
 
 /** The reading face, loaded once, only where lessons are read; the CSS names it with a fallback. */
@@ -35,6 +47,28 @@ function useReadingFace() {
   }, []);
 }
 
+/** The tutor's panel: open or not, and a question the wrong answer's sheet hands it. */
+function useTutor(source: PlaySource, whyQuestion: string, submission: Submission | null) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [pending, setPending] = useState<TutorAsk | null>(null);
+  const takePending = useCallback(() => setPending(null), []);
+  const askWhy =
+    source.kind === "enrollment"
+      ? () => {
+          setPending({ question: whyQuestion, lastAnswer: answerText(submission) });
+          setIsOpen(true);
+        }
+      : null;
+  return {
+    isOpen,
+    pending,
+    takePending,
+    askWhy,
+    open: () => setIsOpen(true),
+    close: () => setIsOpen(false),
+  };
+}
+
 // The lesson player (Platform STEP 12): one beat at a time, graded on the server, with the creator's
 // colour as the one accent. Rendered in the browser only, so its inline styles go through the CSSOM.
 
@@ -54,7 +88,7 @@ export function Player({ view, source, locale, words, runner }: PlayerProps) {
   );
   const { play, end, next, review, done, primary, failed } = useFlow(view, source);
   const total = view.beats.length;
-  const [tutorOpen, setTutorOpen] = useState(false);
+  const tutor = useTutor(source, words.tutor.whyQuestion, play.submission);
   const { exit, hrefOf } = placesOf(source, view.topicNumber);
   const brand: CSSProperties = view.brandColor
     ? ({ "--brand": view.brandColor } as CSSProperties)
@@ -70,7 +104,7 @@ export function Player({ view, source, locale, words, runner }: PlayerProps) {
             at={done ? total : play.index}
             total={total}
             xp={view.xp.topic + play.xp.gained}
-            {...tutorButton(source, () => setTutorOpen(true))}
+            {...tutorButton(source, tutor.open)}
           />
           <div className="p-body">
             <Outline view={view} hrefOf={hrefOf} />
@@ -108,6 +142,7 @@ export function Player({ view, source, locale, words, runner }: PlayerProps) {
                   result={play.result}
                   onContinue={next}
                   onRetry={play.result.correct === false ? () => play.setResult(null) : null}
+                  onAskWhy={tutor.askWhy}
                 />
               ) : null}
             </main>
@@ -115,8 +150,10 @@ export function Player({ view, source, locale, words, runner }: PlayerProps) {
               source={source}
               topic={view.topicNumber}
               beat={play.index}
-              isOpen={tutorOpen}
-              onClose={() => setTutorOpen(false)}
+              pending={tutor.pending}
+              onPendingTaken={tutor.takePending}
+              isOpen={tutor.isOpen}
+              onClose={tutor.close}
             />
           </div>
         </div>
@@ -136,6 +173,8 @@ function TutorOf({
   source: PlaySource;
   topic: number;
   beat: number;
+  pending: TutorAsk | null;
+  onPendingTaken: () => void;
   isOpen: boolean;
   onClose: () => void;
 }) {
