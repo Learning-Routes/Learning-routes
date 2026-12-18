@@ -16,6 +16,11 @@ export const RESERVED_SLUGS = [
   "mail",
   "email",
   "send",
+  // Test and preview hosts: tst serves a test page today.
+  "tst",
+  "test",
+  "dev",
+  "preview",
   // Pages a platform commonly grows.
   "admin",
   "assets",
