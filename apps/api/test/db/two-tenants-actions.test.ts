@@ -169,6 +169,13 @@ describe("two tenants, through every action", () => {
           submission: {},
         },
         "lesson.finish": { enrollmentId: enrollmentB, topic: 1 },
+        // The day's review (roadmap 4): B's enrollment does not exist for A.
+        "review.today": { enrollmentId: enrollmentB },
+        "review.answer": {
+          enrollmentId: enrollmentB,
+          blockId: crypto.randomUUID(),
+          submission: {},
+        },
         // A route's community (Platform STEP 17): B's route does not exist for A.
         "community.list": { routeId: routeB },
         "community.post": { routeId: routeB, kind: "note", body: "ajeno" },
