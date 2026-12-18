@@ -407,6 +407,20 @@
       "when": 1797612266528,
       "tag": "0057_validate_test_hosts",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797614491180,
+      "tag": "0058_reserve_app_host",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797614492130,
+      "tag": "0059_validate_app_host",
+      "breakpoints": true
     }
   ]
 }

@@ -19,12 +19,13 @@
   // APP_ORIGIN: the only host that keeps a theme cookie. ENVIRONMENT is "development"
   // only in a local run, where /studio/_design exists.
   "vars": {
-    "APP_ORIGIN": "https://learningroutes.com",
+    "APP_ORIGIN": "https://lr.learningroutes.com",
     // Where the app was until Platform STEP 19: it answers 308 to APP_ORIGIN (workers/old-host.ts).
     "OLD_APP_ORIGIN": "https://app.learningroutes.com",
     "ENVIRONMENT": "production",
-    // Where the landing and the catalog live: the app's own host since Platform STEP 19.
-    "PLATFORM_ORIGIN": "https://learningroutes.com",
+    // Where the landing and the catalog live: the app's own host since Platform STEP 19, and
+    // lr.learningroutes.com since 18 Dec 2026, when the apex went to another site.
+    "PLATFORM_ORIGIN": "https://lr.learningroutes.com",
     // Each creator's page is [slug].CREATOR_DOMAIN (Platform STEP 4 §0).
     "CREATOR_DOMAIN": "learningroutes.com",
     // Where creators' creations run; a lesson page may frame it (Platform STEP 9 §3).
@@ -32,16 +33,13 @@
     // Public. Local runs use Cloudflare's test key (.dev.vars, playwright.config.ts).
     "TURNSTILE_SITE_KEY": "0x4AAAAAAF07D4JJqafpfnPC"
   },
-  // Named hosts are custom domains; the wildcard route gives each creator's page its host. The
-  // apex also holds its own route: a route outranks a custom domain, and a zone has one Worker
-  // per pattern, so no other Worker can take learningroutes.com/* while this one holds it (one
-  // did on 16 Dec 2026 and the whole app answered 404). Test pages live on tst.learningroutes.com.
+  // The app has one host of its own, lr.learningroutes.com, and its own route there: a route
+  // outranks a custom domain, and a zone has one Worker per pattern, so no other Worker can take
+  // lr.learningroutes.com/* while this one holds it. The apex, www and every other subdomain belong
+  // to another site since 18 Dec 2026, so this Worker claims none of them.
   "routes": [
-    { "pattern": "learningroutes.com", "custom_domain": true },
-    { "pattern": "www.learningroutes.com", "custom_domain": true },
-    { "pattern": "app.learningroutes.com", "custom_domain": true },
-    { "pattern": "learningroutes.com/*", "zone_name": "learningroutes.com" },
-    { "pattern": "*.learningroutes.com/*", "zone_name": "learningroutes.com" }
+    { "pattern": "lr.learningroutes.com", "custom_domain": true },
+    { "pattern": "lr.learningroutes.com/*", "zone_name": "learningroutes.com" }
   ],
   // The API, from pages and for the app's /api: one host, so one session cookie.
   "services": [
