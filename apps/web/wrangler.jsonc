@@ -32,12 +32,15 @@
     // Public. Local runs use Cloudflare's test key (.dev.vars, playwright.config.ts).
     "TURNSTILE_SITE_KEY": "0x4AAAAAAF07D4JJqafpfnPC"
   },
-  // Named hosts are custom domains, which take precedence over the wildcard route that
-  // gives each creator's page its host.
+  // Named hosts are custom domains; the wildcard route gives each creator's page its host. The
+  // apex also holds its own route: a route outranks a custom domain, and a zone has one Worker
+  // per pattern, so no other Worker can take learningroutes.com/* while this one holds it (one
+  // did on 16 Dec 2026 and the whole app answered 404). Test pages live on tst.learningroutes.com.
   "routes": [
     { "pattern": "learningroutes.com", "custom_domain": true },
     { "pattern": "www.learningroutes.com", "custom_domain": true },
     { "pattern": "app.learningroutes.com", "custom_domain": true },
+    { "pattern": "learningroutes.com/*", "zone_name": "learningroutes.com" },
     { "pattern": "*.learningroutes.com/*", "zone_name": "learningroutes.com" }
   ],
   // The API, from pages and for the app's /api: one host, so one session cookie.
