@@ -353,6 +353,20 @@
     grid-template-columns: minmax(0, 1fr) 21rem;
     align-items: start;
   }
+  /* The day's review comes first in the page, so one column shows it before the route list; two
+     columns put it at the top of the side column. */
+  .hub-row > .hub-review {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .hub-row:has(> .hub-review) > .my-all {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .hub-row:has(> .hub-review) > .hub-side {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }
 .hub-card {
   display: grid;

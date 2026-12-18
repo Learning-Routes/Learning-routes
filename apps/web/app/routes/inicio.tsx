@@ -194,7 +194,10 @@ export default function Inicio({ loaderData, actionData }: Route.ComponentProps)
               <CarryOn enrollment={next} locale={locale} isNew={next.enrollmentId === arriving} />
             ) : null}
             <div className="hub-row">
-              <section aria-labelledby="my-all" className="settle-4">
+              {next && due > 0 ? (
+                <ReviewCard enrollmentId={next.enrollmentId} due={due} text={reviewText} />
+              ) : null}
+              <section aria-labelledby="my-all" className="my-all settle-4">
                 <h2 id="my-all" className="my-all-title">
                   {words.yourRoutes}
                 </h2>
@@ -213,9 +216,6 @@ export default function Inicio({ loaderData, actionData }: Route.ComponentProps)
                 </a>
               </section>
               <div className="hub-side">
-                {next && due > 0 ? (
-                  <ReviewCard enrollmentId={next.enrollmentId} due={due} text={reviewText} />
-                ) : null}
                 {next ? (
                   <Questions questions={questions} enrollment={next} locale={locale} now={now} />
                 ) : null}
@@ -253,7 +253,7 @@ function ReviewCard({
   text: ReviewText;
 }) {
   return (
-    <section className="hub-card" aria-labelledby="hub-review">
+    <section className="hub-card hub-review" aria-labelledby="hub-review">
       <h2 id="hub-review" className="hub-card-title">
         {text.title}
       </h2>
