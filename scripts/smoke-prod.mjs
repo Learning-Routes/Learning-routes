@@ -5,11 +5,10 @@
 // changes nothing. Runs after every deploy.
 import { crawl } from "./link-check.mjs";
 
-const APEX = process.env.SMOKE_APEX ?? "https://learningroutes.com";
-// One address (Platform STEP 19): the app is on the apex, and its old host only moves people there.
-const APP = process.env.SMOKE_APP ?? "https://learningroutes.com";
-const OLD_APP = process.env.SMOKE_OLD_APP ?? "https://app.learningroutes.com";
-const WWW = process.env.SMOKE_WWW ?? "https://www.learningroutes.com";
+const APEX = process.env.SMOKE_APEX ?? "https://lr.learningroutes.com";
+// One address (Platform STEP 19): the app and its landing share one host, lr.learningroutes.com
+// since 18 Dec 2026. The apex, www and the old app host belong to another site now.
+const APP = process.env.SMOKE_APP ?? "https://lr.learningroutes.com";
 /** A creator's host, once one exists. */
 const CREATOR = process.env.SMOKE_CREATOR;
 const RESOURCE = `${APP}/mcp`;
@@ -43,22 +42,6 @@ check(
   landing.headers.get("content-security-policy")?.includes("default-src") ?? false,
 );
 await landing.arrayBuffer();
-
-const www = await get(`${WWW}/es`);
-check(
-  "www goes to the apex",
-  www.status === 301 && www.headers.get("location") === `${APEX}/es`,
-  String(www.status),
-);
-
-for (const path of ["/mis-rutas?a=1", "/mcp", "/api/auth/get-session"]) {
-  const moved = await get(`${OLD_APP}${path}`);
-  check(
-    `the old app host moves ${path} to the same path on the apex`,
-    moved.status === 308 && moved.headers.get("location") === `${APP}${path}`,
-    `${moved.status} ${moved.headers.get("location")}`,
-  );
-}
 
 const signIn = await get(`${APP}/sign-in`);
 check("the app answers", signIn.status === 200, String(signIn.status));
@@ -109,7 +92,7 @@ check(
 );
 await second.arrayBuffer();
 
-const hosts = [APEX, WWW, APP, ...(CREATOR ? [CREATOR] : [])].map((host) => `${host}/`);
+const hosts = [...new Set([APEX, APP]), ...(CREATOR ? [CREATOR] : [])].map((host) => `${host}/`);
 const { pages, addresses, problems } = await crawl({
   starts: hosts,
   appHost: new URL(APP).host,

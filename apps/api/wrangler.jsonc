@@ -31,12 +31,12 @@
     "character-entities": "../../packages/core/src/content/entities.ts"
   },
   "vars": {
-    "APP_ORIGIN": "https://learningroutes.com",
+    "APP_ORIGIN": "https://lr.learningroutes.com",
     "ENVIRONMENT": "production",
     "EMAIL_FROM": "sign-in@mail.learningroutes.com",
     "CLOUDFLARE_ZONE_ID": "f31f9bc6fac8035305c2fab2e5ebc35f",
     // The hosts a Turnstile token may come from (Platform STEP 4 §6.3).
-    "TURNSTILE_HOSTNAMES": "learningroutes.com",
+    "TURNSTILE_HOSTNAMES": "lr.learningroutes.com",
     // Where an asset's address points: the content host (Platform STEP 9 §1).
     "CONTENT_ORIGIN": "https://lrusercontent.com",
     // Payments (Platform STEP 26): Polar in production since the owner said so (16 Dec). What each

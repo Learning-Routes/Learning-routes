@@ -168,7 +168,7 @@ if (!name.includes("/")) {
     "usage: voice:record <space-slug>/<route-slug> [--draft] [--apply] [--again] [--phrases|--chapters]",
   );
 }
-const origin = process.env.VOICE_ORIGIN ?? "https://learningroutes.com";
+const origin = process.env.VOICE_ORIGIN ?? "https://lr.learningroutes.com";
 const part = words.includes("--phrases") ? false : words.includes("--chapters") ? true : null;
 const takes = (await takesOf(await blocksOf(name, words.includes("--draft")))).filter(
   (take) => part === null || take.timed === part,

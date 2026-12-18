@@ -24,7 +24,7 @@
     "character-entities": "../../packages/core/src/content/entities.ts"
   },
   "vars": {
-    "APP_ORIGIN": "https://learningroutes.com",
+    "APP_ORIGIN": "https://lr.learningroutes.com",
     "ENVIRONMENT": "production",
     "CREATOR_DOMAIN": "learningroutes.com",
     "CONTENT_ORIGIN": "https://lrusercontent.com",

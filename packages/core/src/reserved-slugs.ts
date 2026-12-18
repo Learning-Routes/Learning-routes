@@ -18,6 +18,7 @@ export const RESERVED_SLUGS = [
   "send",
   // Test and preview hosts: tst serves a test page today.
   "tst",
+  "lr",
   "test",
   "dev",
   "preview",

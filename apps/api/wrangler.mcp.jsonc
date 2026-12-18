@@ -26,7 +26,7 @@
     "character-entities": "../../packages/core/src/content/entities.ts"
   },
   "vars": {
-    "APP_ORIGIN": "https://learningroutes.com",
+    "APP_ORIGIN": "https://lr.learningroutes.com",
     "ENVIRONMENT": "production",
     // Where a published route's public address lives.
     "CREATOR_DOMAIN": "learningroutes.com",
