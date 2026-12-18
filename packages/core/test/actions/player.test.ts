@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { runAction } from "../../src/actions/define";
+import type { PlayView } from "../../src/actions/player";
 import { isoOf } from "../../src/actions/player-progress";
 import { ACTIONS } from "../../src/actions/registry";
+import type { ReviewSession } from "../../src/actions/review-session";
 import { itemKey } from "../../src/content/player-view";
 import { ENROLLMENT, ENROLLMENTS, ROUTE, testCtx, testWorld } from "./test-ctx";
 
@@ -322,5 +324,79 @@ describe("isoOf", () => {
     for (const ms of [0, 951_782_400_000, 1_794_668_029_123, 4_102_444_799_999]) {
       expect(isoOf(ms)).toBe(new Date(ms).toISOString());
     }
+  });
+});
+
+describe("review.today and review.answer", () => {
+  const DAY = 86_400_000;
+  const at = (w: ReturnType<typeof world>, now: number) => testCtx("ui", w, "student-1", { now });
+
+  it("brings back an answered question once it is due, and answering it reschedules it only", async () => {
+    const w = world();
+    const start = Date.UTC(2026, 11, 18);
+    // Nothing answered: nothing to review.
+    const empty = await runAction(
+      ACTIONS,
+      "review.today",
+      { enrollmentId: ENROLLMENT },
+      at(w, start),
+    );
+    expect(empty).toMatchObject({ ok: true, output: { view: { beats: [] } } });
+
+    await runAction(
+      ACTIONS,
+      "lesson.answer",
+      { enrollmentId: ENROLLMENT, blockId: CHECK, submission: { option_index: 1 } },
+      at(w, start),
+    );
+    // A wrong answer comes back the next day, without its answers.
+    const due = await runAction(
+      ACTIONS,
+      "review.today",
+      { enrollmentId: ENROLLMENT },
+      at(w, start + 2 * DAY),
+    );
+    const beats = (due as { output: ReviewSession }).output.view.beats;
+    expect(beats.map((beat) => beat.id)).toEqual([CHECK]);
+    expect(JSON.stringify(beats)).not.toContain("correct");
+
+    const answered = await runAction(
+      ACTIONS,
+      "review.answer",
+      { enrollmentId: ENROLLMENT, blockId: CHECK, submission: { option_index: 2 } },
+      at(w, start + 2 * DAY),
+    );
+    expect(answered).toMatchObject({ ok: true, output: { correct: true, xp: { gained: 0 } } });
+    // Answered right, it is not due again that day.
+    const after = await runAction(
+      ACTIONS,
+      "review.today",
+      { enrollmentId: ENROLLMENT },
+      at(w, start + 2 * DAY),
+    );
+    expect(after).toMatchObject({ ok: true, output: { view: { beats: [] } } });
+    // The route's progress is what lesson.answer left: the review took nothing and gave nothing.
+    const play = await runAction(
+      ACTIONS,
+      "lesson.play",
+      { enrollmentId: ENROLLMENT, topic: 1 },
+      at(w, start + 2 * DAY),
+    );
+    const lesson = (play as { output: PlayView }).output;
+    expect(lesson.beats.find((beat) => beat.id === CHECK)?.state).toMatchObject({
+      correct: false,
+      attempts: 1,
+    });
+  });
+
+  it("is only the learner's own", async () => {
+    const w = world();
+    const other = await runAction(
+      ACTIONS,
+      "review.today",
+      { enrollmentId: ENROLLMENT },
+      testCtx("ui", w, "student-2"),
+    );
+    expect(other.ok).toBe(false);
   });
 });

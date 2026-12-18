@@ -49,6 +49,7 @@ import type { ActionName } from "./names";
 import { lessonAnswer, lessonFinish, lessonPlay } from "./player";
 import { routePractice, routePracticeAnswer } from "./practice-draft";
 import { reviewSubmit } from "./review";
+import { reviewAnswer, reviewToday } from "./review-session";
 import { enrollmentMap } from "./route-map";
 import {
   routeCreate,
@@ -105,6 +106,8 @@ export const ACTIONS = {
   "lesson.play": lessonPlay,
   "lesson.answer": lessonAnswer,
   "lesson.finish": lessonFinish,
+  "review.today": reviewToday,
+  "review.answer": reviewAnswer,
   "connection.list": connectionList,
   "connection.grant": connectionGrant,
   "connection.revoke": connectionRevoke,

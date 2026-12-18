@@ -86,6 +86,9 @@ export const PERMISSIONS = {
   "lesson.play": EVERYONE,
   "lesson.answer": EVERYONE,
   "lesson.finish": EVERYONE,
+  // The day's review: a learner, on their own enrollment only, like the player.
+  "review.today": EVERYONE,
+  "review.answer": EVERYONE,
   // The learner's tutor (Platform STEP 20): in the app only, on one's own enrollment. Assistants
   // ask no model on a learner's behalf.
   "tutor.ask": { owner: ["ui"], coeditor: ["ui"], student: ["ui"] },

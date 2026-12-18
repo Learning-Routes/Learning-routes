@@ -247,6 +247,14 @@ export interface Learning {
     card: Card,
     dueAt: number,
   ): Promise<RepoResult<void>>;
+  /** Of these items, the ones whose card is due by now, soonest due first, at most limit. */
+  dueItems(
+    spaceId: string,
+    userId: string,
+    itemIds: readonly string[],
+    now: number,
+    limit: number,
+  ): Promise<string[]>;
 }
 
 export interface ReviewRecord {

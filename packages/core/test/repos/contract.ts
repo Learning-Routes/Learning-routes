@@ -337,6 +337,34 @@ export function repositoryContract(name: string, withFixture: WithFixture) {
       });
     });
 
+    it("lists the items due by now, soonest first, and only the user's own in the space", async () => {
+      await withFixture(async ({ spaceId, ownerId, learnerId, actAs }) => {
+        const owner = await actAs(ownerId);
+        value(await owner.memberships.add(spaceId, { userId: learnerId, role: "student" }));
+        const learner = await actAs(learnerId);
+        const at = Date.UTC(2026, 11, 18);
+        const [later, sooner, notYet, never] = [newId(), newId(), newId(), newId()];
+        for (const [itemId, dueAt] of [
+          [later, at - 1_000],
+          [sooner, at - 5_000],
+          [notYet, at + 60_000],
+        ] as const) {
+          const card = value(await learner.learning.lockCard(spaceId, learnerId, itemId));
+          value(await learner.learning.saveCard(spaceId, learnerId, card.id, NEW_CARD, dueAt));
+        }
+        value(await learner.learning.lockCard(spaceId, learnerId, never));
+        const items = [later, sooner, notYet, never];
+        expect(await learner.learning.dueItems(spaceId, learnerId, items, at, 10)).toEqual([
+          sooner,
+          later,
+        ]);
+        expect(await learner.learning.dueItems(spaceId, learnerId, items, at, 1)).toEqual([sooner]);
+        expect(await learner.learning.dueItems(spaceId, learnerId, [], at, 10)).toEqual([]);
+        // Someone else's cards are not theirs to list.
+        expect(await owner.learning.dueItems(spaceId, ownerId, items, at, 10)).toEqual([]);
+      });
+    });
+
     it("locks a card without ever resetting it, and gives a retried review its first result back", async () => {
       await withFixture(async ({ spaceId, ownerId, learnerId, actAs }) => {
         const owner = await actAs(ownerId);

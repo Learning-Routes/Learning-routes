@@ -70,10 +70,13 @@ function framesOf(name: string, output: unknown): Frames | null {
   if (name === "lesson.play") {
     return { blocks: (output as { beats: { frame?: string }[] }).beats } as Frames;
   }
+  if (name === "review.today") {
+    return { blocks: (output as { view: { beats: { frame?: string }[] } }).view.beats } as Frames;
+  }
   return name === "route.preview" ? (output as { view: Frames }).view : null;
 }
 
-/** The views of lesson.read, lesson.play and route.preview, with each frame a whole address. */
+/** The views of lesson.read, lesson.play, review.today and route.preview, with each frame a whole address. */
 export async function withFrames(
   env: Signer,
   name: string,

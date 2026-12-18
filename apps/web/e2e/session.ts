@@ -95,6 +95,15 @@ export function makeOperator(email: string) {
   );
 }
 
+/** Brings an address's answered questions back to now, in the local database only. */
+export function makeDueNow(email: string) {
+  execFileSync(
+    "pnpm",
+    ["--filter", "@learning-routes/api", "db:seed-storefront", "--due-now", email],
+    { stdio: "ignore" },
+  );
+}
+
 export const OAUTH_CLIENT_ID = "cliente-de-prueba";
 export const OAUTH_REDIRECT = "http://127.0.0.1:43219/callback";
 

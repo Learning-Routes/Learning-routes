@@ -443,6 +443,21 @@ async function makeOperator(url: string, email: string) {
   }
 }
 
+/** Brings every card of one address back to now: the browser tests' day's review. */
+async function makeDueNow(url: string, email: string) {
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  try {
+    await db.query(
+      `update cards set due_at = now() - interval '1 minute'
+        where user_id = (select id from "user" where email = $1)`,
+      [email],
+    );
+  } finally {
+    await db.end();
+  }
+}
+
 /** wrangler dev's one client address: its per-client counts, and nobody else's. */
 async function clearLimits(url: string) {
   const db = new pg.Client({ connectionString: url });
@@ -493,6 +508,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       "oauth-client": { type: "string" },
       "oauth-redirect": { type: "string" },
       "clear-limits": { type: "boolean" },
+      "due-now": { type: "string" },
     },
   });
   if (values.operator) {
@@ -503,6 +519,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await registerOAuthClient(url, values["oauth-client"], values["oauth-redirect"]);
   } else if (values["clear-limits"]) {
     await clearLimits(url);
+  } else if (values["due-now"]) {
+    await makeDueNow(url, values["due-now"]);
   } else {
     await seedStorefront(url);
     console.log(JSON.stringify({ message: "storefront fixtures seeded" }));

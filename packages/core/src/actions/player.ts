@@ -206,7 +206,7 @@ export const lessonAnswer = defineAction({
 });
 
 /** A block of the version, outside a locked module; not_found otherwise. */
-function answerableBlock(snapshot: Snapshot, blockId: string, paid: boolean, sale: Sale) {
+export function answerableBlock(snapshot: Snapshot, blockId: string, paid: boolean, sale: Sale) {
   const block = snapshot.blocks.find((b) => b.id === blockId);
   const moduleIndex = block
     ? snapshot.modules.findIndex((m) => m.id === lessonModule(snapshot, block.lessonId))

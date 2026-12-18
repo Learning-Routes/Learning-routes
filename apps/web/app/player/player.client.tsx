@@ -1,4 +1,5 @@
 import type { PlayView } from "@learning-routes/core/actions/player";
+import type { ReviewText } from "@learning-routes/core/copy/review";
 import type { LocaleCode } from "@learning-routes/core/locales";
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
 import { LessonWordsContext } from "../app-pages/lesson-context";
@@ -6,6 +7,7 @@ import { Beat } from "./beat";
 import { Outline, Sheet, Summary, TopBar, Tutor } from "./parts";
 import { type PlaySource, type Primary, placesOf, useFlow } from "./player-flow";
 import type { PlayerWords } from "./player-words.server";
+import { ReviewSummary } from "./review-summary";
 import { Icon, makeCtx, PlayerContext, type Submission, usePlayer } from "./shared";
 import type { TutorAsk } from "./tutor-panel";
 import "./player.css";
@@ -78,15 +80,18 @@ interface PlayerProps {
   locale: LocaleCode;
   words: PlayerWords;
   runner: string | null;
+  /** The day's review: its own ending, and no topic's outline. */
+  reviewWords?: ReviewText;
 }
 
-export function Player({ view, source, locale, words, runner }: PlayerProps) {
+export function Player({ view, source, locale, words, runner, reviewWords }: PlayerProps) {
   useReadingFace();
   const ctx = useMemo(
     () => makeCtx(locale, view.sourceLocale, words, runner),
     [locale, view.sourceLocale, words, runner],
   );
-  const { play, end, next, review, done, primary, failed } = useFlow(view, source);
+  const flow = useFlow(view, source);
+  const { play, next, done, primary, failed } = flow;
   const total = view.beats.length;
   const tutor = useTutor(source, words.tutor.whyQuestion, play.submission);
   const { exit, hrefOf } = placesOf(source, view.topicNumber);
@@ -107,32 +112,16 @@ export function Player({ view, source, locale, words, runner }: PlayerProps) {
             {...tutorButton(source, tutor.open)}
           />
           <div className="p-body">
-            <Outline view={view} hrefOf={hrefOf} />
+            {reviewWords ? null : <Outline view={view} hrefOf={hrefOf} />}
             <main className="p-main">
               <div className="p-content" key={done ? "end" : play.beat?.id}>
-                {done ? (
-                  <Summary
-                    view={view}
-                    xp={play.xp.gained}
-                    routeXp={play.xp.route}
-                    firstTry={play.firstTry}
-                    graded={graded}
-                    missing={end.missing?.length ?? 0}
-                    nextHref={view.next ? hrefOf(view.next.number) : null}
-                    exit={exit}
-                    onReview={review}
-                  />
-                ) : play.beat ? (
-                  <Beat
-                    props={{
-                      beat: play.beat,
-                      result: play.result,
-                      setSubmission: play.setSubmission,
-                    }}
-                    index={play.index}
-                    total={total}
-                  />
-                ) : null}
+                <Stage
+                  view={view}
+                  flow={flow}
+                  places={{ exit, hrefOf }}
+                  graded={graded}
+                  reviewWords={reviewWords}
+                />
               </div>
               {done || !play.beat || play.result ? null : (
                 <Footer primary={primary} failed={failed} />
@@ -160,6 +149,48 @@ export function Player({ view, source, locale, words, runner }: PlayerProps) {
       </LessonWordsContext.Provider>
     </PlayerContext.Provider>
   );
+}
+
+/** What fills the column: the beat on screen, or the ending once the last is answered. */
+function Stage({
+  view,
+  flow,
+  places,
+  graded,
+  reviewWords,
+}: {
+  view: PlayView;
+  flow: ReturnType<typeof useFlow>;
+  places: ReturnType<typeof placesOf>;
+  graded: number;
+  reviewWords?: ReviewText;
+}) {
+  const { play, end, review, done } = flow;
+  if (done && reviewWords) {
+    return <ReviewSummary words={reviewWords} firstTry={play.firstTry} graded={graded} />;
+  }
+  if (done) {
+    return (
+      <Summary
+        view={view}
+        xp={play.xp.gained}
+        routeXp={play.xp.route}
+        firstTry={play.firstTry}
+        graded={graded}
+        missing={end.missing?.length ?? 0}
+        nextHref={view.next ? places.hrefOf(view.next.number) : null}
+        exit={places.exit}
+        onReview={review}
+      />
+    );
+  }
+  return play.beat ? (
+    <Beat
+      props={{ beat: play.beat, result: play.result, setSubmission: play.setSubmission }}
+      index={play.index}
+      total={view.beats.length}
+    />
+  ) : null;
 }
 
 /** The tutor answers about a student's own enrollment; a draft's practice has none. */
