@@ -1,5 +1,5 @@
 import type { ReviewSession } from "@learning-routes/core/actions/review-session";
-import { REVIEW_TEXT } from "@learning-routes/core/copy/review";
+import { REVIEW_TEXT, type ReviewText } from "@learning-routes/core/copy/review";
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import { paths } from "@learning-routes/core/paths";
 import type { CommunityItem } from "@learning-routes/core/repos/community-ports";
@@ -57,6 +57,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       ])
     : [null, null];
   const posts = thread?.body?.output;
+  const words = localeAndWords(request, "hub", "community", "routeMap", "catalog", "routeUpdates");
   return {
     ...list,
     notices: notices.items.slice(0, 3),
@@ -64,9 +65,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       .filter((post) => post.kind === "question" && !post.isDeleted && !post.isHidden)
       .slice(0, 3),
     due: review?.body?.output?.view.beats.length ?? 0,
+    reviewText: REVIEW_TEXT[words.locale],
     now: Date.now(),
     newEnrollment: new URL(request.url).searchParams.get("nueva"),
-    ...localeAndWords(request, "hub", "community", "routeMap", "catalog", "routeUpdates"),
+    ...words,
     platformOrigin: context.get(pageContext).platformOrigin,
   };
 }
@@ -141,8 +143,9 @@ export default function Inicio({ loaderData, actionData }: Route.ComponentProps)
   const hubWords = usePageWords("hub");
   const frame = useFrameWords();
   usePreloadRoute("routes/tema");
-  const { enrollments, name, teaches, notices, questions, due, now, locale, platformOrigin } =
+  const { enrollments, name, teaches, notices, questions, due, reviewText, now, locale } =
     loaderData;
+  const { platformOrigin } = loaderData;
   const arriving = useArrivingEnrollment(loaderData.newEnrollment);
   const words = {
     ...frame.appPages,
@@ -211,7 +214,7 @@ export default function Inicio({ loaderData, actionData }: Route.ComponentProps)
               </section>
               <div className="hub-side">
                 {next && due > 0 ? (
-                  <ReviewCard enrollmentId={next.enrollmentId} due={due} locale={locale} />
+                  <ReviewCard enrollmentId={next.enrollmentId} due={due} text={reviewText} />
                 ) : null}
                 {next ? (
                   <Questions questions={questions} enrollment={next} locale={locale} now={now} />
@@ -243,13 +246,12 @@ export default function Inicio({ loaderData, actionData }: Route.ComponentProps)
 function ReviewCard({
   enrollmentId,
   due,
-  locale,
+  text,
 }: {
   enrollmentId: string;
   due: number;
-  locale: LocaleCode;
+  text: ReviewText;
 }) {
-  const text = REVIEW_TEXT[locale];
   return (
     <section className="hub-card" aria-labelledby="hub-review">
       <h2 id="hub-review" className="hub-card-title">
