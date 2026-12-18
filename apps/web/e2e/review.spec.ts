@@ -7,6 +7,8 @@ import { makeDueNow, newAddress, onlyEnrollment, signInContext } from "./session
 
 test.use({ locale: "es-ES" });
 
+const INICIO = /\/inicio/;
+
 /** Signs a new person in and enrolls them in the open route; their address and enrollment. */
 async function enrolled(page: Page, who: string) {
   const email = newAddress(who);
@@ -54,5 +56,5 @@ test("an answered question comes back on Inicio and is reviewed in the player", 
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByRole("heading", { name: "Repaso hecho" })).toBeVisible();
   await page.getByRole("link", { name: "Volver a Inicio" }).click();
-  await expect(page).toHaveURL(/\/inicio/);
+  await expect(page).toHaveURL(INICIO);
 });
