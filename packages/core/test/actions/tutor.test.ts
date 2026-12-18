@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { runAction } from "../../src/actions/define";
 import { ENTRY_ACTIONS } from "../../src/actions/entries";
 import { ACTIONS } from "../../src/actions/registry";
-import { TUTOR_LIMITS } from "../../src/tutor/tutor";
+import { limitOfSpent, TUTOR_LIMITS } from "../../src/tutor/tutor";
 import { ENROLLMENT, ROUTE, testCtx, testWorld } from "./test-ctx";
 
 // The learner's tutor (Platform STEP 20 §A), as core decides it: what it may read, how many
@@ -95,6 +95,20 @@ describe("tutor.ask", () => {
     }
     expect(await ask(w, {})).toMatchObject({ ok: false, code: "rate_limited" });
     expect(await ask(w, {}, NOON + DAY)).toMatchObject({ ok: true });
+  });
+
+  it("gives thirty questions a day once the learner has paid, and says so in the refusal", async () => {
+    const w = world();
+    w.paid.add("student-1:plus");
+    for (let n = 0; n < TUTOR_LIMITS.paidQuestionsPerDay; n += 1) {
+      expect(await ask(w, {})).toMatchObject({
+        ok: true,
+        output: { userDailyMicrocents: TUTOR_LIMITS.paidUserDailyMicrocents },
+      });
+    }
+    const spent = await ask(w, {});
+    expect(spent).toMatchObject({ ok: false, code: "rate_limited" });
+    expect(limitOfSpent((spent as { message: string }).message)).toBe(30);
   });
 
   it("is only about one's own enrollment, a topic it has, and a beat in it", async () => {

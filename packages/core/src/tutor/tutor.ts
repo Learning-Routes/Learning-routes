@@ -20,7 +20,29 @@ export const TUTOR_LIMITS = {
   contextChars: 12_000,
   /** What one learner's tutor may cost in a day: well above ten answers at the model's prices. */
   userDailyMicrocents: 2 * MICROCENTS_PER_CENT,
+  /** With Plus, or the route paid for: the "more time with the tutor" the offer promises. */
+  paidQuestionsPerDay: 30,
+  paidUserDailyMicrocents: 6 * MICROCENTS_PER_CENT,
 } as const;
+
+/** The day's questions and spend for one learner: more once they have paid. */
+export const tutorDayOf = (paid: boolean) =>
+  paid
+    ? {
+        questions: TUTOR_LIMITS.paidQuestionsPerDay,
+        microcents: TUTOR_LIMITS.paidUserDailyMicrocents,
+      }
+    : { questions: TUTOR_LIMITS.questionsPerDay, microcents: TUTOR_LIMITS.userDailyMicrocents };
+
+/** How a refusal names the day's limit, so the server can say it in the learner's words. */
+export const spentMessage = (questions: number) =>
+  `the tutor's ${questions} questions for today are spent`;
+
+const SPENT = /the tutor's (\d+) questions/;
+
+/** The limit a spentMessage names; the free one when it names none. */
+export const limitOfSpent = (message: string) =>
+  Number(SPENT.exec(message)?.[1] ?? TUTOR_LIMITS.questionsPerDay);
 
 /** The cheapest model that answers well in our five languages (ADR 0013). */
 export const TUTOR_MODEL: ModelId = "openai/gpt-5-nano";

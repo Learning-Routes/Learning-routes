@@ -116,6 +116,7 @@ export function Tutor(props: {
   enrollmentId: string;
   topic: number;
   beat: number | null;
+  perDay: number;
   pending: TutorAsk | null;
   onPendingTaken: () => void;
   isOpen: boolean;

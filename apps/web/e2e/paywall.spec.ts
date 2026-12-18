@@ -17,7 +17,9 @@ const FIRST_PAID = 30;
 test.beforeAll(() => sellRoute(ROUTE, true));
 test.afterAll(() => sellRoute(ROUTE, false));
 
-test("the fifth module asks for Plus, and opens once Plus is granted", async ({ page }) => {
+test("the fifth module asks for Plus, and Plus opens it with more time for the tutor", async ({
+  page,
+}) => {
   const email = newAddress("paywall");
   await signInContext(page.context(), email);
   await page.goto(`${creatorPage("profe-tomas")}/${ROUTE}`);
@@ -25,10 +27,13 @@ test("the fifth module asks for Plus, and opens once Plus is granted", async ({ 
   await page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first().waitFor();
   const enrollment = await onlyEnrollment(page);
   const topic = (n: number) => `${DEV}/mis-rutas/${enrollment}/tema/${n}`;
+  const tutorNote = page.getByRole("complementary", { name: "Tu tutor" }).locator(".t-note");
+  await page.setViewportSize({ width: 1280, height: 860 });
 
   await page.goto(topic(LAST_FREE));
   await expect(page.getByRole("heading", { name: "Sigue con la ruta completa" })).toHaveCount(0);
   await expect(page.getByRole("progressbar")).toBeVisible();
+  await expect(tutorNote).toHaveText("10 preguntas al día");
 
   await page.goto(topic(FIRST_PAID));
   await expect(page.getByRole("heading", { name: "Sigue con la ruta completa" })).toBeVisible();
@@ -51,4 +56,6 @@ test("the fifth module asks for Plus, and opens once Plus is granted", async ({ 
   await page.goto(topic(FIRST_PAID));
   await expect(page.getByRole("heading", { name: "Sigue con la ruta completa" })).toHaveCount(0);
   await expect(page.getByRole("progressbar")).toBeVisible();
+  // Plus also gives more time with the tutor, as the offer says.
+  await expect(tutorNote).toHaveText("30 preguntas al día");
 });

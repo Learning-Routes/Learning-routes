@@ -2,8 +2,9 @@ import { type ActionResult, runAction } from "@learning-routes/core/actions/defi
 import { ENTRY_ACTIONS } from "@learning-routes/core/actions/entries";
 import { gate } from "@learning-routes/core/ai/gate";
 import type { ModelId } from "@learning-routes/core/ai/models";
+import { fill } from "@learning-routes/core/copy/fill";
 import { TUTOR_TEXT } from "@learning-routes/core/copy/tutor";
-import { TUTOR_LIMITS, TUTOR_MODEL } from "@learning-routes/core/tutor/tutor";
+import { limitOfSpent, TUTOR_LIMITS, TUTOR_MODEL } from "@learning-routes/core/tutor/tutor";
 import { streamFromOpenRouter } from "../ai/openrouter";
 import { transactionAs, withClient } from "../db/with-db";
 import { type Asked, entryCtx, entryRepos, ledgerOf } from "./entry-ctx";
@@ -36,10 +37,13 @@ const unavailable = (locale: Locale) =>
 /** A refusal as the person reads it: the day's limit in their words, the rest as core said. */
 function refusal(locale: Locale, result: Exclude<ActionResult, { ok: true }>) {
   if (result.code === "rate_limited") {
-    return Response.json(
-      { ok: false, code: "rate_limited", message: TUTOR_TEXT[locale].limited },
-      { status: 429 },
-    );
+    const n = "message" in result ? limitOfSpent(result.message) : TUTOR_LIMITS.questionsPerDay;
+    const text = TUTOR_TEXT[locale];
+    const message =
+      n < TUTOR_LIMITS.paidQuestionsPerDay
+        ? fill(text.limitedFree, { n: String(n), plus: String(TUTOR_LIMITS.paidQuestionsPerDay) })
+        : fill(text.limited, { n: String(n) });
+    return Response.json({ ok: false, code: "rate_limited", message }, { status: 429 });
   }
   return Response.json(result, { status: result.code === "invalid_input" ? 400 : 404 });
 }
@@ -48,7 +52,7 @@ function refusal(locale: Locale, result: Exclude<ActionResult, { ok: true }>) {
 function gated(
   model: ModelId,
   questionId: string,
-  asked: { system: string; messages: Messages },
+  asked: { system: string; messages: Messages; userDailyMicrocents: number },
   platformDaily: number,
   spend: [number, number],
 ) {
@@ -66,7 +70,7 @@ function gated(
     {
       limits: {
         dailyMicrocents: platformDaily,
-        userDailyMicrocents: TUTOR_LIMITS.userDailyMicrocents,
+        userDailyMicrocents: asked.userDailyMicrocents,
         ratePerMinute: null,
       },
       spend: { globalToday: spend[0], userToday: spend[1] },
@@ -108,10 +112,11 @@ export async function askTutor(asked: Asked): Promise<Response> {
   if (!result.ok) {
     return refusal(locale, result);
   }
-  const { questionId, system, messages } = result.output as {
+  const { questionId, system, messages, userDailyMicrocents } = result.output as {
     questionId: string;
     system: string;
     messages: Messages;
+    userDailyMicrocents: number;
   };
   // After the answer, the request's client is gone: what comes later gets its own.
   const later = (work: (repos: Repos) => Promise<void>) =>
@@ -120,7 +125,7 @@ export async function askTutor(asked: Asked): Promise<Response> {
   const decision = gated(
     model,
     questionId,
-    { system, messages },
+    { system, messages, userDailyMicrocents },
     Number(env.AGENT_DAILY_MICROCENTS),
     [await ledger.today(), spent],
   );

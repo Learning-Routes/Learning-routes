@@ -8,6 +8,7 @@ import { detailOf, explanationOf, revealsSolution, solutionOf } from "../learnin
 import type { LocalizedText } from "../localized-text";
 import type { Sale } from "../repos/enrollment-reading";
 import type { ProgressRecord } from "../repos/ports";
+import { tutorDayOf } from "../tutor/tutor";
 import { milestoneAfter } from "./community-milestone";
 import { defineAction, inSpace } from "./define";
 import { ownReading } from "./enrollments";
@@ -33,6 +34,8 @@ export interface PlayView {
   locked: boolean;
   done: boolean;
   next: { number: number; title: LocalizedText } | null;
+  /** The tutor's questions a day for this learner, where the tutor is (a topic of their own). */
+  tutorPerDay?: number;
 }
 
 type Ctx = Parameters<typeof lessonPlay.run>[0];
@@ -123,6 +126,7 @@ export const lessonPlay = defineAction({
       locked: view.locked,
       done: record?.status === "completed",
       next: view.next,
+      tutorPerDay: tutorDayOf(paid).questions,
     };
   },
 });
