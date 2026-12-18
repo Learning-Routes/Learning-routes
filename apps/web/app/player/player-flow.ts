@@ -10,10 +10,15 @@ import type { Submission } from "./shared";
 
 export type PlaySource =
   | { kind: "enrollment"; enrollmentId: string; base: string }
-  | { kind: "draft"; routeId: string };
+  | { kind: "draft"; routeId: string }
+  // The day's review: questions from across a route, rescheduled and kept off its progress.
+  | { kind: "review"; enrollmentId: string };
 
 /** Where the player leaves to, and where another topic of the same route is played. */
 export function placesOf(source: PlaySource, topic: number) {
+  if (source.kind === "review") {
+    return { exit: "/inicio", hrefOf: () => "/inicio" };
+  }
   if (source.kind === "draft") {
     const base = `/creador/rutas/${source.routeId}`;
     return {
@@ -33,6 +38,13 @@ function send(source: PlaySource, blockId: string, submission: Submission, tried
       routeId: source.routeId,
       blockId,
       tried,
+      submission,
+    }) as Promise<Answered>;
+  }
+  if (source.kind === "review") {
+    return callAction("review.answer", {
+      enrollmentId: source.enrollmentId,
+      blockId,
       submission,
     }) as Promise<Answered>;
   }
@@ -118,6 +130,11 @@ function useFinish(view: PlayView, source: PlaySource, play: Play) {
   // Only a saved finish shows the summary; a failed one stays on the last beat to try again.
   const finish = async () => {
     setFailed(false);
+    if (source.kind === "review") {
+      // A review has no gates: answering every question ends it.
+      setMissing([]);
+      return;
+    }
     if (source.kind === "draft") {
       // The same rule the server holds a student to: every beat that gates the topic answered.
       setMissing(

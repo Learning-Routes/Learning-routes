@@ -43,6 +43,8 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
   "image.generate": { owner: ["ui", "mcp"], coeditor: ["ui", "mcp"] },
   "lesson.answer": EVERYONE,
   "lesson.finish": EVERYONE,
+  "review.today": EVERYONE,
+  "review.answer": EVERYONE,
   "space.list": { student: ["ui", "mcp"] },
   "route.update": EDITORS,
   "route.import": EDITORS,

@@ -95,6 +95,27 @@ export function makeOperator(email: string) {
   );
 }
 
+const seed = (...args: string[]) =>
+  execFileSync("pnpm", ["--filter", "@learning-routes/api", "db:seed-storefront", ...args], {
+    stdio: "ignore",
+  });
+
+/** Sells a seeded route from its fifth module on, or makes it free again; local database only. */
+export const sellRoute = (slug: string, paid: boolean) =>
+  seed(paid ? "--sell-route" : "--free-route", slug);
+
+/** Gives an address Plus, as Polar's webhook would; local database only. */
+export const grantPlus = (email: string) => seed("--grant-plus", email);
+
+/** Brings an address's answered questions back to now, in the local database only. */
+export function makeDueNow(email: string) {
+  execFileSync(
+    "pnpm",
+    ["--filter", "@learning-routes/api", "db:seed-storefront", "--due-now", email],
+    { stdio: "ignore" },
+  );
+}
+
 export const OAUTH_CLIENT_ID = "cliente-de-prueba";
 export const OAUTH_REDIRECT = "http://127.0.0.1:43219/callback";
 

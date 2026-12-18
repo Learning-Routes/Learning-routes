@@ -658,6 +658,19 @@ export function memoryRepos(state: State, actorId = ""): Repos {
         Object.assign(stored, { card, dueAt });
         return ok(undefined);
       },
+      dueItems: async (spaceId, userId, itemIds, now, limit) =>
+        [...state.cards.values()]
+          .filter(
+            (entry) =>
+              entry.userId === userId &&
+              entry.spaceId === spaceId &&
+              itemIds.includes(entry.itemId) &&
+              entry.dueAt !== null &&
+              entry.dueAt <= now,
+          )
+          .sort((a, b) => (a.dueAt ?? 0) - (b.dueAt ?? 0))
+          .slice(0, limit)
+          .map((entry) => entry.itemId),
     },
     reviews: {
       append: async (spaceId, userId, entry) => {

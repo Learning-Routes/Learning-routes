@@ -86,6 +86,23 @@ function topicsInOrder(snapshot: Outline) {
 }
 
 /** The topic with this number, from 1, or null when the route has no such topic. */
+/** A block of the version as a lesson shows it: its Markdown parsed, a creation's path made. */
+export function lessonBlockOf(
+  snapshot: Snapshot,
+  { id, kind, data }: Snapshot["blocks"][number],
+  place: Pick<LessonPlace, "kind" | "spaceId">,
+): LessonBlock {
+  return {
+    id,
+    kind,
+    data,
+    md: treesOf(data),
+    ...(kind === "interactive"
+      ? { frame: `/${place.kind}/${place.spaceId}/${snapshot.route.id}/${data.creation}.html` }
+      : {}),
+  };
+}
+
 export function lessonView(
   snapshot: Snapshot,
   number: number,
@@ -119,17 +136,7 @@ export function lessonView(
       ? []
       : snapshot.blocks
           .filter((block) => block.lessonId === lesson.id)
-          .map(({ id, kind, data }) => ({
-            id,
-            kind,
-            data,
-            md: treesOf(data),
-            ...(kind === "interactive"
-              ? {
-                  frame: `/${place.kind}/${place.spaceId}/${snapshot.route.id}/${data.creation}.html`,
-                }
-              : {}),
-          })),
+          .map((block) => lessonBlockOf(snapshot, block, place)),
     next: following ? { number: number + 1, title: following.lesson.title } : null,
   };
 }

@@ -42,6 +42,8 @@ export const ACTION_NAMES = [
   "lesson.play",
   "lesson.answer",
   "lesson.finish",
+  "review.today",
+  "review.answer",
   "connection.list",
   "connection.grant",
   "connection.revoke",

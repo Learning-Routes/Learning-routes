@@ -41,6 +41,8 @@ export default [
   ]),
   route("studio/_design", "routes/design.tsx"),
   route("mis-rutas/:enrollmentId/tema/:n", "routes/tema.tsx"),
+  // The day's review of one route, in the player like a topic.
+  route("repaso/:enrollmentId", "routes/repaso.tsx"),
   // A draft's topic in the student's player, to try before publishing.
   route("creador/rutas/:routeId/practica/:n", "routes/practica.tsx"),
   // Old addresses of a learner's route (Platform STEP 25): each answers 301 to the new one.

@@ -1,5 +1,5 @@
 import type { Snapshot } from "../content/snapshot";
-import type { Progress, SpaceRole } from "../domain";
+import type { SpaceRole } from "../domain";
 import type { Card } from "../learning/fsrs";
 import type { Locale, LocalizedText } from "../localized-text";
 import type { Member } from "../memberships";
@@ -9,6 +9,7 @@ import type { Connections, OwnSpace } from "./connection-ports";
 import type { EnrollmentReading, EnrollmentRecord } from "./enrollment-reading";
 import type { StoredFiles } from "./file-ports";
 import type { ImageGenerations } from "./image-ports";
+import type { Learning } from "./learning-ports";
 import type { ActionLog } from "./log-ports";
 import type { OwnEnrollment } from "./own-enrollment";
 import type { RepoResult } from "./repo-result";
@@ -213,41 +214,8 @@ export interface Enrollments {
 }
 
 export type { EnrollmentReading, EnrollmentRecord } from "./enrollment-reading";
+export type { Learning, ProgressRecord, StoredCard } from "./learning-ports";
 export type { OwnEnrollment } from "./own-enrollment";
-
-export interface ProgressRecord {
-  enrollmentId: string;
-  lessonId: string;
-  status: Progress["status"];
-  completedAt: number | null;
-  blocks: Progress["blocks"];
-}
-
-export interface StoredCard {
-  id: string;
-  card: Card;
-  dueAt: number | null;
-}
-
-export interface Learning {
-  /** An enrollment's progress, ordered by lesson id. */
-  progress(spaceId: string, enrollmentId: string): Promise<ProgressRecord[]>;
-  /** Holds an enrollment's progress until the transaction ends: two changes to it take turns,
-      and the second reads what the first saved instead of dropping it. */
-  lockProgress(spaceId: string, enrollmentId: string): Promise<void>;
-  saveProgress(spaceId: string, userId: string, record: ProgressRecord): Promise<RepoResult<void>>;
-  card(spaceId: string, userId: string, itemId: string): Promise<StoredCard | null>;
-  /** The user's card for an item, locked until the transaction ends, so two reviews take turns.
-      A missing card is made new, never reset; not_found when it is kept in another space. */
-  lockCard(spaceId: string, userId: string, itemId: string): Promise<RepoResult<StoredCard>>;
-  saveCard(
-    spaceId: string,
-    userId: string,
-    cardId: string,
-    card: Card,
-    dueAt: number,
-  ): Promise<RepoResult<void>>;
-}
 
 export interface ReviewRecord {
   /** The client's idempotency key. */

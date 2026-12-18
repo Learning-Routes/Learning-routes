@@ -1,3 +1,5 @@
+import type { ReviewSession } from "@learning-routes/core/actions/review-session";
+import { REVIEW_TEXT } from "@learning-routes/core/copy/review";
 import { BRAND, type LocaleCode } from "@learning-routes/core/locales";
 import { paths } from "@learning-routes/core/paths";
 import type { CommunityItem } from "@learning-routes/core/repos/community-ports";
@@ -39,15 +41,21 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     throw redirect("/sign-in");
   }
   const next = nextOf(list.enrollments);
-  // The questions of the route one is on. If the community does not answer, the page still does.
-  const thread = next
-    ? await runApiAction<{ pinned: CommunityItem[]; items: CommunityItem[] }>(
-        context,
-        request,
-        "community.list",
-        { routeId: next.routeId, limit: 20 },
-      ).catch(() => null)
-    : null;
+  // The questions of the route one is on, and what its review brings back today. If either does
+  // not answer, the page still does.
+  const [thread, review] = next
+    ? await Promise.all([
+        runApiAction<{ pinned: CommunityItem[]; items: CommunityItem[] }>(
+          context,
+          request,
+          "community.list",
+          { routeId: next.routeId, limit: 20 },
+        ).catch(() => null),
+        runApiAction<ReviewSession>(context, request, "review.today", {
+          enrollmentId: next.enrollmentId,
+        }).catch(() => null),
+      ])
+    : [null, null];
   const posts = thread?.body?.output;
   return {
     ...list,
@@ -55,6 +63,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     questions: [...(posts?.pinned ?? []), ...(posts?.items ?? [])]
       .filter((post) => post.kind === "question" && !post.isDeleted && !post.isHidden)
       .slice(0, 3),
+    due: review?.body?.output?.view.beats.length ?? 0,
     now: Date.now(),
     newEnrollment: new URL(request.url).searchParams.get("nueva"),
     ...localeAndWords(request, "hub", "community", "routeMap", "catalog", "routeUpdates"),
@@ -132,7 +141,7 @@ export default function Inicio({ loaderData, actionData }: Route.ComponentProps)
   const hubWords = usePageWords("hub");
   const frame = useFrameWords();
   usePreloadRoute("routes/tema");
-  const { enrollments, name, teaches, notices, questions, now, locale, platformOrigin } =
+  const { enrollments, name, teaches, notices, questions, due, now, locale, platformOrigin } =
     loaderData;
   const arriving = useArrivingEnrollment(loaderData.newEnrollment);
   const words = {
@@ -201,6 +210,9 @@ export default function Inicio({ loaderData, actionData }: Route.ComponentProps)
                 </a>
               </section>
               <div className="hub-side">
+                {next && due > 0 ? (
+                  <ReviewCard enrollmentId={next.enrollmentId} due={due} locale={locale} />
+                ) : null}
                 {next ? (
                   <Questions questions={questions} enrollment={next} locale={locale} now={now} />
                 ) : null}
@@ -224,5 +236,27 @@ export default function Inicio({ loaderData, actionData }: Route.ComponentProps)
         )}
       </main>
     </div>
+  );
+}
+
+/** The day's review: questions already answered that come back today, so they are not forgotten. */
+function ReviewCard({
+  enrollmentId,
+  due,
+  locale,
+}: {
+  enrollmentId: string;
+  due: number;
+  locale: LocaleCode;
+}) {
+  const text = REVIEW_TEXT[locale];
+  return (
+    <section className="hub-card" aria-labelledby="hub-review">
+      <h2 id="hub-review" className="hub-card-title">
+        {text.title}
+      </h2>
+      <p className="hub-quiet">{due === 1 ? text.dueOne : filled(text.dueMany, { n: due })}</p>
+      <ButtonLink href={`/repaso/${enrollmentId}`}>{text.start}</ButtonLink>
+    </section>
   );
 }

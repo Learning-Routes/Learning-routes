@@ -264,6 +264,10 @@ async function seedSpace(db: pg.Client, fixture: Fixture): Promise<string> {
 async function resetWhatTestsChange(db: pg.Client) {
   const tomas = uuidFrom("space:profe-tomas");
   await db.query("update catalog_listings set featured_position = null");
+  // The paywall's tests sell a route for a while; every run starts with all of them free.
+  await db.query("update routes set pricing = 'free', free_modules = 1 where space_id = $1", [
+    tomas,
+  ]);
   await db.query(
     `update catalog_listings set status = 'requested', note = null, decided_at = null,
             decided_by = null, decided_version = null
@@ -443,6 +447,51 @@ async function makeOperator(url: string, email: string) {
   }
 }
 
+/** Sells a seeded route from its fifth module on, as English Unlimited is: the paywall's tests. */
+async function sellRoute(url: string, slug: string, paid: boolean) {
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  try {
+    await db.query("update routes set pricing = $2, free_modules = $3 where slug = $1", [
+      slug,
+      paid ? "paid" : "free",
+      paid ? 4 : 1,
+    ]);
+  } finally {
+    await db.end();
+  }
+}
+
+/** Gives one address Plus, as Polar's webhook would: the paywall's tests. */
+async function grantPlus(url: string, email: string) {
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  try {
+    await db.query(
+      `insert into access_grants (user_id, kind, status, polar_ref)
+       select id, 'plus', 'active', 'test-' || gen_random_uuid() from "user" where email = $1`,
+      [email],
+    );
+  } finally {
+    await db.end();
+  }
+}
+
+/** Brings every card of one address back to now: the browser tests' day's review. */
+async function makeDueNow(url: string, email: string) {
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  try {
+    await db.query(
+      `update cards set due_at = now() - interval '1 minute'
+        where user_id = (select id from "user" where email = $1)`,
+      [email],
+    );
+  } finally {
+    await db.end();
+  }
+}
+
 /** wrangler dev's one client address: its per-client counts, and nobody else's. */
 async function clearLimits(url: string) {
   const db = new pg.Client({ connectionString: url });
@@ -493,6 +542,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       "oauth-client": { type: "string" },
       "oauth-redirect": { type: "string" },
       "clear-limits": { type: "boolean" },
+      "due-now": { type: "string" },
+      "sell-route": { type: "string" },
+      "free-route": { type: "string" },
+      "grant-plus": { type: "string" },
     },
   });
   if (values.operator) {
@@ -503,6 +556,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await registerOAuthClient(url, values["oauth-client"], values["oauth-redirect"]);
   } else if (values["clear-limits"]) {
     await clearLimits(url);
+  } else if (values["sell-route"]) {
+    await sellRoute(url, values["sell-route"], true);
+  } else if (values["free-route"]) {
+    await sellRoute(url, values["free-route"], false);
+  } else if (values["grant-plus"]) {
+    await grantPlus(url, values["grant-plus"]);
+  } else if (values["due-now"]) {
+    await makeDueNow(url, values["due-now"]);
   } else {
     await seedStorefront(url);
     console.log(JSON.stringify({ message: "storefront fixtures seeded" }));

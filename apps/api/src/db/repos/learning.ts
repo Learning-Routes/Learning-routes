@@ -7,7 +7,7 @@ import type {
   Reviews,
   StoredCard,
 } from "@learning-routes/core/repos/ports";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
 import { cards, progress, reviews } from "../schema/learning";
 import { attempt, type Db, date, fail, ms, ok } from "./shared";
 
@@ -128,6 +128,25 @@ export const learningRepo = (db: Db): Learning => ({
   lockCard: (spaceId, userId, itemId) => lockCard(db, { spaceId, userId, itemId }),
   saveCard: (spaceId, userId, cardId, card, dueAt) =>
     saveCard(db, { spaceId, userId, cardId }, card, dueAt),
+  async dueItems(spaceId, userId, itemIds, now, limit) {
+    if (itemIds.length === 0) {
+      return [];
+    }
+    const rows = await db
+      .select({ itemId: cards.itemId })
+      .from(cards)
+      .where(
+        and(
+          eq(cards.userId, userId),
+          eq(cards.spaceId, spaceId),
+          inArray(cards.itemId, [...itemIds]),
+          lte(cards.dueAt, new Date(now)),
+        ),
+      )
+      .orderBy(asc(cards.dueAt))
+      .limit(limit);
+    return rows.map((row) => row.itemId);
+  },
 });
 
 export const reviewsRepo = (db: Db): Reviews => ({
