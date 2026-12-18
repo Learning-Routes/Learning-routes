@@ -3,6 +3,7 @@ import { fill } from "@learning-routes/core/copy/fill";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "../ui/theme-toggle";
 import { Icon, usePlayer } from "./shared";
+import type { TutorAsk } from "./tutor-panel";
 
 // The frame around the beats: the bar on top, the topic list and the tutor on a wide screen, the
 // sheet that answers a check, and the end of a topic.
@@ -115,6 +116,8 @@ export function Tutor(props: {
   enrollmentId: string;
   topic: number;
   beat: number | null;
+  pending: TutorAsk | null;
+  onPendingTaken: () => void;
   isOpen: boolean;
   onClose: () => void;
 }) {
@@ -142,11 +145,13 @@ interface SheetProps {
   result: AnswerResult;
   onContinue: () => void;
   onRetry: (() => void) | null;
+  /** Hands the step to the tutor; null where there is no tutor (a draft's practice). */
+  onAskWhy: (() => void) | null;
 }
 
 /** What the server said about an answer, with what to do next. */
-export function Sheet({ result, onContinue, onRetry }: SheetProps) {
-  const { t, words } = usePlayer();
+export function Sheet({ result, onContinue, onRetry, onAskWhy }: SheetProps) {
+  const { t, words, tutor } = usePlayer();
   const ok = result.correct !== false;
   const partly = !ok && (result.score ?? 0) >= 50;
   const title = ok ? words.right : partly ? words.partly : words.wrong;
@@ -165,6 +170,12 @@ export function Sheet({ result, onContinue, onRetry }: SheetProps) {
           ) : null}
         </div>
         {explanation ? <p className="p-sheet-text">{explanation}</p> : null}
+        {!ok && onAskWhy ? (
+          <button type="button" className="p-ask-why" onClick={onAskWhy}>
+            <Icon name="chat" size={16} />
+            {tutor.askWhy}
+          </button>
+        ) : null}
         <SheetActions
           ok={ok}
           canGoOn={ok || !onRetry || result.attempts >= 2}

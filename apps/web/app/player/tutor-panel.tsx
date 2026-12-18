@@ -6,6 +6,12 @@ import { TUTOR_ASK } from "./tutor-path";
 // The tutor's conversation (Platform STEP 20 §A): a question about the topic on screen, and an
 // answer that arrives as it is written. The server keeps every limit; this only shows what it says.
 
+/** A question asked from outside the panel (the wrong answer's sheet), sent once. */
+export interface TutorAsk {
+  question: string;
+  lastAnswer: string | null;
+}
+
 interface Turn {
   who: "me" | "tutor";
   text: string;
@@ -48,15 +54,35 @@ function Turns({ turns, thinking }: { turns: Turn[]; thinking: string }) {
   ));
 }
 
+/** A question handed over from the sheet goes out as soon as the panel holds it. */
+function useSendPending(
+  pending: TutorAsk | null,
+  taken: () => void,
+  send: (question: string, lastAnswer: string | null) => Promise<void>,
+) {
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    if (pending) {
+      taken();
+      void sendRef.current(pending.question, pending.lastAnswer);
+    }
+  }, [pending, taken]);
+}
+
 export default function TutorPanel({
   enrollmentId,
   topic,
   beat,
+  pending,
+  onPendingTaken,
   onClose,
 }: {
   enrollmentId: string;
   topic: number;
   beat: number | null;
+  pending: TutorAsk | null;
+  onPendingTaken: () => void;
   onClose: () => void;
 }) {
   const { tutor: words } = usePlayer();
@@ -69,7 +95,7 @@ export default function TutorPanel({
     end.current?.scrollIntoView({ block: "nearest" });
   }, [turns]);
 
-  const send = async (question: string) => {
+  const send = async (question: string, lastAnswer: string | null = null) => {
     const asked = question.trim();
     if (asked === "" || isBusy) {
       return;
@@ -81,7 +107,7 @@ export default function TutorPanel({
       setTurns((before) => [...before.slice(0, -1), { who: "tutor", text, failed }]);
     try {
       const refused = await ask(
-        { enrollment_id: enrollmentId, topic, beat, question: asked },
+        { enrollment_id: enrollmentId, topic, beat, question: asked, last_answer: lastAnswer },
         answerWith,
       );
       if (refused !== null) {
@@ -92,6 +118,7 @@ export default function TutorPanel({
     }
     setIsBusy(false);
   };
+  useSendPending(pending, onPendingTaken, send);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void send(draft);

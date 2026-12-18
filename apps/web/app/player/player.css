@@ -638,6 +638,23 @@ kbd.p-kbd {
   gap: 10px;
 }
 
+/* On a wrong answer: the tutor, one quiet step away, before trying again. */
+.player .p-ask-why {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--p-eri);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .p-badge {
   position: relative;
   width: 34px;

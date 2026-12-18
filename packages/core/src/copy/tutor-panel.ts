@@ -13,6 +13,10 @@ export interface TutorPanelText {
   perDay: string;
   failed: string;
   thinking: string;
+  /** On a wrong answer's sheet: hands the step and the answer to the tutor. */
+  askWhy: string;
+  /** What that button asks, as the learner's own question. */
+  whyQuestion: string;
 }
 
 export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
@@ -25,6 +29,8 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     perDay: "10 preguntas al día",
     failed: "No llegó la respuesta. Revisa tu conexión e inténtalo otra vez.",
     thinking: "Pensando…",
+    askWhy: "Entender por qué",
+    whyQuestion: "Me equivoqué en este paso. ¿Me ayudas a ver por qué, sin darme la respuesta?",
   },
   en: {
     hello: "Ask me what was not clear in this step. I give hints, not the answer.",
@@ -35,6 +41,8 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     perDay: "10 questions a day",
     failed: "The answer did not arrive. Check your connection and try again.",
     thinking: "Thinking…",
+    askWhy: "See why",
+    whyQuestion: "I got this step wrong. Can you help me see why, without giving me the answer?",
   },
   pt: {
     hello: "Pergunte o que não ficou claro neste passo. Dou pistas, não a resposta.",
@@ -45,6 +53,8 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     perDay: "10 perguntas por dia",
     failed: "A resposta não chegou. Verifique sua conexão e tente de novo.",
     thinking: "Pensando…",
+    askWhy: "Entender por quê",
+    whyQuestion: "Errei este passo. Pode me ajudar a ver por quê, sem me dar a resposta?",
   },
   fr: {
     hello:
@@ -56,6 +66,9 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     perDay: "10 questions par jour",
     failed: "La réponse n’est pas arrivée. Vérifiez votre connexion et réessayez.",
     thinking: "Je réfléchis…",
+    askWhy: "Comprendre pourquoi",
+    whyQuestion:
+      "Je me suis trompé à cette étape. Peux-tu m’aider à voir pourquoi, sans me donner la réponse ?",
   },
   it: {
     hello: "Chiedimi cosa non è chiaro in questo passo. Do indizi, non la risposta.",
@@ -66,5 +79,7 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     perDay: "10 domande al giorno",
     failed: "La risposta non è arrivata. Controlla la connessione e riprova.",
     thinking: "Sto pensando…",
+    askWhy: "Capire perché",
+    whyQuestion: "Ho sbagliato questo passo. Mi aiuti a capire perché, senza darmi la risposta?",
   },
 };
