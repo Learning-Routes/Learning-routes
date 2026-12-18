@@ -100,6 +100,7 @@ export async function askTutor(asked: Asked): Promise<Response> {
         topic: body.topic,
         beat: body.beat ?? null,
         lastAnswer: body.last_answer ?? null,
+        history: body.history ?? null,
         question: body.question,
       },
       entryCtx(tx, person),

@@ -20,6 +20,33 @@ interface Turn {
 }
 
 const QUESTION_CHARS = 600;
+const HISTORY_TURNS = 3;
+const HISTORY_ANSWER_CHARS = 1_200;
+
+/** One-tap questions for a learner who does not know what to ask yet. */
+function Starters({ starters, onAsk }: { starters: string[]; onAsk: (q: string) => void }) {
+  return (
+    <div className="t-starters">
+      {starters.map((starter) => (
+        <button key={starter} type="button" className="t-starter" onClick={() => onAsk(starter)}>
+          {starter}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The last answered questions, so a follow-up such as «another example» knows what came before. */
+function historyOf(turns: Turn[]) {
+  const pairs: { question: string; answer: string }[] = [];
+  for (let i = 0; i + 1 < turns.length; i += 2) {
+    const [me, tutor] = [turns[i], turns[i + 1]];
+    if (me?.who === "me" && tutor?.who === "tutor" && !tutor.failed && tutor.text.trim() !== "") {
+      pairs.push({ question: me.text, answer: tutor.text.slice(0, HISTORY_ANSWER_CHARS) });
+    }
+  }
+  return pairs.slice(-HISTORY_TURNS);
+}
 
 /** Reads the answer as it streams, handing over what has arrived so far. */
 async function ask(body: object, onText: (soFar: string) => void): Promise<string | null> {
@@ -105,12 +132,20 @@ export default function TutorPanel({
     }
     setIsBusy(true);
     setDraft("");
+    const history = historyOf(turns);
     setTurns((before) => [...before, { who: "me", text: asked }, { who: "tutor", text: "" }]);
     const answerWith = (text: string, failed = false) =>
       setTurns((before) => [...before.slice(0, -1), { who: "tutor", text, failed }]);
     try {
       const refused = await ask(
-        { enrollment_id: enrollmentId, topic, beat, question: asked, last_answer: lastAnswer },
+        {
+          enrollment_id: enrollmentId,
+          topic,
+          beat,
+          question: asked,
+          last_answer: lastAnswer,
+          history,
+        },
         answerWith,
       );
       if (refused !== null) {
@@ -139,20 +174,7 @@ export default function TutorPanel({
       </button>
       <div className="p-tutor-body t-thread" aria-live="polite">
         <p className="t-msg t-tutor">{words.hello}</p>
-        {turns.length === 0 ? (
-          <div className="t-starters">
-            {words.starters.map((starter) => (
-              <button
-                key={starter}
-                type="button"
-                className="t-starter"
-                onClick={() => send(starter)}
-              >
-                {starter}
-              </button>
-            ))}
-          </div>
-        ) : null}
+        {turns.length === 0 ? <Starters starters={words.starters} onAsk={send} /> : null}
         <Turns turns={turns} thinking={words.thinking} />
         <div ref={end} />
       </div>

@@ -33,6 +33,19 @@ export const tutorAsk = defineAction({
     topic: z.int().positive().max(10_000),
     beat: z.int().nonnegative().max(1_000).nullish(),
     lastAnswer: Text.nullish(),
+    history: z
+      .array(
+        z.strictObject({
+          question: Text,
+          answer: z
+            .string()
+            .trim()
+            .min(1)
+            .max(TUTOR_LIMITS.historyAnswerChars * 2),
+        }),
+      )
+      .max(TUTOR_LIMITS.historyTurns)
+      .nullish(),
     question: Text,
   }),
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
@@ -80,6 +93,7 @@ export const tutorAsk = defineAction({
       beats: view.blocks.map((block) => ({ block, passed: passed.has(block.id) })),
       beat: input.beat ?? null,
       lastAnswer: input.lastAnswer ?? null,
+      history: input.history ?? [],
       question: input.question,
     };
     return { questionId: id, userDailyMicrocents: day.microcents, ...tutorMessages(asked) };
