@@ -98,69 +98,116 @@ function useSendPending(
   }, [pending, taken]);
 }
 
-export default function TutorPanel({
-  enrollmentId,
-  topic,
-  beat,
-  perDay,
-  pending,
-  onPendingTaken,
-  onClose,
-}: {
+interface Place {
   enrollmentId: string;
   topic: number;
   beat: number | null;
-  perDay: number;
-  pending: TutorAsk | null;
-  onPendingTaken: () => void;
-  onClose: () => void;
-}) {
-  const { tutor: words } = usePlayer();
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [draft, setDraft] = useState("");
-  const [isBusy, setIsBusy] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
-  // Each new word scrolls the answer into view.
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
-  }, [turns]);
+}
 
-  const send = async (question: string, lastAnswer: string | null = null) => {
+/** The panel's conversation: what was said, and sending the next question with what came before. */
+function useThread(place: Place, practice: boolean, failedText: string) {
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [isBusy, setIsBusy] = useState(false);
+  /** fresh: the question starts a new conversation (a wrong answer handed over mid-practice). */
+  const send = async (question: string, lastAnswer: string | null = null, fresh = false) => {
     const asked = question.trim();
     if (asked === "" || isBusy) {
       return;
     }
     setIsBusy(true);
-    setDraft("");
-    const history = historyOf(turns);
-    setTurns((before) => [...before, { who: "me", text: asked }, { who: "tutor", text: "" }]);
+    const history = fresh ? [] : historyOf(turns);
+    const mine: Turn[] = [
+      { who: "me", text: asked },
+      { who: "tutor", text: "" },
+    ];
+    setTurns((before) => (fresh ? mine : [...before, ...mine]));
     const answerWith = (text: string, failed = false) =>
       setTurns((before) => [...before.slice(0, -1), { who: "tutor", text, failed }]);
+    const body = {
+      enrollment_id: place.enrollmentId,
+      topic: place.topic,
+      beat: place.beat,
+      question: asked,
+      last_answer: lastAnswer,
+      history,
+      practice: practice && !fresh,
+    };
     try {
-      const refused = await ask(
-        {
-          enrollment_id: enrollmentId,
-          topic,
-          beat,
-          question: asked,
-          last_answer: lastAnswer,
-          history,
-        },
-        answerWith,
-      );
+      const refused = await ask(body, answerWith);
       if (refused !== null) {
-        answerWith(refused || words.failed, true);
+        answerWith(refused || failedText, true);
       }
     } catch {
-      answerWith(words.failed, true);
+      answerWith(failedText, true);
     }
     setIsBusy(false);
   };
-  useSendPending(pending, onPendingTaken, send);
+  return { turns, isBusy, send, clear: () => setTurns([]) };
+}
+
+/** On a language route: switch to a conversation in the language it teaches, or see it is Plus's. */
+function PracticeSwitch({
+  offer,
+  practising,
+  onSwitch,
+}: {
+  offer: "open" | "plus";
+  practising: boolean;
+  onSwitch: () => void;
+}) {
+  const { tutor: words } = usePlayer();
+  if (offer === "plus") {
+    return <p className="t-note t-practice-plus">{words.practicePlus}</p>;
+  }
+  return (
+    <button
+      type="button"
+      className="t-starter t-practice"
+      aria-pressed={practising}
+      onClick={onSwitch}
+    >
+      {practising ? words.practiceOff : words.practice}
+    </button>
+  );
+}
+
+export default function TutorPanel({
+  perDay,
+  practiceOffer,
+  pending,
+  onPendingTaken,
+  onClose,
+  ...place
+}: Place & {
+  perDay: number;
+  practiceOffer: "open" | "plus" | null;
+  pending: TutorAsk | null;
+  onPendingTaken: () => void;
+  onClose: () => void;
+}) {
+  const { tutor: words } = usePlayer();
+  const [draft, setDraft] = useState("");
+  const [practising, setPractising] = useState(false);
+  const thread = useThread(place, practising, words.failed);
+  const end = useRef<HTMLDivElement>(null);
+  // Each new word scrolls the answer into view.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "nearest" });
+  }, [thread.turns]);
+  useSendPending(pending, onPendingTaken, (question, lastAnswer) => {
+    setPractising(false);
+    return thread.send(question, lastAnswer, practising);
+  });
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void send(draft);
+    setDraft("");
+    void thread.send(draft);
   };
+  const switchMode = () => {
+    thread.clear();
+    setPractising(!practising);
+  };
+  const placeholder = practising ? words.practicePlaceholder : words.placeholder;
 
   return (
     <>
@@ -173,9 +220,17 @@ export default function TutorPanel({
         <Icon name="close" size={18} />
       </button>
       <div className="p-tutor-body t-thread" aria-live="polite">
-        <p className="t-msg t-tutor">{words.hello}</p>
-        {turns.length === 0 ? <Starters starters={words.starters} onAsk={send} /> : null}
-        <Turns turns={turns} thinking={words.thinking} />
+        <p className="t-msg t-tutor">{practising ? words.practiceHello : words.hello}</p>
+        {thread.turns.length === 0 && !practising ? (
+          <Starters starters={words.starters} onAsk={thread.send} />
+        ) : null}
+        {practiceOffer && thread.turns.length === 0 ? (
+          <PracticeSwitch offer={practiceOffer} practising={practising} onSwitch={switchMode} />
+        ) : null}
+        <Turns turns={thread.turns} thinking={words.thinking} />
+        {practising && thread.turns.length > 0 ? (
+          <PracticeSwitch offer="open" practising onSwitch={switchMode} />
+        ) : null}
         <div ref={end} />
       </div>
       <form className="t-ask" onSubmit={submit}>
@@ -184,11 +239,11 @@ export default function TutorPanel({
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           maxLength={QUESTION_CHARS}
-          placeholder={words.placeholder}
-          aria-label={words.placeholder}
+          placeholder={placeholder}
+          aria-label={placeholder}
           enterKeyHint="send"
         />
-        <button type="submit" className="t-send" disabled={isBusy || draft.trim() === ""}>
+        <button type="submit" className="t-send" disabled={thread.isBusy || draft.trim() === ""}>
           {words.send}
         </button>
       </form>

@@ -17,6 +17,12 @@ export interface TutorPanelText {
   askWhy: string;
   /** What that button asks, as the learner's own question. */
   whyQuestion: string;
+  /** A language route: a conversation in the language it teaches, with Plus. */
+  practice: string;
+  practiceOff: string;
+  practiceHello: string;
+  practicePlaceholder: string;
+  practicePlus: string;
 }
 
 export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
@@ -31,6 +37,12 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     thinking: "Pensando…",
     askWhy: "Entender por qué",
     whyQuestion: "Me equivoqué en este paso. ¿Me ayudas a ver por qué, sin darme la respuesta?",
+    practice: "Practicar conversación",
+    practiceOff: "Volver a preguntar",
+    practiceHello:
+      "Hablemos. Escríbeme en el idioma que estás aprendiendo: te respondo en él y, si algo se puede decir mejor, te lo digo.",
+    practicePlaceholder: "Escribe tu mensaje…",
+    practicePlus: "La conversación de práctica viene con Plus.",
   },
   en: {
     hello: "Ask me what was not clear in this step. I give hints, not the answer.",
@@ -43,6 +55,12 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     thinking: "Thinking…",
     askWhy: "See why",
     whyQuestion: "I got this step wrong. Can you help me see why, without giving me the answer?",
+    practice: "Practise conversation",
+    practiceOff: "Back to questions",
+    practiceHello:
+      "Let’s talk. Write to me in the language you are learning: I answer in it and, if something can be said better, I tell you.",
+    practicePlaceholder: "Write your message…",
+    practicePlus: "Conversation practice comes with Plus.",
   },
   pt: {
     hello: "Pergunte o que não ficou claro neste passo. Dou pistas, não a resposta.",
@@ -55,6 +73,12 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     thinking: "Pensando…",
     askWhy: "Entender por quê",
     whyQuestion: "Errei este passo. Pode me ajudar a ver por quê, sem me dar a resposta?",
+    practice: "Praticar conversa",
+    practiceOff: "Voltar a perguntar",
+    practiceHello:
+      "Vamos conversar. Escreva no idioma que você está aprendendo: respondo nele e, se algo puder ser dito melhor, eu digo.",
+    practicePlaceholder: "Escreva sua mensagem…",
+    practicePlus: "A conversa de prática vem com o Plus.",
   },
   fr: {
     hello:
@@ -69,6 +93,12 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     askWhy: "Comprendre pourquoi",
     whyQuestion:
       "Je me suis trompé à cette étape. Peux-tu m’aider à voir pourquoi, sans me donner la réponse ?",
+    practice: "S’entraîner à la conversation",
+    practiceOff: "Revenir aux questions",
+    practiceHello:
+      "Parlons. Écrivez-moi dans la langue que vous apprenez : je vous réponds dans cette langue et, si quelque chose peut mieux se dire, je vous le dis.",
+    practicePlaceholder: "Écrivez votre message…",
+    practicePlus: "La conversation d’entraînement vient avec Plus.",
   },
   it: {
     hello: "Chiedimi cosa non è chiaro in questo passo. Do indizi, non la risposta.",
@@ -81,5 +111,11 @@ export const TUTOR_PANEL_TEXT: Record<LocaleCode, TutorPanelText> = {
     thinking: "Sto pensando…",
     askWhy: "Capire perché",
     whyQuestion: "Ho sbagliato questo passo. Mi aiuti a capire perché, senza darmi la risposta?",
+    practice: "Fare pratica di conversazione",
+    practiceOff: "Torna alle domande",
+    practiceHello:
+      "Parliamo. Scrivimi nella lingua che stai imparando: ti rispondo in quella lingua e, se qualcosa si può dire meglio, te lo dico.",
+    practicePlaceholder: "Scrivi il tuo messaggio…",
+    practicePlus: "La conversazione di pratica arriva con Plus.",
   },
 };

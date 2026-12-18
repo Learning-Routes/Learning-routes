@@ -130,3 +130,27 @@
     box-shadow: 0 -12px 40px rgb(0 0 0 / 0.28);
   }
 }
+
+/* Conversation practice on a language route: the one switch that changes what the tutor does. */
+.t-practice {
+  align-self: flex-start;
+  justify-self: start;
+  border-color: var(--p-a);
+  color: var(--p-a);
+  transition: transform 150ms ease-out;
+}
+.t-practice:active {
+  transform: scale(0.97);
+}
+.t-practice[aria-pressed="true"] {
+  border-color: var(--p-e);
+  color: inherit;
+}
+.t-thread .t-practice-plus {
+  padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-practice {
+    transition: none;
+  }
+}
