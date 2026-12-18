@@ -40,6 +40,9 @@ test("a learner asks the tutor from the lesson, and reads the answer as it arriv
   await tutor.getByRole("button", { name: "Enviar" }).click();
   await expect(tutor.locator(".t-me").last()).toHaveText("¿Por qué no es «night»?");
   await expect(tutor.getByRole("textbox")).toHaveValue("");
+  // The follow-up carries the conversation so far, so «why» knows what was said.
+  await expect(tutor.locator(".t-tutor").last()).toHaveText(ANSWER);
+  expect(sent.history).toEqual([{ question: "Dame una pista", answer: ANSWER }]);
 });
 
 test("on a phone the top bar opens the tutor, and the day's limit is said in the server's words", async ({
