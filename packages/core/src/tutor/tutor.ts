@@ -37,6 +37,12 @@ export const tutorDayOf = (paid: boolean) =>
       }
     : { questions: TUTOR_LIMITS.questionsPerDay, microcents: TUTOR_LIMITS.userDailyMicrocents };
 
+/** Whether a learner may practise conversation: on a language route, open with Plus. */
+export const tutorPracticeOf = (
+  snapshot: { route: { topic: string } },
+  paid: boolean,
+): "open" | "plus" | null => (snapshot.route.topic !== "idiomas" ? null : paid ? "open" : "plus");
+
 /** How a refusal names the day's limit, so the server can say it in the learner's words. */
 export const spentMessage = (questions: number) =>
   `the tutor's ${questions} questions for today are spent`;
@@ -66,6 +72,8 @@ export interface TutorQuestion {
   lastAnswer: string | null;
   /** The conversation so far in this panel, oldest first: so «another way» knows what came before. */
   history: { question: string; answer: string }[];
+  /** A conversation in the language the route teaches, instead of questions about the topic. */
+  practice: boolean;
   question: string;
 }
 
@@ -114,6 +122,11 @@ function beatText(beat: TutorBeat, index: number, locale: string): string {
   return `<beat index="${index}" kind="${block.kind}" passed="${beat.passed ? "yes" : "no"}">${asData(shown)}</beat>`;
 }
 
+const PRACTICE = `Practice mode: the learner wants to practise the language this route teaches.
+- Reply in that language, in two or three short sentences at the level of the topic below, and end with one simple question that keeps the conversation going.
+- If the learner's last message has a mistake, first give the corrected sentence and a few words on why, in the language named below; then reply.
+- Stay on everyday subjects and this topic's words. The other rules still hold.`;
+
 /** One question's call: instructions and the topic first, the same for a whole topic, then the question. */
 export function tutorMessages(asked: TutorQuestion): { system: string; messages: ModelMessage[] } {
   const language = LANGUAGES[asked.locale] ?? "the learner's language";
@@ -121,7 +134,7 @@ export function tutorMessages(asked: TutorQuestion): { system: string; messages:
     .map((beat, index) => beatText(beat, index, asked.locale))
     .join("\n")
     .slice(0, TUTOR_LIMITS.contextChars);
-  const system = `${INSTRUCTIONS}
+  const system = `${INSTRUCTIONS}${asked.practice ? `\n${PRACTICE}` : ""}
 Language: ${language}.
 <route>${asData(localized(asked.routeTitle, asked.locale))}: ${asData(localized(asked.topicTitle, asked.locale))}</route>
 ${topic}`;

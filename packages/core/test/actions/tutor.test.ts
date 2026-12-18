@@ -113,6 +113,22 @@ describe("tutor.ask", () => {
     expect(await ask(world(), { history: turns })).toMatchObject({ code: "invalid_input" });
   });
 
+  it("practises conversation only on a language route, and only with Plus", async () => {
+    const w = world();
+    const practise = { practice: true, question: "Hi! I am fine, thank you." };
+    expect(await ask(w, practise)).toMatchObject({ ok: false, code: "forbidden" });
+    const snapshot = w.versions.get(`${ROUTE}:1`)?.snapshot;
+    if (!snapshot) {
+      throw new Error("no snapshot");
+    }
+    snapshot.route.topic = "idiomas";
+    expect(await ask(w, practise)).toMatchObject({ ok: false, code: "forbidden" });
+    w.paid.add("student-1:plus");
+    const open = prompt(await ask(w, practise));
+    expect(open).toContain("Practice mode");
+    expect(prompt(await ask(w, {}))).not.toContain("Practice mode");
+  });
+
   it("answers ten questions a day, then rate_limited until the next day", async () => {
     const w = world();
     for (let n = 0; n < TUTOR_LIMITS.questionsPerDay; n += 1) {

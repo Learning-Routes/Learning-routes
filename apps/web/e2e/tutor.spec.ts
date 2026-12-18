@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { creatorPage, DEV } from "./screens";
-import { newAddress, onlyEnrollment, signInContext } from "./session";
+import { grantPlus, newAddress, onlyEnrollment, signInContext } from "./session";
 
 // The tutor's panel in the lesson (Platform STEP 20 §A). The model's answer is stood in for here:
 // what is under test is what the learner sees and what the page sends.
@@ -8,8 +8,8 @@ import { newAddress, onlyEnrollment, signInContext } from "./session";
 test.use({ locale: "es-ES" });
 
 /** Signs a new person in and enrolls them in the open route; their enrollment's id. */
-async function enrolled(page: Page, who: string): Promise<string> {
-  await signInContext(page.context(), newAddress(who));
+async function enrolled(page: Page, who: string, email = newAddress(who)): Promise<string> {
+  await signInContext(page.context(), email);
   await page.goto(`${creatorPage("mariana-ortega")}/portugues-para-viajar`);
   await page.getByRole("link", { name: "Empezar gratis" }).click();
   await page.getByRole("main").getByRole("link", { name: "Seguir", exact: true }).first().waitFor();
@@ -89,4 +89,32 @@ test("a wrong answer hands the step and the answer to the tutor", async ({ page 
   await expect(tutor.locator(".t-tutor").last()).toHaveText(ANSWER);
   expect(sent).toMatchObject({ enrollment_id: enrollment, topic: 1, question: why });
   expect(typeof sent.last_answer).toBe("string");
+});
+
+test("on a language route, Plus opens a conversation in the language it teaches", async ({
+  page,
+}) => {
+  const email = newAddress("tutor-practice");
+  const enrollment = await enrolled(page, "tutor-practice", email);
+  let sent: Record<string, unknown> = {};
+  await page.route("**/api/tutor/ask", async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: "text/plain; charset=utf-8", body: "Nice!" });
+  });
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(`${DEV}/mis-rutas/${enrollment}/tema/1`);
+  const tutor = page.getByRole("complementary", { name: "Tu tutor" });
+  await expect(tutor.getByText("La conversación de práctica viene con Plus.")).toBeVisible();
+  await expect(tutor.getByRole("button", { name: "Practicar conversación" })).toHaveCount(0);
+
+  grantPlus(email);
+  await page.reload();
+  await tutor.getByRole("button", { name: "Practicar conversación" }).click();
+  await expect(tutor.locator(".t-tutor").first()).toContainText("Hablemos.");
+  await tutor.getByRole("textbox", { name: "Escribe tu mensaje…" }).fill("Bom dia!");
+  await tutor.getByRole("button", { name: "Enviar" }).click();
+  await expect(tutor.locator(".t-tutor").last()).toHaveText("Nice!");
+  expect(sent).toMatchObject({ question: "Bom dia!", practice: true });
+  await tutor.getByRole("button", { name: "Volver a preguntar" }).click();
+  await expect(tutor.getByRole("button", { name: "Dame una pista" })).toBeVisible();
 });

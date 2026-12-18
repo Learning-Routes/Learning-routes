@@ -45,7 +45,8 @@ function refusal(locale: Locale, result: Exclude<ActionResult, { ok: true }>) {
         : fill(text.limited, { n: String(n) });
     return Response.json({ ok: false, code: "rate_limited", message }, { status: 429 });
   }
-  return Response.json(result, { status: result.code === "invalid_input" ? 400 : 404 });
+  const status = { invalid_input: 400, forbidden: 403 }[result.code as string] ?? 404;
+  return Response.json(result, { status });
 }
 
 /** The gate's decision for one question, within the person's and the platform's day of spend. */
@@ -101,6 +102,7 @@ export async function askTutor(asked: Asked): Promise<Response> {
         beat: body.beat ?? null,
         lastAnswer: body.last_answer ?? null,
         history: body.history ?? null,
+        practice: body.practice ?? null,
         question: body.question,
       },
       entryCtx(tx, person),

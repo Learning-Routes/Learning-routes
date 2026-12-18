@@ -7,6 +7,7 @@ import {
   type TutorQuestion,
   tutorDayOf,
   tutorMessages,
+  tutorPracticeOf,
 } from "../tutor/tutor";
 import { ActionError, defineAction, inSpace } from "./define";
 import { ownReading } from "./enrollments";
@@ -46,6 +47,7 @@ export const tutorAsk = defineAction({
       )
       .max(TUTOR_LIMITS.historyTurns)
       .nullish(),
+    practice: z.boolean().nullish(),
     question: Text,
   }),
   target: (input) => ({ kind: "enrollment", id: input.enrollmentId }),
@@ -66,6 +68,12 @@ export const tutorAsk = defineAction({
     });
     if (view === null || view.locked || (input.beat != null && input.beat >= view.blocks.length)) {
       throw refused("not_found");
+    }
+    if (input.practice && tutorPracticeOf(snapshot, paid) !== "open") {
+      throw new ActionError(
+        "forbidden",
+        "conversation practice comes with Plus, on a language route",
+      );
     }
     const records = await ctx.repos.learning.progress(spaceId, input.enrollmentId);
     const passed = new Set(
@@ -94,6 +102,7 @@ export const tutorAsk = defineAction({
       beat: input.beat ?? null,
       lastAnswer: input.lastAnswer ?? null,
       history: input.history ?? [],
+      practice: input.practice === true,
       question: input.question,
     };
     return { questionId: id, userDailyMicrocents: day.microcents, ...tutorMessages(asked) };

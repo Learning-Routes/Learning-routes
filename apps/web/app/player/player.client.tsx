@@ -140,6 +140,7 @@ export function Player({ view, source, locale, words, runner, reviewWords }: Pla
               topic={view.topicNumber}
               beat={play.index}
               perDay={view.tutorPerDay}
+              practiceOffer={view.tutorPractice ?? null}
               pending={tutor.pending}
               onPendingTaken={tutor.takePending}
               isOpen={tutor.isOpen}
@@ -207,6 +208,7 @@ function TutorOf({
   topic: number;
   beat: number;
   perDay?: number;
+  practiceOffer: "open" | "plus" | null;
   pending: TutorAsk | null;
   onPendingTaken: () => void;
   isOpen: boolean;
